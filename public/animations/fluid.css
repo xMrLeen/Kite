@@ -1,0 +1,55 @@
+/* Fluid effects (public/animations/fluid.js switches them).
+   html.fx-goo   the chosen segment flows like a drop, switches squash, buttons take a soft press drop
+   html.fx-glass floating glass (dialogs, palette, menus, notices) bends the backdrop at its rim (set inline by fluid.js)
+   Only transform, opacity, width/height of small absolute pieces. Nothing moves for people who asked their system for less
+   motion (fluid.js does not set fx-goo then, and the block below is guarded twice). html.bg (Chorus in the tray) pauses it all. */
+
+:root{
+  /* springs as CSS easings; fluid.js writes the exact curves from fluid-core.js, these are the fallbacks */
+  --fx-spring:cubic-bezier(.3,1.4,.5,1);--fx-spring-dur:.55s;
+  --fx-spring-soft:cubic-bezier(.25,1.15,.5,1);--fx-spring-soft-dur:.7s;
+  --fx-goo-ink:var(--honey,#E6B460);
+}
+
+/* ── a thumb under the chosen segment where the look has none of its own (the Studio look brings .sx-thumb) ── */
+.seg.fx-goo-seg{position:relative;isolation:isolate}
+.seg.fx-goo-seg>button{position:relative;z-index:1}
+.seg.fx-goo-seg>button.active{background:transparent!important;box-shadow:none!important}
+.fx-goo-thumb{position:absolute;z-index:0;left:0;top:0;width:0;height:0;pointer-events:none;border-radius:999px;transition:opacity .2s;will-change:transform}
+/* while the goo runs it moves the Studio thumb itself (Web Animations); its own transitions would win over that */
+html.fx-goo .sx-thumb{transition:opacity .2s,background-color .2s!important}
+
+@media (prefers-reduced-motion: no-preference) {
+/* ── a switch squashes while its knob crosses (the knob moves by `left`; this uses the separate `scale`) ── */
+html.fx-goo .toggle .track.fx-sq::after{animation:fxKnob var(--fx-spring-soft-dur) var(--fx-spring-soft)}
+@keyframes fxKnob{0%{scale:1}28%{scale:1.32 .84}62%{scale:.94 1.05}100%{scale:1}}
+
+/* ── a soft drop where you press ── */
+.fx-ripple{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0;contain:strict}
+.fx-ripple>i{position:absolute;left:0;top:0;border-radius:50%;background:currentColor;opacity:.16;
+  transform:translate(var(--x),var(--y)) scale(0);animation:fxDrop .55s cubic-bezier(.2,.8,.2,1) forwards}
+.fx-ripple.out>i{animation:fxDrop .55s cubic-bezier(.2,.8,.2,1) forwards,fxDropOut .35s ease-out forwards}
+@keyframes fxDrop{to{transform:translate(var(--x),var(--y)) scale(1)}}
+@keyframes fxDropOut{to{opacity:0}}
+.fx-rip-host{position:relative}
+}
+@media (prefers-reduced-motion: reduce){.fx-ripple{display:none}}
+
+/* ── the goo loader: three drops that meet and part (BFFluid.loader(), an SVG goo filter: blur, then a hard alpha edge) ── */
+.fx-goo-loader{display:inline-block;position:relative;width:52px;height:20px;vertical-align:middle;filter:url(#fx-goo);color:var(--fx-goo-ink)}
+.fx-goo-loader>i{position:absolute;top:4px;left:4px;width:12px;height:12px;border-radius:50%;background:currentColor}
+.fx-goo-loader>i:nth-child(2){left:20px}.fx-goo-loader>i:nth-child(3){left:36px}
+@media (prefers-reduced-motion: no-preference){
+  .fx-goo-loader>i:nth-child(1){animation:fxGooA 1.6s cubic-bezier(.65,0,.35,1) infinite}
+  .fx-goo-loader>i:nth-child(3){animation:fxGooC 1.6s cubic-bezier(.65,0,.35,1) infinite}
+  .fx-goo-loader>i:nth-child(2){animation:fxGooB 1.6s ease-in-out infinite}
+}
+@media (prefers-reduced-motion: reduce){.fx-goo-loader>i{animation:fxGooFade 1.6s ease-in-out infinite}.fx-goo-loader>i:nth-child(2){animation-delay:.25s}.fx-goo-loader>i:nth-child(3){animation-delay:.5s}}
+@keyframes fxGooA{0%,100%{transform:translateX(0)}45%,55%{transform:translateX(16px)}}
+@keyframes fxGooC{0%,100%{transform:translateX(0)}45%,55%{transform:translateX(-16px)}}
+@keyframes fxGooB{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes fxGooFade{0%,100%{opacity:.35}50%{opacity:1}}
+html.bg .fx-goo-loader>i{animation-play-state:paused}
+
+/* the little SVG that holds the filters; never in the way */
+#fxDefs{position:absolute;width:0;height:0;overflow:hidden;pointer-events:none}

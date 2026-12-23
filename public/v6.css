@@ -1,0 +1,160 @@
+/* Chorus v6: voice everywhere + premium polish. Loaded last. */
+:root{
+  --grad2:linear-gradient(135deg,#46A6FF 0%,#0A84FF 38%,#5E5CE6 72%,#9D6BFF 100%);
+  --ring:linear-gradient(135deg,rgba(120,180,255,.55),rgba(94,92,230,.25) 45%,rgba(255,255,255,.06) 70%,rgba(157,107,255,.4));
+  --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── depth: aurora light + film grain behind everything ── */
+.main{isolation:isolate;background:
+  radial-gradient(900px 420px at 78% -8%,rgba(10,132,255,.13),transparent 62%),
+  radial-gradient(700px 380px at 22% -12%,rgba(157,107,255,.09),transparent 60%),
+  radial-gradient(900px 520px at 0% 112%,rgba(94,92,230,.07),transparent 60%),#020203}
+.main::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:var(--noise);opacity:.05;z-index:-1}
+
+/* ── sidebar ── */
+.sidebar{background:linear-gradient(180deg,rgba(22,22,26,.86),rgba(12,12,14,.9));border-right:1px solid rgba(255,255,255,.07)}
+.brand .logo{box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.6),0 8px 22px -6px rgba(10,132,255,.55),0 0 0 .5px rgba(255,255,255,.14)}
+.brand>span:last-child{background:linear-gradient(180deg,#fff,#b9c4d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav button{position:relative;transition:background .2s var(--ease),color .2s,transform .2s var(--ease)}
+.nav button:hover{transform:translateX(2px)}
+.nav button.active{background:linear-gradient(90deg,rgba(10,132,255,.2),rgba(94,92,230,.07) 70%,rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(120,170,255,.16),var(--hair)}
+.nav button.active::before{content:"";position:absolute;left:-10px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--grad2);box-shadow:0 0 12px rgba(10,132,255,.9)}
+.nav button.active i{color:#6DB4FF}
+
+/* ── top bar ── */
+.topbar{background:linear-gradient(180deg,rgba(6,6,8,.72),rgba(6,6,8,.5));border-bottom:1px solid rgba(255,255,255,.07);box-shadow:0 1px 0 rgba(0,0,0,.6),0 18px 40px -30px rgba(10,132,255,.5)}
+.title h2{background:linear-gradient(180deg,#fff 30%,#aab4c8);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ── buttons ── */
+.btn.primary{background:var(--grad2);box-shadow:inset 0 1px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.5),0 10px 28px -10px rgba(40,110,255,.9);position:relative;overflow:hidden}
+.btn.primary::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);transform:translateX(-120%);transition:transform .7s var(--ease);pointer-events:none}
+.btn.primary:hover::after{transform:translateX(120%)}
+.btn.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.primary:active{transform:scale(.97)}
+:focus-visible{box-shadow:0 0 0 3px rgba(10,132,255,.55),0 0 0 6px rgba(94,92,230,.2)!important}
+
+/* ── surfaces: gradient hairline borders ── */
+.panel,.card,.kpi,.modal-card{position:relative;background:linear-gradient(180deg,rgba(30,30,34,.92),rgba(18,18,21,.94)) padding-box,linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.04) 40%,rgba(120,150,255,.14)) border-box;border:1px solid transparent}
+.card:hover{background:linear-gradient(180deg,rgba(34,34,39,.94),rgba(20,20,24,.96)) padding-box,var(--ring) border-box}
+.panel h3{font-size:16px}
+.note{background:linear-gradient(135deg,rgba(10,132,255,.13),rgba(94,92,230,.08))}
+.toasts{align-items:flex-end}
+.toast{background:linear-gradient(180deg,rgba(38,38,42,.9),rgba(24,24,27,.92)) padding-box,var(--ring) border-box;border:1px solid transparent}
+
+/* ── terminal panes ── */
+.pane{border:1px solid transparent;background:linear-gradient(#0A0A0B,#0A0A0B) padding-box,linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 50%,rgba(255,255,255,.08)) border-box;box-shadow:0 0 0 .5px rgba(0,0,0,.8),0 24px 60px -28px rgba(0,0,0,1)}
+.pane.active{background:linear-gradient(#0A0A0B,#0A0A0B) padding-box,var(--ring) border-box;box-shadow:0 0 0 .5px rgba(0,0,0,.8),0 0 0 4px rgba(10,132,255,.1),0 0 50px -12px rgba(40,110,255,.45),0 30px 70px -24px rgba(0,0,0,1)}
+.pane.unread{background:linear-gradient(#0A0A0B,#0A0A0B) padding-box,linear-gradient(160deg,rgba(48,209,88,.8),rgba(48,209,88,.25)) border-box}
+.pane-head{background:linear-gradient(180deg,rgba(40,40,44,.92),rgba(24,24,27,.94));border-bottom:1px solid rgba(0,0,0,.75)}
+.pane .status{letter-spacing:.02em}
+.wstab.active{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))}
+.wstab.active::before{background:var(--grad2);box-shadow:0 0 10px rgba(10,132,255,.8)}
+.empty h3{background:linear-gradient(180deg,#fff,#9aa3b5);-webkit-background-clip:text;background-clip:text;color:transparent;font-size:30px}
+.quick button:hover,.preset:hover,.suggest button:hover{border-color:rgba(120,170,255,.4);box-shadow:var(--hair),0 16px 40px -18px rgba(40,110,255,.6)}
+.composer-box{background:linear-gradient(180deg,rgba(32,32,36,.86),rgba(22,22,25,.9)) padding-box,linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05) 50%,rgba(120,150,255,.16)) border-box;border:1px solid transparent}
+.composer-box:focus-within{background:linear-gradient(180deg,rgba(32,32,36,.9),rgba(22,22,25,.94)) padding-box,var(--ring) border-box;border-color:transparent;box-shadow:var(--hair),0 0 0 4px rgba(10,132,255,.12),0 0 60px -18px rgba(40,110,255,.6),0 20px 60px -20px rgba(0,0,0,.9)}
+.msg.user .msg-text{background:var(--grad2)}
+kbd{background:linear-gradient(180deg,#34343a,#242428);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+@media (max-width:760px){
+  .topbar .title{flex:none}.title h2{font-size:22px}
+  .topbar .actions{flex:1;min-width:0;justify-content:flex-end}
+  .acc-pill{flex:0 1 auto;min-width:0;overflow:hidden}.acc-pill>span:not(.dot){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+}
+
+/* ── voice: the Speak card in the sidebar ── */
+.v6-talk{display:flex;align-items:center;gap:10px;width:100%;margin:auto 0 -12px;padding:9px 10px;border-radius:14px;border:1px solid transparent;background:linear-gradient(180deg,rgba(34,34,39,.95),rgba(20,20,24,.96)) padding-box,var(--ring) border-box;color:var(--text);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--hair),0 14px 34px -18px rgba(40,110,255,.7);transition:transform .2s var(--ease),box-shadow .25s}
+.v6-talk:hover{transform:translateY(-1px);box-shadow:var(--hair),0 18px 40px -16px rgba(40,110,255,.95)}
+.v6-talk+.side-foot{margin-top:0}
+.v6-talk-orb{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--grad2);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 16px -4px rgba(10,132,255,.8)}
+.v6-talk-orb svg{width:16px;height:16px}
+.v6-talk-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.v6-talk-t b{font-size:13px;font-weight:600}
+.v6-talk-t small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v6-talk{position:relative}
+.v6-talk kbd{position:absolute;top:9px;right:9px;font-size:10px;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* up in the corner, so the line below has the full width for “to <agent> · <folder>” */
+.v6-talk-t b{padding-right:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v6-talk.rec kbd{display:none}.v6-talk.rec .v6-talk-t b{padding-right:0}
+.v6-talk.rec{background:linear-gradient(180deg,rgba(60,18,16,.96),rgba(34,12,11,.96)) padding-box,linear-gradient(160deg,#FF6B61,rgba(255,69,58,.3)) border-box;box-shadow:0 0 0 4px rgba(255,69,58,.12),0 14px 40px -14px rgba(255,69,58,.8)}
+.v6-talk.rec .v6-talk-orb{background:radial-gradient(circle at 35% 30%,#FF6B61,#FF453A 60%,#C9302C);animation:v4pulse 1.4s ease-out infinite}
+.v6-fab{display:none;position:fixed;right:14px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:800;width:52px;height:52px;border-radius:50%;border:0;color:#fff;background:var(--grad2);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 30px -8px rgba(10,132,255,.9);place-items:center;cursor:pointer}
+.v6-fab svg{width:22px;height:22px}
+.v6-fab.rec{background:radial-gradient(circle at 35% 30%,#FF6B61,#FF453A 60%,#C9302C);animation:v4pulse 1.4s ease-out infinite}
+@media (max-width:760px){.v6-fab{display:grid}body:has(#view-terminals.active) .v6-fab,body:has(#view-chat.active) .v6-fab{display:none}}
+body.popup .v6-fab{display:none}
+
+/* mic on each terminal + in the fullscreen bar */
+.v4-pmic svg{width:15px;height:15px}
+.v4-pmic{color:#6DB4FF!important}
+.v4-pmic:hover{background:rgba(10,132,255,.2)!important;color:#fff!important}
+.pane.v6-rec{background:linear-gradient(#0A0A0B,#0A0A0B) padding-box,linear-gradient(160deg,#FF6B61,rgba(255,69,58,.35)) border-box!important;box-shadow:0 0 0 4px rgba(255,69,58,.14),0 0 60px -14px rgba(255,69,58,.7)!important}
+.pane.v6-rec .v4-pmic{color:#fff!important;background:var(--red)!important;animation:pulse 1.2s infinite}
+.v5-mic{border-color:rgba(10,132,255,.5);color:#6DB4FF}
+
+/* the listening capsule */
+.v4-voice{bottom:38px;min-width:440px;padding:16px 22px 16px 16px;border-radius:26px;border:1px solid transparent;background:linear-gradient(180deg,rgba(40,40,45,.88),rgba(22,22,26,.9)) padding-box,linear-gradient(160deg,rgba(255,120,110,.8),rgba(255,255,255,.08) 40%,rgba(120,150,255,.45)) border-box;box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 80px -20px rgba(255,69,58,.45),inset 0 1px 0 rgba(255,255,255,.08)}
+.v4-orb{width:56px;height:56px}
+.v4-vtop{display:flex;align-items:center;gap:10px}
+.v4-vtitle{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v6-bars{display:flex;align-items:center;gap:3px;height:16px}
+.v6-bars{flex:none;margin-left:auto}
+.v6-bars i{width:3px;border-radius:3px;background:linear-gradient(180deg,#FF8A80,#FF453A);height:calc(3px + 13px*var(--mic,0)*var(--k,1));transition:height .09s linear} /* --mic is the real microphone level: the bars only move when you are heard */
+.v6-bars i:nth-child(1){--k:.5}.v6-bars i:nth-child(2){--k:.85}.v6-bars i:nth-child(4){--k:.7}.v6-bars i:nth-child(5){--k:.45}
+.v4-voice:has(.v4-orb.busy) .v6-bars{display:none}
+.v4-vtitle{flex:none}
+/* who gets the words: agent, folder and (if it is another one) the tab */
+.v7-to{display:inline-flex;align-items:center;gap:7px;min-width:0;padding:3px 11px 3px 4px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);font-size:13px;color:#F5F5F7}
+.v7-to:empty{display:none}
+.v7-to .badge{min-width:22px;height:22px;border-radius:50%;font-size:10px}
+.v7-to b:first-child{margin-left:7px}
+.v7-to b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.v7-to small{flex:0 1 auto;min-width:0;color:#98989F;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v7-to small::before{content:"·";margin-right:7px;color:#636366}
+/* and in the workspace: the terminal that listens is lit and says so, the others step back */
+.pane{transition:box-shadow .35s var(--ease),border-color .25s,opacity .25s,filter .25s}
+.grid:has(.pane.v6-rec) .pane:not(.v6-rec){opacity:.4;filter:saturate(.45)}
+.pane.v6-rec .pane-head .status{flex:none;font-size:0;white-space:nowrap;background:rgba(255,69,58,.16)}
+.pane.v6-rec .pane-head .status::before{content:"● Listening";font-size:11px;color:#FF6B61}
+.pane.active .v4-pmic{background:rgba(10,132,255,.18);box-shadow:inset 0 0 0 1px rgba(10,132,255,.5)} /* the hotkey speaks to this one */
+/* voice status in settings */
+.v7-vstat{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(118,118,128,.1);font-size:13px;color:var(--text)}
+.v7-vstat>span{flex:1;min-width:0;line-height:1.4}
+.v7-vstat i{flex:none;width:8px;height:8px;border-radius:50%;background:#8E8E93}
+.v7-vstat[data-state=ready] i{background:var(--green);box-shadow:0 0 10px var(--green)}
+.v7-vstat[data-state=downloading] i{background:#0A84FF;animation:v5Blink 1s ease-in-out infinite}
+.v7-vstat[data-state=error] i,.v7-vstat[data-state=old] i{background:var(--orange)}
+.v4-voice textarea{font-size:16px;height:auto;min-height:44px}
+@media (max-width:760px){.v4-voice{min-width:0;width:calc(100vw - 24px);bottom:calc(84px + env(safe-area-inset-bottom))}}
+
+/* trigger recorder in settings */
+.hk-rec{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;border:1px solid rgba(255,255,255,.08);background:rgba(118,118,128,.1);transition:border-color .2s,box-shadow .2s}
+.hk-rec kbd{flex:1;font-size:13px;padding:8px 12px;border-radius:8px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hk-rec.on{border-color:rgba(255,69,58,.8);box-shadow:0 0 0 4px rgba(255,69,58,.18)}
+.hk-rec.on kbd{color:#FF8A80;animation:v5Blink 1s ease-in-out infinite}
+#hkHelp,#voiceHelp{font-weight:400;line-height:1.45}
+#hkHelp.warn{color:var(--orange)}
+#v2Settings .field{display:flex;flex-direction:column;gap:6px}
+#dcPanel a{color:#6DB4FF}#dcHelp{line-height:1.5;margin:4px 0 0}
+
+/* ── rename: the input that sits on top of a name, and the right-click menu ── */
+input.rename-in,input.rename-in:hover,input.rename-in:focus{position:fixed;z-index:9500;width:auto;height:28px;padding:0 8px;border-radius:8px;border:1px solid #0A84FF;background:#1C1C1E;color:#F5F5F7;outline:none;box-shadow:0 0 0 3px rgba(10,132,255,.25),0 14px 34px -10px rgba(0,0,0,.95);transition:none}
+input.rename-in.free{left:50%;top:18vh;transform:translateX(-50%);width:min(420px,calc(100vw - 32px));height:44px;padding:0 14px;border-radius:12px;font-size:16px}
+.popover.ctx{z-index:9400;min-width:172px;padding:5px;background:rgba(34,34,37,.97);animation-duration:.16s}
+.popover.ctx button.danger{color:#FF453A}
+.popover.ctx button.danger:hover{background:#FF453A;color:#fff}
+.acc-main b[title]{cursor:text}
+.pane-head .icon-btn,.pane-head .status{flex:none} /* a long name shortens itself, not the buttons next to it */
+
+/* Settings → Voice: microphone, test, trigger */
+#voicePanel .field{display:flex;flex-direction:column;gap:6px}
+#voicePanel .vx-lead{margin:0 0 12px;line-height:1.5}
+#voicePanel .vx-foot{margin:14px 0 0}
+.vx-test{display:flex;align-items:center;gap:12px}
+.vx-test .btn{flex:none;min-width:132px}
+.vx-test .btn .b,.vx-test .btn.rec .a,.vx-test .btn.busy .a{display:none}
+.vx-test .btn.rec .b,.vx-test .btn.busy .b{display:inline}
+.vx-test .btn.rec{background:rgba(255,69,58,.2);color:#FF8A80}
+.vx-test .btn.busy{opacity:.6}
+.vx-meter{flex:1;height:8px;border-radius:999px;background:rgba(118,118,128,.22);overflow:hidden}
+.vx-meter i{display:block;height:100%;width:calc(var(--mic,0)*100%);border-radius:inherit;background:var(--green);transition:width .09s linear}
+#voiceTryText{height:auto;min-height:62px;padding:10px 13px;line-height:1.45;resize:vertical}

@@ -1,0 +1,39 @@
+/* Sub-agents (public/subagents.js): settings in New terminal, a lead and its helpers in one workspace, model tags. */
+
+/* New terminal */
+.launch-opts .sa-leadf .sa-leadsel{display:block}
+.launch-opts .sa-leadf select{width:100%}
+.sa-set{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:10px;align-items:center}
+.sa-set label{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);white-space:nowrap}
+.sa-set select{height:28px;font-size:12px;padding:0 26px 0 8px;width:auto;min-width:96px}
+.sa-step{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#141416}
+.sa-step button{width:26px;height:26px;border:0;background:#1B1B1E;color:var(--text);cursor:pointer;font-size:14px;line-height:1}
+.sa-step button:hover{background:#26262B}
+.sa-step b{min-width:28px;text-align:center;color:var(--text);font:600 12.5px var(--mono)}
+.sa-plan{margin-top:9px;font-size:12px;color:#B4B4BB;line-height:1.5}
+.sa-txt .sa-plan b{display:inline;font-size:inherit;font-weight:600;color:var(--text)}
+.sa-txt .sa-set b{display:inline;font-size:12.5px}.sa-txt .sa-plan b.lead{color:var(--honey)}.sa-txt .sa-plan b.help{color:var(--sage)}
+
+/* model tags in terminal heads */
+.sa-mtag{font:600 10.5px var(--mono);padding:1px 7px;border-radius:999px;border:1px solid var(--line2);color:#B4B4BB;white-space:nowrap;flex:none;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.sa-mtag.lead{border-color:rgba(230,180,96,.4);color:var(--honey);max-width:240px}
+.sa-mtag.helper{border-color:rgba(140,194,163,.4);color:var(--sage)}
+@container (max-width:420px){.pane:not(.sa-help) .pane-head .sa-mtag{display:none}}
+/* on the lead: stop / close its helpers */
+.sa-hbtn{flex:none;height:22px;padding:0 9px;border-radius:999px;border:1px solid var(--line2);background:transparent;color:var(--muted);font:600 10.5px var(--mono);white-space:nowrap;cursor:pointer;transition:color .15s,border-color .15s}
+.sa-hbtn:hover{color:var(--text);border-color:rgba(255,255,255,.28)}
+@container (max-width:560px){.pane-head .sa-hbtn{display:none}}
+
+/* a lead and its sub-agents (subagents.js team()): the lead on top, the helpers under it, smaller, in a sage ring */
+#grid .pane.sa-help{border-color:rgba(140,194,163,.8);box-shadow:inset 0 0 0 1px rgba(140,194,163,.28),0 12px 30px -18px rgba(0,0,0,.7)}
+#grid .pane.sa-help.active{border-color:rgba(140,194,163,1);box-shadow:inset 0 0 0 1px rgba(140,194,163,.55),0 12px 30px -18px rgba(0,0,0,.7)}
+#grid .pane.sa-help.st-exited,#grid .pane.sa-help.st-closed{border-color:rgba(217,163,166,.6);box-shadow:none}
+#grid .pane.sa-help .pane-head{height:32px;gap:6px;padding-left:8px;background:rgba(140,194,163,.14);border-bottom-color:rgba(140,194,163,.25)}
+#grid .pane.sa-help .pane-head .badge{transform:scale(.85)}
+#grid .pane.sa-help .pane-title{font-size:12px;min-width:2.5em}
+#grid .pane.sa-help .pane-sub{display:none} /* the lead's folder: said once, on the lead */
+#grid .pane.sa-help .pane-head .icon-btn{width:26px;height:26px}
+#grid .pane.sa-help .pane-head [title="Move to tab"]{display:none} /* a helper moves only with its lead */
+#grid .pane.sa-help .sa-mtag{flex:0 1 auto;min-width:0}
+@container (max-width:420px){#grid .pane.sa-help .sa-mtag .sa-long{display:none}} /* narrow: "↳ working" */
+@container (max-width:380px){#grid .pane.sa-help .pane-head :is(.status,.v5-fsbtn,[title="Restart"]){display:none}} /* room for its name */

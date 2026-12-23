@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+
+# secrets and local settings
+.env
+.env.*
+!.env.example
+chorus.env
+*.key
+*.pem
+.claude/
+
+# data
+.chorus/
+.bridgeforge/
+data/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# models (downloaded, never committed)
+models/
+*.onnx
+*.tar.bz2
+
+# builds
+dist/
+desktop/vendor/
+*.exe
+*.msi
+*.dmg
+*.AppImage
+
+# system files
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+/* The Chorus logo (public/brand/*) in place of the tile the older styles draw with
+   .logo / ::before / ::after (app.css, chorus.css, glass.css, plain.css, premium.css, v6.css). Loaded last, so it wins.
+   Two layers: the C and the prompt ">" as the background, the cursor "|" as ::after. While an agent works (html.ag-working,
+   set by public/status.js) the cursor blinks slowly, like a terminal's. Only opacity, and not at all with reduced motion. */
+html .logo,html .brand .logo,html.glass :is(.logo,.brand .logo){
+  background:url(/brand/logo-part-left-256.png) center/contain no-repeat,url(/brand/logo-part-neutral-256.png) center/contain no-repeat!important;
+  box-shadow:none!important;border-radius:0!important}
+html .logo::before{content:none!important}
+html .logo::after{content:""!important;position:absolute!important;left:0!important;top:0!important;right:0!important;bottom:0!important;width:auto!important;height:auto!important;
+  border-radius:0!important;background:url(/brand/logo-part-right-256.png) center/contain no-repeat!important}
+html.ag-working .logo::after{animation:lgCaret 1.06s steps(1,end) infinite}
+@keyframes lgCaret{50%{opacity:0}}
+@media (prefers-reduced-motion:reduce){html.ag-working .logo::after{animation:none}}

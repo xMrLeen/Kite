@@ -1,0 +1,92 @@
+/* Chorus: plain look. Loaded after every other stylesheet; takes out the glow, gradients and glass. */
+:root{
+  --accent:#3B82F6;--accent2:#3B82F6;
+  --grad:#3B82F6;--grad2:#3B82F6;
+  --ring:rgba(255,255,255,.14);
+  --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.12);
+  --r:8px;--hair:none;--shadow:none;
+  --sans:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  --display:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+}
+
+/* backgrounds: one flat colour each */
+.main{background:#0E0E10}
+.main::before{display:none}
+.auth{background:#0E0E10}
+.auth-glow{display:none}
+.sidebar{background:#141416;border-right:1px solid var(--line)}
+.topbar{background:#0E0E10;border-bottom:1px solid var(--line);box-shadow:none}
+
+/* text: no gradient fills */
+.brand>span:last-child,.title h2,.empty h3{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--text)}
+.empty h3{font-size:24px}
+.logo,.brand .logo{background:#2A2A2D;box-shadow:none}
+.logo::before,.logo::after{background:#fff}
+
+/* navigation */
+.nav button:hover{transform:none}
+.nav button.active{background:rgba(255,255,255,.07);box-shadow:none}
+.nav button.active::before{background:var(--accent);box-shadow:none;width:2px}
+.nav button.active i{color:var(--text)}
+.wstab.active{background:rgba(255,255,255,.07)}
+.wstab.active::before{background:var(--accent);box-shadow:none}
+.tab.active{background:rgba(255,255,255,.08);box-shadow:none}
+
+/* buttons */
+.btn.primary{background:var(--accent);box-shadow:none;border-radius:6px}
+.btn.primary::after{display:none}
+.btn.primary:hover{filter:none;background:#2F6FD8;transform:none}
+.btn.primary:active{transform:none}
+.btn{border-radius:6px}
+:focus-visible{box-shadow:0 0 0 2px rgba(59,130,246,.7)!important}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);box-shadow:none}
+
+/* surfaces: solid fill, plain 1px border, no shadow */
+.panel,.card,.kpi,.modal-card{background:#18181B;border:1px solid var(--line);border-radius:10px;box-shadow:none}
+.card:hover{background:#1C1C20;border-color:var(--line2)}
+.card.on{background:#18181B}
+.kpi.accent{background:#18181B;border-color:var(--line2)}
+.note{background:rgba(255,255,255,.04);border:1px solid var(--line);box-shadow:none}
+.toast{background:#202024;border:1px solid var(--line2);box-shadow:0 6px 20px rgba(0,0,0,.5)}
+.acc-row.on{background:rgba(255,255,255,.05);border-color:var(--line2)}
+.preset.sel{border-color:var(--accent);background:rgba(59,130,246,.08);box-shadow:none}
+.quick button:hover,.preset:hover,.suggest button:hover{border-color:var(--line2);box-shadow:none}
+
+/* terminal panes: no fake window dots, no glow on the active one */
+.pane{background:#0A0A0B;border:1px solid var(--line);box-shadow:none;border-radius:8px}
+.pane.active{background:#0A0A0B;border-color:rgba(59,130,246,.55);box-shadow:none}
+.pane.unread{background:#0A0A0B;border-color:rgba(48,209,88,.6);box-shadow:none}
+.pane-head{background:#18181B;border-bottom:1px solid var(--line);box-shadow:none}
+.pane-head::before,.pane:not(.active) .pane-head::before{display:none}
+.v4-attn .pane-head,.v4-attn{box-shadow:0 0 0 1px #30D158!important}
+.pane.v6-rec{background:#0A0A0B!important;border-color:#FF453A!important;box-shadow:none!important}
+
+/* chat */
+.composer-box,.composer-box:focus-within{background:#18181B;border:1px solid var(--line2);box-shadow:none}
+.composer-box:focus-within{border-color:rgba(59,130,246,.6)}
+.msg.user .msg-text{background:#26262B}
+
+/* status dots: colour only */
+.conn.ok .dot,.v5-new,.v5-tdot,.v5-ndot,.v5-chip.busy i,.v5-chip.un i,.t-col header i,.v7-vstat[data-state=ready] i,.acc-pill .dot{box-shadow:none}
+.v5-new,.v5-chip.un i{animation:none}
+#bottomnav [data-view="terminals"].v5-has::after{box-shadow:none}
+kbd{background:#2A2A2D;box-shadow:none}
+
+/* dashboard (right side) */
+.insights{background:#141416;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:10px;box-shadow:none}
+.wglyph.cl{background:#C2603E}.wglyph.cx{background:#2A2A2D}.wglyph.td{background:#2F6FD8}.wglyph.tm{background:#2A2A2D}
+.ring-fg{filter:none}
+.ins-bar i{background:#E8873A}.ins-bar.sm i{background:var(--accent)}.ins-bar.sm.hot i{background:#E0663A}
+.ins-empty-ring.ok{box-shadow:none}
+.big b{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:var(--text)}
+.tdot{box-shadow:none}
+.web-orb{background:#2A2A2D;box-shadow:none}
+.web-url:focus-within{box-shadow:none}
+
+/* the Speak card */
+.v6-talk{background:#18181B;border:1px solid var(--line);box-shadow:none;border-radius:10px}
+.v6-talk:hover{transform:none;box-shadow:none;background:#1C1C20}
+.v6-talk-orb{background:#2A2A2D;box-shadow:none}
+.v6-talk.rec{background:#2A1514;border-color:#FF453A;box-shadow:none}
+.v6-fab{background:var(--accent);box-shadow:0 4px 12px rgba(0,0,0,.5)}
+.v4-voice{background:#1C1C1F;border:1px solid var(--line2);box-shadow:0 20px 50px rgba(0,0,0,.6)}

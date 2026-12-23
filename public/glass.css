@@ -1,0 +1,233 @@
+/* Glass: the frosted surfaces the Studio look (studio.css) sits on, in the manner of Apple's Liquid Glass. Everything sits under html.glass,
+   which index.html always sets (there is no wallpaper and no switch any more: behind the glass lies Studio's warm ground, #sxGround).
+   Few layers really blur (sidebar, main sheet, dialogs, menus); what sits on them is lit glass: a light fill, a hairline and a bright top edge.
+   Colours stay the Chorus ones: honey for what is chosen, sage/clay/rose/slate on icons; no blue or violet, no glow. */
+html.glass{
+  --g-tint:20,20,22;          /* the glass colour */
+  --g-a:.51;                  /* how much of that colour the main sheet holds */
+  --g-blur:40px;--g-sat:165%;
+  --g-fill:rgba(255,255,255,.055);--g-fill2:rgba(255,255,255,.09);--g-fill3:rgba(255,255,255,.14);
+  --g-line:rgba(255,255,255,.085);--g-line2:rgba(255,255,255,.14);
+  --g-spec:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.055);
+  --g-lift:0 1px 2px rgba(0,0,0,.18),0 10px 28px -14px rgba(0,0,0,.55);
+  --g-r:22px;
+  --line:rgba(255,255,255,.085);--line2:rgba(255,255,255,.13);
+  --muted:rgba(235,235,245,.6);--text:#F5F5F7;
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+  --display:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;
+}
+/* the palette, registered as colours */
+@property --honey{syntax:'<color>';inherits:true;initial-value:#E6B460}
+@property --honey-hi{syntax:'<color>';inherits:true;initial-value:#EFC57A}
+@property --on-honey{syntax:'<color>';inherits:true;initial-value:#1C1406}
+@property --logo2{syntax:'<color>';inherits:true;initial-value:#DA957A}
+@property --sage{syntax:'<color>';inherits:true;initial-value:#8CC2A3}
+@property --clay{syntax:'<color>';inherits:true;initial-value:#DA957A}
+@property --slate{syntax:'<color>';inherits:true;initial-value:#9DB1C7}
+@property --rose{syntax:'<color>';inherits:true;initial-value:#D9A3A6}
+:root{--honey-hi:#EFC57A;--on-honey:#1C1406;--logo2:var(--clay)}
+html.glass{background:#0C0C0E}
+html.glass body{background:transparent;letter-spacing:-.006em} /* a body background would paint over Studio's z-index:-1 ground */
+
+/* ── frame: a floating sidebar and one main sheet, both glass ── */
+@media (min-width:761px){
+  html.glass .app{padding:10px;gap:10px;grid-template-columns:236px minmax(0,1fr)}
+}
+html.glass :is(.sidebar,.main){position:relative;isolation:isolate;border:0;border-radius:var(--g-r);background:transparent;box-shadow:0 24px 60px -24px rgba(0,0,0,.6)}
+html.glass .main{overflow:clip}
+/* the frosted layer itself is a pseudo-element: a blur on the element would trap every position:fixed menu inside it */
+html.glass :is(.sidebar,.main)::before{content:"";display:block;position:absolute;inset:0;width:auto;height:auto;left:0;top:0;right:0;bottom:0;z-index:-1;pointer-events:none;border-radius:inherit;opacity:1;transform:none;animation:none;will-change:auto;
+  background:rgba(var(--g-tint),var(--g-a));-webkit-backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat));backdrop-filter:blur(var(--g-blur)) saturate(var(--g-sat))}
+html.glass .sidebar::before{background:rgba(var(--g-tint),calc(var(--g-a) * .72))}
+/* the lit rim: brighter at the top left, where the light comes from */
+html.glass :is(.sidebar,.main)::after{content:"";display:block;position:absolute;inset:0;width:auto;height:auto;left:0;top:0;right:0;bottom:0;z-index:3;pointer-events:none;border-radius:inherit;padding:1px;opacity:1;transform:none;animation:none;will-change:auto;
+  background:linear-gradient(165deg,rgba(255,255,255,.30),rgba(255,255,255,.07) 26%,rgba(255,255,255,.035) 60%,rgba(255,255,255,.12));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.glass .topbar{background:transparent!important;border-bottom:1px solid var(--g-line);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.glass .title h2{font-family:var(--display);font-size:21px;font-weight:700;letter-spacing:-.024em}
+html.glass .title .muted{color:rgba(235,235,245,.5)}
+html.glass .setnav{background:rgba(255,255,255,.025);border-right:1px solid var(--g-line)}
+html.glass .wstabs{border-bottom-color:var(--g-line)}
+
+/* ── sidebar ── */
+html.glass .sidebar{padding:16px 12px}
+html.glass .brand{font-family:var(--display);letter-spacing:-.02em}
+html.glass .nav{gap:1px}
+html.glass .nav button{height:34px;padding:0 10px;border-radius:10px;font-size:14px;font-weight:500;color:rgba(235,235,245,.78)}
+html.glass .nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+html.glass .nav button.active{background:color-mix(in srgb,var(--honey) 20%,rgba(255,255,255,.07));color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 3px rgba(0,0,0,.15)}
+/* the logo in the accent and a deeper neighbour of it; the sidebar's floor lit faintly in the accent (breathe.css's glow, kept still on glass) */
+html.glass :is(.logo,.brand .logo){background:linear-gradient(145deg,var(--honey-hi),var(--honey) 45%,var(--logo2));box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+html.glass :is(.logo,.brand .logo)::before,html.glass :is(.logo,.brand .logo)::after{background:var(--on-honey)}
+html.glass .sidebar::before{background:radial-gradient(120% 45% at 50% 100%,color-mix(in srgb,var(--honey) 10%,transparent),transparent 70%),rgba(var(--g-tint),calc(var(--g-a) * .72))}
+html.glass .nav button.active::before{display:none}
+html.glass .nav .count{min-width:20px;height:18px;border-radius:999px;background:rgba(255,255,255,.1);color:rgba(235,235,245,.7);font-weight:600}
+html.glass .conn{background:var(--g-fill);border:0;box-shadow:var(--g-spec);border-radius:12px}
+html.glass .v6-talk{background:var(--g-fill);border:0;box-shadow:var(--g-spec);border-radius:14px;animation:none}
+html.glass .v6-talk:hover{background:var(--g-fill2)}
+html.glass .v6-talk-orb{border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+html.glass kbd{background:rgba(255,255,255,.1);border:0;box-shadow:inset 0 -1px 0 rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08);border-radius:6px;color:rgba(235,235,245,.85)}
+
+/* ── controls ── */
+html.glass .btn{border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(0,0,0,.2);transition:background-color .2s,transform .2s cubic-bezier(.3,.7,.4,1.4),box-shadow .2s}
+html.glass .btn:hover{background:rgba(255,255,255,.16)}
+html.glass .btn:active{transform:scale(.97)}
+html.glass .btn.ghost{background:transparent;box-shadow:none;color:rgba(235,235,245,.85)}
+html.glass .btn.ghost:hover{background:rgba(255,255,255,.08);color:#fff}
+html.glass .btn.primary{background:linear-gradient(180deg,var(--honey-hi),var(--honey));color:var(--on-honey);font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.12),0 1px 2px rgba(0,0,0,.25),0 6px 16px -8px rgba(0,0,0,.5)}
+html.glass .btn.primary:hover{background:linear-gradient(180deg,color-mix(in oklab,var(--honey-hi) 80%,#fff),var(--honey-hi))}
+html.glass .icon-btn{border-radius:999px;color:rgba(235,235,245,.72)}
+html.glass .icon-btn:hover{background:rgba(255,255,255,.1);color:#fff}
+html.glass .chip{border:0;border-radius:999px;background:rgba(255,255,255,.07);color:rgba(235,235,245,.75);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+html.glass .chip:hover{background:rgba(255,255,255,.11);color:#fff}
+html.glass .chip.on{background:rgba(230,180,96,.18);color:color-mix(in oklab,var(--honey) 55%,#fff);box-shadow:inset 0 0 0 1px rgba(230,180,96,.35)}
+html.glass .pill{background:rgba(255,255,255,.1);color:rgba(235,235,245,.8)}
+html.glass .seg{padding:2px;border:0;border-radius:999px;background:rgba(118,118,128,.22);box-shadow:inset 0 1px 1px rgba(0,0,0,.2)}
+html.glass .seg button{height:28px;border-radius:999px;color:rgba(235,235,245,.72);font-weight:500;transition:background-color .2s,color .2s,box-shadow .2s}
+html.glass .seg button:hover{color:#fff}
+html.glass .seg button.active{background:rgba(255,255,255,.24);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 6px rgba(0,0,0,.25)}
+html.glass :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:rgba(118,118,128,.16);border:1px solid rgba(255,255,255,.06);border-radius:11px;color:#fff;transition:border-color .15s,box-shadow .15s,background-color .15s}
+html.glass :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):hover{background:rgba(118,118,128,.2)}
+html.glass :is(input,select,textarea):focus{border-color:rgba(230,180,96,.6);box-shadow:0 0 0 3px rgba(230,180,96,.16)}
+html.glass select option{background:#26262A;color:#F5F5F7}
+html.glass ::placeholder{color:rgba(235,235,245,.38)}
+/* switches: iOS, a white knob on honey */
+html.glass .toggle .track{width:42px;height:25px;border:0;background:rgba(120,120,128,.34);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+html.glass .toggle .track::after{top:2px;left:2px;width:21px;height:21px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25),0 1px 1px rgba(0,0,0,.16);transition:left .28s cubic-bezier(.3,.7,.4,1.2)}
+html.glass .toggle input:checked+.track{background:var(--honey)}
+html.glass .toggle input:checked+.track::after{left:19px;background:#fff}
+html.glass ::selection{background:rgba(230,180,96,.32)}
+/* scrollbars: thin, round, only as dark as needed */
+html.glass ::-webkit-scrollbar{width:10px;height:10px;background:transparent}
+html.glass ::-webkit-scrollbar-track{background:transparent}
+html.glass ::-webkit-scrollbar-thumb{background:rgba(255,255,255,.16);border-radius:999px;border:3px solid transparent;background-clip:content-box}
+html.glass ::-webkit-scrollbar-thumb:hover{background:rgba(255,255,255,.28);background-clip:content-box}
+html.glass ::-webkit-scrollbar-corner{background:transparent}
+
+/* ── surfaces on the glass: lit, not painted ── */
+html.glass :is(.panel,.card,.kpi,.note,.ab-card,.sa-card,.ab-steps li,.cb-done,.empty-art span){background:var(--g-fill);border:0;box-shadow:var(--g-spec)}
+html.glass .panel{border-radius:20px;padding:20px 22px}
+html.glass .panel h3{font-family:var(--display);font-size:16px;letter-spacing:-.015em}
+html.glass .card{border-radius:18px}
+html.glass .card:hover{background:var(--g-fill2)}
+html.glass .card.on{background:var(--g-fill);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(125,196,149,.3)}
+html.glass .pill.on{color:var(--green);background:rgba(125,196,149,.14)} /* "connected" means fine: green, whatever the wallpaper */
+html.glass .note{background:rgba(230,180,96,.07);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(230,180,96,.16);border-radius:16px}
+html.glass :is(.quick button,.suggest button,.preset,.ab-try,.dk-agent,.acc-row){background:var(--g-fill);border:0;box-shadow:var(--g-spec);animation:none;transition:background-color .18s,box-shadow .18s,transform .2s cubic-bezier(.3,.7,.4,1.4)}
+html.glass :is(.quick button,.suggest button,.preset,.ab-try):hover{background:var(--g-fill2);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.08)}
+html.glass :is(.quick button,.suggest button,.preset):active{transform:scale(.985)}
+html.glass .quick button{border-radius:999px;height:44px;padding:0 18px 0 8px}
+html.glass .quick button .badge{border-radius:999px}
+html.glass .suggest button{border-radius:16px}
+html.glass .preset{border-radius:16px}
+html.glass .preset.sel{background:rgba(230,180,96,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1.5px rgba(230,180,96,.55)}
+html.glass .acc-row.on{background:var(--g-fill2)}
+/* breathe.css lets these surfaces rise and fall in solid grey; on glass that would paint them over (its :is() outweighs ours, hence !important) */
+html.glass :is(.wcard,.ab-card,.sa-card,.v6-talk,.suggest button,.preset,.cb-done,.ab-try,.dk-agent,.dk-prev){animation:none!important}
+html.glass .badge.tool-logo,html.glass .v5-badge.tool-logo{background:rgba(0,0,0,.35)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+
+/* ── workspace ── */
+html.glass .wstab{border-radius:10px 10px 0 0;color:rgba(235,235,245,.6)}
+html.glass .wstab:hover{background:rgba(255,255,255,.05)}
+html.glass .wstab.active{background:rgba(255,255,255,.09);border-color:var(--g-line);color:#fff}
+html.glass .wstab.active::before{background:var(--honey);box-shadow:none}
+html.glass .pane{background:rgba(6,6,8,.5);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:0 12px 30px -18px rgba(0,0,0,.7)}
+html.glass .pane.active{background:rgba(6,6,8,.56);border-color:rgba(230,180,96,.5)}
+html.glass .pane.unread{background:rgba(6,6,8,.5)}
+html.glass .pane.v6-rec{background:rgba(6,6,8,.56)!important}
+html.glass .pane-head{background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.06)}
+html.glass :is(.pane-body,.pane-body .xterm,.pane-body .xterm-viewport,.pane-body .xterm-screen){background:transparent!important}
+html.glass .empty h3{font-family:var(--display);font-weight:700;letter-spacing:-.025em}
+html.glass .keybar{background:transparent;border-top-color:var(--g-line)}
+
+/* ── chat ── */
+html.glass .composer-box{border:0;border-radius:24px;background:rgba(255,255,255,.075);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07),0 18px 40px -22px rgba(0,0,0,.7);-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
+html.glass .composer-box:focus-within{background:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(230,180,96,.45),0 0 0 4px rgba(230,180,96,.1),0 18px 40px -22px rgba(0,0,0,.7)}
+html.glass .composer textarea{background:transparent!important}
+/* the empty message box waits with a slow breath in the accent (breathe.css breathes its border, which glass does not draw) */
+@media (prefers-reduced-motion:no-preference){
+  html.glass:not(.calm) .composer-box:not(:focus-within){animation:glWait 6s ease-in-out infinite!important}
+  html.glass:not(.calm) #view-chat.cf-drop .composer-box{animation:none!important}
+}
+@keyframes glWait{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(255,255,255,.07),0 18px 40px -22px rgba(0,0,0,.7)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px color-mix(in srgb,var(--honey) 38%,transparent),0 18px 40px -22px rgba(0,0,0,.7)}}
+html.glass .msg.user .msg-text{background:rgba(230,180,96,.16);color:color-mix(in oklab,var(--honey) 12%,#fff);border-radius:20px 20px 6px 20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+html.glass .msg .avatar.tool{background:rgba(0,0,0,.35)!important}
+html.glass .chat-empty h3{font-family:var(--display);font-size:26px;font-weight:700;letter-spacing:-.028em}
+html.glass .chat-empty .logo{box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 10px 24px -10px rgba(0,0,0,.6)}
+html.glass .cb-panel,html.glass .ab-chrome{background:rgba(255,255,255,.025);border-color:var(--g-line)}
+html.glass .ab-url{background:rgba(118,118,128,.16);border-color:rgba(255,255,255,.06)}
+html.glass .ab-tab.on{background:var(--g-fill2);border-color:var(--g-line)}
+
+/* ── dashboard on the right ── */
+html.glass .insights{background:rgba(255,255,255,.05);border:0;border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.07),0 20px 50px -24px rgba(0,0,0,.6);-webkit-backdrop-filter:none;backdrop-filter:none}
+html.glass .ins-head h3{font-family:var(--display);letter-spacing:-.025em}
+html.glass .ins-tabs{background:rgba(118,118,128,.2);border:0;border-radius:999px;box-shadow:inset 0 1px 1px rgba(0,0,0,.2)}
+html.glass .ins-tabs .ins-tab-pill,html.glass .ins-tabs button.on{border-radius:999px}
+html.glass .ins-tab-pill{background:rgba(255,255,255,.22)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 2px 6px rgba(0,0,0,.25)!important}
+html.glass .wcard{background:rgba(255,255,255,.055);border:0;border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.05);animation:none}
+html.glass .wcard :is(.kpi,.tile,.ins-kpi){background:rgba(255,255,255,.05)}
+html.glass .ring-bg{stroke:rgba(255,255,255,.1)}
+
+/* ── settings ── */
+html.glass .setnav .nav button{height:34px}
+
+/* ── code view ── */
+html.glass .cx-side{background:rgba(255,255,255,.025);border-right-color:var(--g-line)}
+html.glass :is(.cx-main,.cx-welcome){background:transparent}
+html.glass :is(.cx-tabs,.cx-status){background:rgba(0,0,0,.18);border-color:var(--g-line)}
+html.glass .cx-tab.on{background:rgba(255,255,255,.07);border-bottom-color:transparent}
+html.glass .cx-sfile{background:rgba(var(--g-tint),.92)}
+html.glass :is(.cx-rootbtn,.cx-recents button,.cx-wmark){background:var(--g-fill);border-color:var(--g-line)}
+html.glass .cx-witem:hover{background:var(--g-fill2)}
+
+/* tasks: the board and its cards */
+html.glass .tasks-wrap.board .t-col{background:rgba(0,0,0,.16);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);border-radius:18px}
+html.glass .t-card{background:var(--g-fill2);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.06),0 4px 12px -8px rgba(0,0,0,.6);border-radius:13px}
+html.glass .t-term{background:rgba(255,255,255,.1)}
+html.glass .t-add input{background:rgba(118,118,128,.16);border-color:rgba(255,255,255,.06)}
+
+/* sub-agents dock */
+html.glass .sa-dock{background:rgba(0,0,0,.2);border-top-color:var(--g-line)}
+html.glass .sa-c{background:var(--g-fill);border-color:var(--g-line)}
+html.glass .sa-c:hover{background:var(--g-fill2)}
+
+/* ── things that float: dialogs, menus, the palette, toasts, Chorus Voice ── */
+html.glass .modal::backdrop{background:rgba(0,0,0,.32);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+html.glass :is(.modal-card,.v4-pal,.v4-board-card,.popover,.toast,.v4-voice.cv,.cx-qo){background:rgba(var(--g-tint),.66);-webkit-backdrop-filter:blur(48px) saturate(180%);backdrop-filter:blur(48px) saturate(180%);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08),0 30px 80px -24px rgba(0,0,0,.75)}
+html.glass .modal-card{border-radius:28px}
+html.glass .modal-head h3{font-family:var(--display);font-size:19px;font-weight:700;letter-spacing:-.02em}
+html.glass .v4-pal{border-radius:22px}
+html.glass .v4-modal{background:rgba(0,0,0,.3);-webkit-backdrop-filter:none;backdrop-filter:none} /* a blur here would be the only thing the palette's and the board's own frost could see */
+html.glass .v4-pal-list button.sel{background:rgba(255,255,255,.14)}
+html.glass .v4-palbtn{background:var(--g-fill);border:0;box-shadow:var(--g-spec);border-radius:999px}
+html.glass .popover{border-radius:16px;padding:6px}
+html.glass .popover button{border-radius:10px}
+html.glass .popover button:hover{background:rgba(255,255,255,.12);color:#fff}
+html.glass .popover.ctx{background:rgba(var(--g-tint),.72)}
+html.glass .toast{border-radius:999px;padding:11px 18px}
+html.glass .toast.ok{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(125,196,149,.4),0 30px 80px -24px rgba(0,0,0,.75)}
+html.glass .toast.bad{box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(224,105,94,.4),0 30px 80px -24px rgba(0,0,0,.75)}
+html.glass .v4-voice.cv{border-radius:24px}
+html.glass input.rename-in,html.glass .chat-name-in{background:rgba(var(--g-tint),.9);border-color:rgba(230,180,96,.6);border-radius:10px}
+
+/* ── sign-in ── */
+html.glass .auth{background:transparent}
+html.glass .auth-card{background:rgba(var(--g-tint),.55);-webkit-backdrop-filter:blur(48px) saturate(180%);backdrop-filter:blur(48px) saturate(180%);border:0;border-radius:30px;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08),0 40px 100px -30px rgba(0,0,0,.8)}
+
+/* ── phone: the content fills the screen, the tab bar floats as a glass capsule ── */
+@media (max-width:760px){
+  html.glass .main{border-radius:0;box-shadow:none}
+  html.glass .main::after{display:none}
+  html.glass .bottomnav{position:relative;margin:0 14px calc(10px + env(safe-area-inset-bottom));padding:0 6px;border:0;border-radius:30px;background:rgba(var(--g-tint),.55);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 1px rgba(255,255,255,.08),0 16px 40px -16px rgba(0,0,0,.7)}
+  html.glass .bottomnav button{height:56px;padding-top:8px;border-radius:24px}
+  html.glass .bottomnav button.active{color:#fff}
+  html.glass .keybar{background:transparent}
+  html.glass .keys button{background:rgba(118,118,128,.22);border:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+  /* here the dashboard is a sheet over the terminals, so it needs a frost of its own */
+  html.glass .insights{background:rgba(var(--g-tint),.82);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08),0 -10px 40px -10px rgba(0,0,0,.6)}
+  html.glass .tab{background:var(--g-fill);border:0;box-shadow:var(--g-spec);border-radius:999px}
+  html.glass .tab.active{background:var(--g-fill3);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 1px rgba(230,180,96,.45)}
+}
+
+/* phone, with or without glass: the chat's title gets its own line (with flex:1 and nothing to keep it wide it shrank to nothing, so "Chat" lay over the provider) */
+@media (max-width:760px){#view-chat .topbar .title{flex-basis:100%}}

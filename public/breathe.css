@@ -1,0 +1,61 @@
+/* Breathing: slow, quiet motion in the background of almost everything. Loaded last.
+   Only opacity, transform and colours, on few layers; 8 to 26 seconds per breath; warm tones, no glow.
+   Off for people who asked their system for less motion, and with html.calm (command palette: "Background animations"). */
+@media (prefers-reduced-motion: no-preference) {
+
+/* the room: two soft warm lights drifting behind the content */
+html:not(.calm) .main{isolation:isolate}
+html:not(.calm) .main::before,html:not(.calm) .main::after{content:"";display:block;position:absolute;inset:auto;z-index:-1;pointer-events:none;border-radius:50%;background-image:none;will-change:transform,opacity} /* ::before had v6's noise, switched off in plain.css */
+html:not(.calm) .main::before{width:70vmax;height:70vmax;left:-18vmax;top:-30vmax;background:radial-gradient(closest-side,rgba(230,180,96,.075),rgba(230,180,96,0));animation:brDriftA 26s ease-in-out infinite alternate}
+html:not(.calm) .main::after{width:60vmax;height:60vmax;right:-20vmax;bottom:-28vmax;background:radial-gradient(closest-side,rgba(140,194,163,.06),rgba(140,194,163,0));animation:brDriftB 22s ease-in-out infinite alternate}
+@keyframes brDriftA{0%{transform:translate(0,0) scale(1);opacity:.65}50%{opacity:1}100%{transform:translate(9vmax,6vmax) scale(1.12);opacity:.75}}
+@keyframes brDriftB{0%{transform:translate(0,0) scale(1.05);opacity:.9}50%{opacity:.6}100%{transform:translate(-8vmax,-5vmax) scale(.95);opacity:1}}
+/* let it through where the surface is plain */
+html:not(.calm) .main .topbar{background-color:rgba(14,14,16,.5)}
+
+/* the sidebar breathes from below */
+html:not(.calm) .sidebar{position:relative;isolation:isolate}
+html:not(.calm) .sidebar::before{content:"";position:absolute;inset:auto 0 0 0;height:55%;z-index:-1;pointer-events:none;background:radial-gradient(120% 70% at 50% 100%,rgba(230,180,96,.07),transparent 70%);animation:brBreathe 11s ease-in-out infinite}
+@keyframes brBreathe{0%,100%{opacity:.35}50%{opacity:1}}
+
+/* the marks: Chorus, the empty chat, the browser */
+html:not(.calm) .brand .logo,html:not(.calm) .chat-empty .logo,html:not(.calm) .ab-mark,html:not(.calm) .sa-ico{animation:brSwell 7s ease-in-out infinite}
+@keyframes brSwell{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+
+/* things that are live pulse calmly */
+html:not(.calm) :is(.ins-live,.cb-head.on .cb-dot,.tdot,.wstab .wscount.live,.status-dot.on,.acc-pill .dot){animation:brPulse 3.6s ease-in-out infinite}
+@keyframes brPulse{0%,100%{opacity:1}50%{opacity:.45}}
+html:not(.calm) .pane-head .status:not(.exited){animation:brLive 4.5s ease-in-out infinite}
+@keyframes brLive{0%,100%{background-color:rgba(114,188,143,.12)}50%{background-color:rgba(114,188,143,.22)}}
+
+/* terminals: one whose agent is working breathes honey, one with news for you sage */
+html:not(.calm) .pane.v5-busy{animation:brWork 2.8s ease-in-out infinite}
+@keyframes brWork{0%,100%{border-color:rgba(230,180,96,.22)}50%{border-color:rgba(230,180,96,.6)}}
+html:not(.calm) .pane.unread:not(.v5-busy){animation:brNews 4s ease-in-out infinite}
+@keyframes brNews{0%,100%{border-color:rgba(140,194,163,.2)}50%{border-color:rgba(140,194,163,.55)}}
+
+/* cards and tiles: their surface rises and falls a little, each a beat apart */
+html:not(.calm) :is(.wcard,.ab-card,.sa-card,.v6-talk,.suggest button,.preset,.cb-done,.ab-try,.dk-agent){animation:brCard 9s ease-in-out infinite}
+@keyframes brCard{0%,100%{background-color:#17171A}50%{background-color:#1C1C20}}
+html:not(.calm) :is(.wcard,.suggest button,.preset,.ab-try):nth-child(2n){animation-delay:-3s}
+html:not(.calm) :is(.wcard,.suggest button,.preset,.ab-try):nth-child(3n){animation-delay:-6s}
+html:not(.calm) :is(.suggest button,.preset,.ab-try,.dk-agent):hover{animation:none}
+html:not(.calm) .preset.sel{animation:none}
+
+/* the message box waits with a slow breath while it is empty */
+html:not(.calm) .composer-box:not(:focus-within){animation:brWait 6s ease-in-out infinite}
+html:not(.calm) #view-chat.cf-drop .composer-box{animation:none}
+@keyframes brWait{0%,100%{border-color:rgba(255,255,255,.08)}50%{border-color:rgba(230,180,96,.28)}}
+/* the chat's own answer while it is being written */
+html:not(.calm) .msg-text.typing{animation:brPulse 2.4s ease-in-out infinite}
+
+/* the workspace tab you are on, a new sub-workspace, the live preview chip */
+html:not(.calm) .wstab.active::before{animation:brPulse 5s ease-in-out infinite}
+html:not(.calm) .wstab.fresh::after{animation:brPulse 1.6s ease-in-out infinite}
+html:not(.calm) .dk-prev{animation:brChip 4s ease-in-out infinite}
+@keyframes brChip{0%,100%{background-color:#1B1B1E}50%{background-color:rgba(140,194,163,.12)}}
+
+/* dialogs open with a breath */
+html:not(.calm) dialog.modal[open] .modal-card{animation:brIn .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes brIn{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
+}

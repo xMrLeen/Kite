@@ -1,0 +1,47 @@
+/* The Discord card editor in Settings → Discord (public/v4.js dcCard*): a preview drawn like Discord's own card,
+   the five styles as small tiles, and the pickers for each line. The preview keeps Discord's dark colours in both themes. */
+#dcPanel .dcc{margin:6px 0 14px;display:grid;gap:12px;min-width:0}
+#dcPanel .dcc .dcp{margin-bottom:4px}
+#dcPanel .dcc-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#dcPanel .dcc-head b{font-size:13px}
+#dcPanel .dcc-live{font-size:11.5px;color:var(--muted)}
+#dcPanel .dcc-live.ok{color:#3ba55d}
+
+/* the card, as Discord draws it */
+#dcPanel .dcp{position:relative;background:#232428;color:#dbdee1;border-radius:10px;padding:10px 14px 14px;max-width:340px;box-shadow:0 0 0 1px rgba(255,255,255,.06);font-family:"gg sans","Noto Sans","Segoe UI",system-ui,sans-serif}
+#dcPanel .dcp-k{font-size:12px;font-weight:600;color:#b5bac1;margin-bottom:8px}
+#dcPanel .dcp-row{display:flex;gap:12px;align-items:center}
+#dcPanel .dcp-img{position:relative;flex:none;width:64px;height:64px;border-radius:8px;background:#111214;cursor:default;outline:none}
+#dcPanel .dcp-img img{width:100%;height:100%;border-radius:8px;display:block}
+#dcPanel .dcp-dot{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:#5865f2;border:3px solid #232428}
+#dcPanel .dcp-dot::after{content:"";position:absolute;left:6px;top:4px;border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent}
+#dcPanel .dcp-txt{min-width:0;display:flex;flex-direction:column;gap:1px;font-size:13.5px;line-height:1.3}
+#dcPanel .dcp-txt b{color:#f2f3f5;font-size:14px;font-weight:700}
+#dcPanel .dcp-txt span,#dcPanel .dcp-txt small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dcPanel .dcp-txt small{color:#949ba4;font-size:12.5px;font-variant-numeric:tabular-nums}
+#dcPanel .dcp-txt [hidden]{display:none}
+#dcPanel .dcp-hover{position:absolute;left:10px;top:calc(100% + 8px);z-index:2;background:#111214;color:#dbdee1;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+#dcPanel .dcp-hover.on{opacity:1}
+#dcPanel .dcp-hover::after{content:"";position:absolute;left:34px;top:-5px;border:5px solid transparent;border-top:0;border-bottom-color:#111214}
+#dcPanel .dcp-hover:empty{display:none}
+
+/* the styles: five small upright tiles in one row (wrapping on a phone) */
+#dcPanel .dcc-styles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px}
+#dcPanel .dcc-styles button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:10px 11px 9px;border-radius:12px;background:var(--surface2);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);transition:box-shadow .12s,background .12s,transform .12s}
+#dcPanel .dcc-styles button:hover{box-shadow:inset 0 0 0 1px var(--line2);transform:translateY(-1px)}
+#dcPanel .dcc-styles button:focus-visible{box-shadow:inset 0 0 0 2px var(--accent)}
+#dcPanel .dcc-styles button i{width:26px;height:26px;margin-bottom:6px;border-radius:8px;display:grid;place-items:center;background:var(--surface);color:var(--muted)}
+#dcPanel .dcc-styles button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#dcPanel .dcc-styles button b{font-size:12.5px;white-space:nowrap}
+#dcPanel .dcc-styles button small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#dcPanel .dcc-styles button.on{box-shadow:inset 0 0 0 1.5px var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface2))}
+#dcPanel .dcc-styles button.on i{background:var(--accent);color:#fff}
+
+/* your own pick for each line; shown for every style (touching one switches to Custom) */
+#dcPanel .dcc-pick{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px 12px}
+#dcPanel .dcc-pick label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+#dcPanel .dcc-pick select{width:100%;min-width:0}
+#dcPanel .dcc-pick input[type=checkbox]{accent-color:var(--accent);width:15px;height:15px;margin:0}
+#dcPanel .dcc-pick .dcc-party{grid-column:1/-1;display:flex;align-items:center;gap:8px;color:var(--text)}
+#dcPanel .dcc:not(.custom) .dcc-pick{opacity:.72}
+#dcPanel .dcc-pick:hover{opacity:1}

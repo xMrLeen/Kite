@@ -1,0 +1,190 @@
+/* Theme (public/theme.js): one look (Studio + glass) in the colour you choose, dark or light. Loaded after studio.css.
+   Colour: html[data-accent] (none = orange, the standard). Each colour sets its raw values below (--c-* dark, --l-* light);
+     the accent, the icon tints, the lights behind the app, the dark surfaces' tint, the logo and the start animation follow them.
+   Dark:  html.sx:not(#z):not(#y)  (one id more than studio.css, so it wins without !important)
+   Light: html.sx.light:not(#z):not(#y)
+   Terminals stay dark in both: they are code, and the agents' screens are made for a dark background. */
+
+/* ── the colours ──
+   --c-a accent, --c-hi its lighter step, --c-on text on it, --c-2 the logo's second colour, --c-t1..4 the icon tints,
+   --c-n the light tint of fills and lines (r,g,b), --c-s / --c-d the dark surfaces (r,g,b), --c-ground the page;
+   --l-* the same for light mode, --l-w the tint of light mode's washes and shadows (r,g,b). */
+html{ /* orange, the standard */
+  --c-a:#FF8C42;--c-hi:#FFAE75;--c-on:#2B1203;--c-2:#FFC857;--c-t1:#F2B35A;--c-t2:#FF7F66;--c-t3:#D9AC8F;--c-t4:#F6A58C;
+  --c-n:255,241,232;--c-s:31,25,21;--c-d:24,19,16;--c-ground:#0C0907;
+  --l-a:#C2410C;--l-hi:#D9561C;--l-2:#D97706;--l-t1:#B45309;--l-t2:#DC4A2E;--l-t3:#8C6450;--l-t4:#C25A44;--l-w:90,45,20;--l-ground:#F7F2EE}
+html[data-accent="blue"]{
+  --c-a:#6EA8FE;--c-hi:#9CC3FF;--c-on:#061428;--c-2:#4FD1E8;--c-t1:#5CCFB9;--c-t2:#63C4F0;--c-t3:#8FA9DC;--c-t4:#9DD3F5;
+  --c-n:232,240,255;--c-s:20,25,34;--c-d:15,19,27;--c-ground:#07090D;
+  --l-a:#2F6BDF;--l-hi:#4C84EA;--l-2:#0EA5C6;--l-t1:#0F9F8A;--l-t2:#0B8FC9;--l-t3:#4F6FAE;--l-t4:#3E8FC7;--l-w:20,45,90;--l-ground:#EEF2F8}
+html[data-accent="teal"]{
+  --c-a:#2DD4BF;--c-hi:#7AE7DA;--c-on:#042521;--c-2:#67B7F7;--c-t1:#5EDB9B;--c-t2:#3CC7E6;--c-t3:#8EB9B3;--c-t4:#A6EEDF;
+  --c-n:230,252,248;--c-s:18,29,29;--c-d:13,22,22;--c-ground:#060B0B;
+  --l-a:#0F766E;--l-hi:#13897F;--l-2:#0E7FA8;--l-t1:#15803D;--l-t2:#0E7490;--l-t3:#4F7A74;--l-t4:#2A8A80;--l-w:15,70,66;--l-ground:#EDF5F4}
+html[data-accent="green"]{
+  --c-a:#5EDB8A;--c-hi:#93EBB0;--c-on:#052E16;--c-2:#C2E35A;--c-t1:#4FD1B0;--c-t2:#9AD66B;--c-t3:#93B79C;--c-t4:#B8EFC6;
+  --c-n:234,252,238;--c-s:19,29,22;--c-d:14,22,17;--c-ground:#070B08;
+  --l-a:#15803D;--l-hi:#1C9549;--l-2:#4D7C0F;--l-t1:#0F766E;--l-t2:#3F7D1C;--l-t3:#557A5E;--l-t4:#2D8A4E;--l-w:20,70,40;--l-ground:#EEF5F0}
+html[data-accent="rose"]{
+  --c-a:#FB7A92;--c-hi:#FDA6B6;--c-on:#3B0714;--c-2:#FDBA74;--c-t1:#F59E7A;--c-t2:#F472A8;--c-t3:#D6A7B0;--c-t4:#FBC4CF;
+  --c-n:255,236,241;--c-s:33,21,25;--c-d:25,15,19;--c-ground:#0D0709;
+  --l-a:#BE123C;--l-hi:#D21E4A;--l-2:#C2410C;--l-t1:#B45309;--l-t2:#BE185D;--l-t3:#8E5A66;--l-t4:#C2465F;--l-w:90,25,45;--l-ground:#F8EFF1}
+html[data-accent="silver"]{
+  --c-a:#D9DDE4;--c-hi:#F3F5F8;--c-on:#111318;--c-2:#9AA3B2;--c-t1:#B8C2CF;--c-t2:#A9B1BD;--c-t3:#8D96A5;--c-t4:#CDD3DC;
+  --c-n:240,242,246;--c-s:25,26,29;--c-d:19,20,23;--c-ground:#09090B;
+  --l-a:#2F343D;--l-hi:#454B56;--l-2:#5B6472;--l-t1:#4B5563;--l-t2:#3F4652;--l-t3:#6B7280;--l-t4:#525A66;--l-w:30,32,38;--l-ground:#F1F2F4}
+
+/* ── dark: Studio's tokens in the chosen colour ── */
+html.sx:not(#z):not(#y){
+  --honey:var(--c-a);--honey-hi:var(--c-hi);--on-honey:var(--c-on);--logo2:var(--c-2);--sage:var(--c-t1);--clay:var(--c-t2);--slate:var(--c-t3);--rose:var(--c-t4); /* status colours (green, orange, red) stay */
+  --accent:var(--honey);--accent2:var(--honey);--grad:linear-gradient(135deg,var(--logo2),var(--honey));
+  --sx-ground:var(--c-ground);
+  --sx-ink:#EFF0F3;--sx-ink2:#CBCED6;--sx-dim:#8F939D;--sx-faint:#676B75;
+  --sx-fill:rgba(var(--c-n),.068);--sx-fill2:rgba(var(--c-n),.042);--sx-fill3:rgba(var(--c-n),.11);
+  --sx-line:rgba(var(--c-n),.075);--sx-line2:rgba(var(--c-n),.125);
+  --sx-glass:rgba(var(--c-s),.6);--sx-card:rgba(var(--c-d),.74);--sx-card2:rgba(var(--c-s),.82);--sx-pane:color-mix(in srgb,rgb(var(--c-d)) 52%,#000);
+  --sx-ivory:#F1F2F5;--sx-on-ivory:#0E0F12;
+  --g-tint:var(--c-d);
+  --th-ring:rgba(var(--c-d),.95); /* the ring around a badge on the rail */
+  --th-sh:rgba(0,0,0,.9);
+  color-scheme:dark;
+
+  :is(.modal-card,.v4-pal){background:rgba(var(--c-s),.92)}
+  :is(.popover,.menu,.ctx,.v4-menu,.hp-menu,.v5-menu){background:rgba(var(--c-s),.94)}
+  .toast{background:color-mix(in srgb,rgb(var(--c-s)) 94%,rgb(var(--c-n)) 6%)}
+  :is(#view-helper,#view-chat) .composer-box{background:rgba(var(--c-s),.8)}
+  #view-terminals .quick button:hover{background:color-mix(in srgb,rgb(var(--c-s)) 92%,rgb(var(--c-n)) 8%)}
+  #insights.insights{background:rgba(var(--c-d),.7)}
+  :is(#view-helper,#view-chat) .code{background:var(--sx-pane)}
+  #view-code :is(.cx-side,.cx-main){background:rgba(var(--c-d),.88)}
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:rgba(var(--c-n),.035)}
+  .toggle .track{background:rgba(var(--c-n),.12)}
+  *{scrollbar-color:rgba(var(--c-n),.14) transparent}
+  #app>.sidebar .nav>button>:is(.count,.v5-ndot),#app>.sidebar .nav>button[data-view="helper"].hp-unread::after,#app>.sidebar .cl-ear:is(.on,.want)::after,.sx-wsi>i{box-shadow:0 0 0 2px var(--th-ring)}
+  /* the orb: a pearl in the accent, shaded in a deep tone of it */
+  .sx-orb{box-shadow:inset 0 -3px 8px color-mix(in srgb,color-mix(in srgb,var(--honey) 25%,#000) 55%,transparent),inset 0 2px 3px rgba(255,255,255,.35),0 4px 14px -6px rgba(0,0,0,.7)}
+  .sx-orb::before{background:conic-gradient(from var(--sx-a),transparent 0 20%,rgba(255,255,255,.55) 32%,transparent 46% 62%,color-mix(in srgb,color-mix(in srgb,var(--honey) 35%,#000) 60%,transparent) 76%,transparent 90%)}
+}
+
+/* ── light ── */
+html.sx.light:not(#z):not(#y){
+  --honey:var(--l-a);--honey-hi:var(--l-hi);--on-honey:#FFFFFF;--logo2:var(--l-2);--sage:var(--l-t1);--clay:var(--l-t2);--slate:var(--l-t3);--rose:var(--l-t4);
+  --sx-ground:var(--l-ground);
+  --sx-ink:#14161B;--sx-ink2:#2D3139;--sx-dim:#5D616B;--sx-faint:#8B8F99;
+  --sx-fill:rgba(var(--l-w),.07);--sx-fill2:rgba(var(--l-w),.045);--sx-fill3:#FFFFFF;
+  --sx-line:rgba(var(--l-w),.09);--sx-line2:rgba(var(--l-w),.15);
+  --sx-rim:inset 0 0 0 1px rgba(var(--l-w),.075);
+  --sx-rim2:inset 0 0 0 1px rgba(var(--l-w),.1),0 1px 2px rgba(var(--l-w),.08);
+  --sx-glass:rgba(255,255,255,.66);--sx-card:rgba(255,255,255,.8);--sx-card2:rgba(255,255,255,.92);
+  --sx-ivory:#14161B;--sx-on-ivory:#FFFFFF;
+  --g-tint:250,251,253;--g-fill:rgba(var(--l-w),.045);--g-fill2:rgba(var(--l-w),.075);--g-fill3:rgba(var(--l-w),.11);
+  --g-line:rgba(var(--l-w),.09);--g-line2:rgba(var(--l-w),.15);--g-spec:inset 0 0 0 1px rgba(var(--l-w),.07);
+  --bg:var(--l-ground);--surface:#FFFFFF;--surface2:color-mix(in srgb,var(--l-ground) 45%,#fff);--raised:#FFFFFF;
+  --sel:rgba(var(--l-w),.06);--sel2:rgba(var(--l-w),.1);--selb:rgba(var(--l-w),.25);
+  --th-ring:#FFFFFF;--th-sh:rgba(var(--l-w),.22);
+  --th-hi:#14161B;--th-txt:20, 22, 27;--th-wash:var(--l-w); /* theme.js turns the older layers' white text and white washes into these */
+  color-scheme:light;
+  background:var(--sx-ground);
+
+  body{color:var(--sx-ink)}
+  ::selection{background:color-mix(in srgb,var(--honey) 22%,transparent)}
+  *{scrollbar-color:rgba(var(--l-w),.2) transparent}
+  a{color:var(--honey)}
+
+  /* shadows: soft and blue-grey instead of black */
+  :is(.panel,.card,.note,.ins-card,.pcard,.acc-card,.ucard,.kpi,.sx-stat,.sx-gcard,#view-helper .hp-run,:is(#view-helper,#view-chat) .suggest button,#view-terminals .quick button){box-shadow:var(--sx-rim),0 14px 34px -24px var(--th-sh)}
+  #app>.sidebar{box-shadow:0 24px 60px -30px rgba(var(--l-w),.35),0 2px 8px -4px rgba(var(--l-w),.15)}
+  &:not(.sx-pin) #app>.sidebar:is(:hover,:has(:focus-visible)),&.sx-pin #app>.sidebar{box-shadow:0 30px 70px -28px rgba(var(--l-w),.4),0 2px 8px -4px rgba(var(--l-w),.15)}
+  #app>.sidebar::after{background:linear-gradient(170deg,rgba(255,255,255,.9),rgba(255,255,255,.4) 30%,rgba(var(--l-w),.06) 70%,rgba(255,255,255,.6))}
+  @media (min-width:761px){#setNav{box-shadow:var(--sx-rim),0 16px 40px -26px var(--th-sh)}}
+
+  /* buttons and fields */
+  .btn.primary{box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 2px rgba(var(--l-w),.25),0 4px 12px -6px rgba(var(--l-w),.4)}
+  .btn.primary:hover{background:#2A2E37;color:#fff}
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){background:rgba(255,255,255,.75);color:var(--sx-ink)!important}
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):hover{background:#fff}
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus{background:#fff}
+  :is(input,textarea)::placeholder{color:var(--sx-faint)}
+  select option{background:#fff;color:var(--sx-ink)}
+  .toggle .track{background:rgba(var(--l-w),.16);box-shadow:inset 0 1px 2px rgba(var(--l-w),.15)}
+  .toggle .track::after{box-shadow:0 1px 3px rgba(var(--l-w),.3)}
+  .sx-thumb{box-shadow:var(--sx-rim2),0 1px 3px rgba(var(--l-w),.15)}
+  .sx-sheen{background-image:radial-gradient(260px circle at var(--mx,50%) var(--my,50%),color-mix(in srgb,var(--honey) 7%,transparent),transparent 62%)}
+  :is(.btn,.icon-btn,.hp-choice):focus-visible,:is(input,select,textarea):focus-visible{box-shadow:0 0 0 2px #fff,0 0 0 4px color-mix(in srgb,var(--honey) 55%,transparent)}
+  .note{background:color-mix(in srgb,var(--honey) 7%,#fff)}
+
+  /* overlays */
+  dialog.modal::backdrop{background:rgba(var(--l-w),.22)}
+  :is(.modal-card,.v4-pal){background:rgba(255,255,255,.94);box-shadow:var(--sx-rim2),0 40px 100px -30px rgba(var(--l-w),.45),0 8px 24px -12px rgba(var(--l-w),.25)}
+  :is(.popover,.menu,.ctx,.v4-menu,.hp-menu,.v5-menu){background:rgba(255,255,255,.96);color:var(--sx-ink);box-shadow:var(--sx-rim2),0 18px 40px -14px rgba(var(--l-w),.35)}
+  .toast{background:rgba(255,255,255,.96);color:var(--sx-ink);box-shadow:var(--sx-rim2),0 16px 40px -14px rgba(var(--l-w),.4)}
+  #insights.insights{background:rgba(255,255,255,.78);box-shadow:var(--sx-rim),0 24px 60px -30px var(--th-sh)}
+
+  /* rail badges sit on white */
+  #app>.sidebar .nav>button>:is(.count,.v5-ndot),#app>.sidebar .nav>button[data-view="helper"].hp-unread::after,#app>.sidebar .cl-ear:is(.on,.want)::after,.sx-wsi>i{box-shadow:0 0 0 2px var(--th-ring)}
+
+  /* Helper and Chat */
+  :is(#view-helper,#view-chat) .composer-box{background:rgba(255,255,255,.86);box-shadow:var(--sx-rim2),0 18px 44px -24px rgba(var(--l-w),.35)}
+  :is(#view-helper,#view-chat) .composer-box:focus-within{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--honey) 40%,transparent),0 0 0 4px color-mix(in srgb,var(--honey) 10%,transparent),0 22px 50px -24px rgba(var(--l-w),.4)}
+  :is(#view-helper,#view-chat) .suggest button i{color:var(--honey)}
+  :is(#view-helper,#view-chat) .suggest button:hover{box-shadow:var(--sx-rim2),0 20px 40px -22px var(--th-sh)}
+  #view-helper .hp-task{background:rgba(var(--l-w),.035)}
+  :is(#view-helper,#view-chat) .msg :is(.bubble,.body){color:var(--sx-ink)}
+  .sx-orb{box-shadow:inset 0 -3px 8px color-mix(in srgb,color-mix(in srgb,var(--honey) 40%,#000) 35%,transparent),inset 0 2px 3px rgba(255,255,255,.5),0 6px 16px -8px rgba(var(--l-w),.45)}
+  .sx-orb::before{background:conic-gradient(from var(--sx-a),transparent 0 20%,rgba(255,255,255,.6) 32%,transparent 46% 62%,color-mix(in srgb,color-mix(in srgb,var(--honey) 40%,#000) 35%,transparent) 76%,transparent 90%)}
+  .sx-stat[data-k="needs"].sx-hot b{color:var(--orange,#EE8A4C)}
+  #wsTabs .wstab .wscount.live{color:color-mix(in oklab,var(--sage) 85%,#000)}
+
+  /* Workspace: the panes are white cards, the terminal inside them stays dark */
+  #view-terminals .pane{background:var(--sx-card2);box-shadow:var(--sx-rim),0 14px 34px -24px var(--th-sh)}
+  #view-terminals .pane.active{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--honey) 35%,transparent),0 18px 40px -24px rgba(var(--l-w),.35)}
+  #view-terminals .pane-body{background:#0E1014;margin:0 6px 6px;border-radius:9px;overflow:hidden}
+  #view-terminals .quick button:hover{background:#fff}
+
+  /* Code (the editor itself stays dark, like the terminals) */
+  #view-code :is(.cx-side,.cx-main){background:rgba(255,255,255,.86)}
+  #view-code :is(.cx-tabs,.cx-status){background:rgba(var(--l-w),.035)}
+  #view-terminals .empty-art>span{box-shadow:var(--sx-rim2),0 8px 20px -14px var(--th-sh)}
+
+  /* the older layers draw a few things in white on purpose (glass.css) */
+  :is(.title .muted,.muted,.sm.muted){color:var(--sx-dim)}
+
+  /* Fixes found by a contrast scan of every view (WCAG 4.5:1 for text). Older layers write these colours as light greys that
+     theme.js does not rewrite (they are not near-white), or keep a dark box whose text became ink. */
+  .note{color:var(--sx-ink2)} .note>div,.pair-text .steps li{color:var(--sx-dim)}             /* was #C9CEDA on white: 1.4:1 */
+  :is(.note,#palBtn) kbd{color:var(--sx-dim)}
+  .pill.on{color:#136B42;background:rgba(19,107,66,.1)}                                        /* "Connected", "This device": 1.8:1 */
+  :is(.sx-eyebrow,.ins-eyebrow),#chatName #chatNameT,.ins-tabs button:not(.on){color:var(--sx-dim)}
+  #insights :is(.wcard small,.wcard .ins-sub,.wcard .big span,.ins-stats span,.ring-c span,.ins-reset),#insights .ins-foot{color:rgba(20,22,27,.64)}
+  /* code boxes stay dark like the terminals, so their text must stay light: in Chat and Helper answers and API Studio it was ink on black */
+  :is(.code pre,.code pre code,pre.code){color:#E3E8F1}
+  .code .code-head :is(span,button){color:#A3ADBE}
+  /* tool logos (Codex's is white) sit on a crisp dark tile, like an app icon, not on a see-through grey */
+  :is(.badge,.v5-badge).tool-logo{background:#1C1F25!important;box-shadow:0 1px 2px rgba(var(--l-w),.22),inset 0 0 0 1px rgba(255,255,255,.06)}
+  /* the empty workspace picture: its two lines were white on white */
+  #view-terminals .empty-art span::after{background:rgba(var(--l-w),.26);box-shadow:0 9px 0 0 rgba(var(--l-w),.13)}
+}
+
+/* ── the logo: the new mark (public/brand/mark.svg), painted in the chosen colour ── */
+html :is(.logo,.brand .logo),html.glass :is(.logo,.brand .logo),html.sx:not(#z):not(#y) #app>.sidebar .brand .logo{
+  background:linear-gradient(135deg,var(--logo2),var(--honey))!important;
+  -webkit-mask:url(/brand/mark.svg) center/contain no-repeat;mask:url(/brand/mark.svg) center/contain no-repeat;
+  box-shadow:none!important;border-radius:0!important}
+html .logo::after,html .logo::before{content:none!important}
+
+/* ── the ground behind everything ── */
+html.sx:not(#z):not(#y) #sxGround{background:linear-gradient(180deg,color-mix(in oklab,var(--sx-ground),var(--honey) 6%),var(--sx-ground) 62%)}
+html.sx:not(#z):not(#y) #sxGround .sx-grain{opacity:.04}
+html.sx.light:not(#z):not(#y) #sxGround .sx-grain{opacity:.03;mix-blend-mode:multiply}
+html.sx.light:not(#z):not(#y) #sxGround .sx-blob{opacity:.55}
+/* ── Settings → General → Appearance: the colour swatches ── */
+.th-cols{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.th-col{display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.th-col i{display:block;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--sw2),var(--sw));
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 4px 12px -6px rgba(0,0,0,.6);transition:box-shadow .2s,transform .3s var(--sx-spring,ease)}
+.th-col b{font-size:12px;font-weight:500;color:var(--sx-dim,var(--muted))}
+.th-col:hover i{transform:translateY(-1px)}
+.th-col.on i{box-shadow:0 0 0 2px var(--sx-ground,#000),0 0 0 4px var(--sw)}
+.th-col.on b{color:var(--sx-ink,inherit);font-weight:600}
+.th-col:focus-visible{outline:none}.th-col:focus-visible i{box-shadow:0 0 0 2px var(--sx-ground,#000),0 0 0 4px var(--sw)}
+#thPanel .th-mode{margin-top:8px}

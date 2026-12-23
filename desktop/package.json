@@ -1,0 +1,67 @@
+{
+  "name": "chorus-desktop",
+  "version": "2.3.0",
+  "description": "Chorus as a local desktop app",
+  "license": "AGPL-3.0-only",
+  "author": {
+    "name": "Mr. Leen (xMrLeen)"
+  },
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.chorus.desktop",
+    "productName": "Chorus",
+    "icon": "../public/brand/app-1024.png",
+    "mac": {
+      "icon": "../public/brand/app.icns"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "..",
+        "to": "chorus",
+        "filter": [
+          "server.js",
+          "pty-bridge.py",
+          "package.json",
+          "LICENSE",
+          "NOTICE",
+          "lib/**",
+          "public/**",
+          "models/**",
+          "node_modules/**",
+          "!node_modules/monaco-editor/esm/**",
+          "!node_modules/monaco-editor/dev/**",
+          "!desktop/**"
+        ]
+      },
+      {
+        "from": "vendor/tools",
+        "to": "tools",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": "nsis"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "include": "installer/installer.nsh",
+      "artifactName": "Chorus-Setup-${version}.exe"
+    }
+  }
+}

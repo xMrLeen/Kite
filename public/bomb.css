@@ -1,0 +1,89 @@
+/* Bomb timers for todos (public/bomb.js, bomb-art.js, and on the desktop bomb-float.html): only the bomb and its time,
+   the buttons show on hover; the fuse and its spark, the bang, the picker on a task card.
+   In front of everything in Chorus, the task board and the full-screen browser (9990) too. */
+.bm{position:fixed;z-index:9995;width:150px;display:flex;flex-direction:column;align-items:center;color:var(--text);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;animation:bmIn .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.bm-face,.bm-tools{pointer-events:auto} /* only what you see catches the mouse: the hidden buttons hang over Chorus Voice */
+.bm[hidden]{display:none}
+.bm.drag{cursor:grabbing}
+.bm.out{opacity:0;transform:scale(.9);transition:opacity .25s,transform .25s}
+.bm-face{display:flex;flex-direction:column;align-items:center}
+.bm-svg{width:96px;height:84px;flex:none;overflow:visible;filter:drop-shadow(0 5px 8px rgba(0,0,0,.55))}
+.bm-body{fill:url(#bmBody);stroke:rgba(255,255,255,.08);stroke-width:1}
+.bm-neck{fill:url(#bmCap);stroke:rgba(0,0,0,.6);stroke-width:.8}
+.bm-shine{fill:#fff;opacity:.13}
+.bm-cord{fill:none;stroke:#A8865A;stroke-width:2.8;stroke-linecap:round}
+.bm-twist{fill:none;stroke:#4F3D27;stroke-width:2.8;stroke-dasharray:1.3 2.1;opacity:.6}
+.bm-flame{fill:url(#bmFire)}
+.bm-core{fill:#FFF6E2}
+.bm-rays{fill:none;stroke:#F2C46B;stroke-width:1.1;stroke-linecap:round;opacity:.85}
+.bm-smoke circle{fill:#8E8E96;opacity:0}
+.bm-burst{fill:#E0784F;stroke:#F2C46B;stroke-width:2;stroke-linejoin:round;opacity:0;transform-origin:38px 50px;transform:scale(.2)}
+/* the time: a small plate under the bomb, readable on any background */
+.bm-time{margin-top:-2px;font:700 15px/1 var(--mono);letter-spacing:.3px;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;padding:4px 9px 4px;border-radius:999px;background:rgba(17,17,19,.9);border:1px solid rgba(255,255,255,.12);box-shadow:0 4px 12px rgba(0,0,0,.45)}
+/* the buttons, on hover */
+.bm-tools{padding-top:5px;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:0;visibility:hidden;transition:opacity .15s,visibility .15s}
+.bm:hover .bm-tools,.bm.open .bm-tools,.bm.st-boom .bm-tools{opacity:1;visibility:visible}
+.bm.drag .bm-tools{opacity:0;visibility:hidden}
+.bm-title{max-width:150px;font-size:11px;line-height:1.35;color:#C9C9CF;background:rgba(17,17,19,.9);padding:1px 8px;border-radius:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-act{display:flex;gap:1px;padding:2px;border-radius:9px;background:rgba(22,22,25,.95);border:1px solid rgba(255,255,255,.1);box-shadow:0 6px 16px rgba(0,0,0,.45)}
+.bm-act button{height:24px;min-width:24px;padding:0 5px;border:0;border-radius:6px;background:transparent;color:#A0A0A8;font:700 11px var(--mono);cursor:pointer;display:grid;place-items:center}
+.bm-act button:hover{background:#2C2C31;color:var(--text)}
+.bm-act button svg{width:13px;height:13px}
+.bm-act [data-a=done]{display:none}
+.bm-act [data-a=x]:hover{color:var(--clay,#E0784F)}
+.bm.st-boom .bm-act [data-a=done]{display:grid;color:var(--sage)}
+.bm.st-boom .bm-act [data-a=pause],.bm.st-defused .bm-tools{display:none}
+/* states */
+.bm.st-pause .bm-time{color:var(--muted)}
+.bm.st-pause .bm-flame,.bm.st-pause .bm-rays,.bm.st-pause .bm-core{opacity:0}
+.bm.st-pause .bm-smoke circle:first-child{opacity:.35}
+.bm.hot .bm-time{color:var(--clay,#E0784F);border-color:rgba(224,120,79,.45)}
+.bm.st-boom .bm-time{color:var(--clay,#E0784F);border-color:rgba(224,120,79,.5);font-size:13px}
+.bm.st-boom .bm-fuse,.bm.st-boom .bm-spark,.bm.st-defused .bm-spark{display:none}
+.bm.st-boom .bm-body{fill:#141012;stroke:rgba(224,120,79,.35)}
+.bm.st-boom .bm-neck{fill:#1C1714}
+.bm.st-boom .bm-burst{opacity:.9;transform:scale(.62)}
+.bm.st-boom .bm-bomb{opacity:.35}
+.bm.st-defused .bm-time{color:var(--sage);border-color:rgba(140,194,163,.45)}
+.bm.st-defused .bm-fuse{opacity:.35}
+@media (prefers-reduced-motion: no-preference){
+  .bm-flame{animation:bmFlick .22s ease-in-out infinite alternate;transform-origin:0 3px}
+  .bm-rays{animation:bmRays .5s steps(2) infinite}
+  .bm-smoke circle:first-child{animation:bmSmoke 1.6s ease-out infinite}
+  .bm-smoke circle:last-child{animation:bmSmoke 1.6s .8s ease-out infinite}
+  .bm.hot .bm-bomb{animation:bmShake .12s linear infinite}
+  .bm.blast .bm-burst{animation:bmBurst 1s cubic-bezier(.2,.8,.2,1)}
+  .bm.blast .bm-face{animation:bmJolt .5s cubic-bezier(.3,1.6,.5,1)}
+}
+@keyframes bmIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes bmFlick{from{transform:scale(.85,.95) rotate(-6deg)}to{transform:scale(1.08,1.15) rotate(5deg)}}
+@keyframes bmRays{0%{opacity:.9}50%{opacity:.25}}
+@keyframes bmSmoke{0%{opacity:.45;transform:translate(0,-3px) scale(.6)}100%{opacity:0;transform:translate(5px,-17px) scale(1.8)}}
+@keyframes bmShake{0%{transform:translate(0,0)}25%{transform:translate(.8px,-.5px)}50%{transform:translate(-.7px,.6px)}75%{transform:translate(.5px,.7px)}}
+@keyframes bmBurst{0%{opacity:1;transform:scale(.2)}35%{opacity:1;transform:scale(1.25)}100%{opacity:.9;transform:scale(.62)}}
+@keyframes bmJolt{0%{transform:scale(1)}30%{transform:scale(1.08) rotate(-2deg)}100%{transform:none}}
+html.calm .bm-flame,html.calm .bm-rays,html.calm .bm-smoke circle{animation:none}
+
+/* the picker on a task card */
+.bm-pick{position:fixed;z-index:9996;width:272px;padding:11px 12px 10px;border-radius:12px;background:#1A1A1D;border:1px solid var(--line2);box-shadow:0 18px 44px -14px rgba(0,0,0,.85);display:flex;flex-direction:column;gap:9px;animation:bmIn .18s ease-out}
+.bm-ph{display:flex;flex-direction:column;gap:2px;min-width:0}
+.bm-ph b{font-size:13px}
+.bm-ph span{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bm-pre{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.bm-pre button{height:28px;border-radius:7px;border:1px solid var(--line2);background:#141416;color:var(--text);font:600 12px var(--mono);cursor:pointer}
+.bm-pre button:hover{border-color:rgba(230,180,96,.5);color:var(--honey)}
+.bm-own{display:flex;align-items:center;gap:7px}
+.bm-own input{width:72px;height:28px;padding:0 8px;font:12.5px var(--mono)}
+.bm-own span{font-size:12px;color:var(--muted);flex:1}
+.bm-cur{display:flex;align-items:center;gap:6px;font:12px var(--mono);color:var(--honey);border-top:1px solid var(--line);padding-top:8px}
+.bm-cur .sp{flex:1}
+.bm-cur .btn{height:24px;font-size:11.5px;padding:0 8px}
+.bm-snd{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--muted);cursor:pointer}
+.bm-snd input{accent-color:var(--honey)}
+/* a running timer on its task card */
+.t-bomb{display:inline-flex;align-items:center;gap:4px;font:600 10.5px var(--mono);color:var(--honey);padding:1px 6px 1px 5px;border-radius:999px;border:1px solid rgba(230,180,96,.35);font-variant-numeric:tabular-nums}
+.t-bomb::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.t-bomb.pause{color:var(--muted);border-color:var(--line2)}
+.t-bomb.boom{color:var(--clay,#E0784F);border-color:rgba(224,120,79,.45)}
+@media (prefers-reduced-motion: no-preference){html:not(.calm) .t-bomb:not(.pause):not(.boom)::before{animation:brPulse 1.6s ease-in-out infinite}}
+.t-act button[data-a=timer]:hover{color:var(--honey)}

@@ -1,0 +1,62 @@
+/* Music and Discord mute in the sidebar (public/media.js): a quiet card under Chorus Voice */
+.mz{display:flex;flex-direction:column;gap:7px;margin:0 0 -12px;padding:10px;border-radius:10px;background:#18181B;border:1px solid var(--line);min-width:0}
+.mz[hidden]{display:none}
+.mz.alone{margin-top:auto}
+.mz+.side-foot{margin-top:0}
+html.glass .mz{background:var(--g-fill);border:0;box-shadow:var(--g-spec);border-radius:14px}
+.mz-top{display:flex;align-items:center;gap:10px;min-width:0}
+.mz-art{flex:none;width:40px;height:40px;padding:0;border:0;border-radius:8px;overflow:hidden;display:grid;place-items:center;background:rgba(255,255,255,.06);color:var(--muted);cursor:pointer}
+.mz-art img{display:block;width:100%;height:100%;object-fit:cover}
+.mz-art i{display:grid;place-items:center}
+.mz-art svg{width:18px;height:18px}
+.mz-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.mz-t b{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mz-t small{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* which player it is (Spotify, Chrome, …); with several, a click goes to the next */
+.mz-src{flex:none;align-self:flex-start;max-width:74px;height:18px;padding:0 6px;border:0;border-radius:6px;background:rgba(255,255,255,.07);color:var(--muted);font:inherit;font-size:10px;font-weight:600;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.mz-src[hidden]{display:none}
+.mz-src.many{cursor:pointer;color:var(--text)}
+.mz-src.many:hover{background:rgba(255,255,255,.14)}
+.mz-src.pin{color:var(--honey)}
+.mz-src:disabled{opacity:1}
+.mz-bar{position:relative;height:11px;margin:-2px 0}
+.mz-bar::before,.mz-bar i{content:"";position:absolute;left:0;top:4px;height:3px;border-radius:2px}
+.mz-bar::before{right:0;background:rgba(255,255,255,.1)}
+.mz-bar i{width:0;background:var(--honey);transition:width .5s linear}
+.mz-bar.seek{cursor:pointer}
+.mz-bar.seek:hover::before,.mz-bar.seek:hover i{top:3.5px;height:4px}
+.mz-row{display:flex;align-items:center;gap:2px}
+.mz-gap{flex:1}
+.mz-b{flex:none;width:30px;height:30px;padding:0;border:0;border-radius:9px;display:grid;place-items:center;background:none;color:var(--text);cursor:pointer;transition:background-color .15s,color .15s}
+.mz-b[hidden]{display:none}
+.mz-b:hover{background:rgba(255,255,255,.08)}
+.mz-b:disabled{opacity:.35;cursor:default;background:none}
+.mz-b svg{width:16px;height:16px}
+.mz-pp{background:var(--honey);color:var(--on-honey)}
+.mz-pp:hover{background:var(--honey-hi)}
+.mz-pp svg{width:15px;height:15px}
+.mz-dc.on{color:var(--rose);background:color-mix(in srgb,var(--rose) 16%,transparent)}
+.mz-dc.off{opacity:.45}
+.mz-row.q #mzFind{color:var(--honey)}
+/* the player's own volume */
+.mz-vol{display:flex;align-items:center;gap:6px;margin:-4px 0 -2px;min-width:0}
+.mz-vol[hidden]{display:none}
+.mz-vol .mz-vb{width:26px;height:26px;color:var(--muted)}
+.mz-vol .mz-vb:hover{color:var(--text)}
+.mz-vol .mz-vb[aria-pressed="true"]{color:var(--rose)}
+.mz-vol .mz-vb svg{width:15px;height:15px}
+.mz-vr{position:relative;flex:1;min-width:0;height:18px;cursor:pointer;touch-action:none;outline:none}
+.mz-vr::before,.mz-vr i{content:"";position:absolute;left:0;top:7.5px;height:3px;border-radius:2px}
+.mz-vr::before{right:0;background:rgba(255,255,255,.1)}
+.mz-vr i{width:0;background:var(--honey)}
+.mz-vr.muted i{background:rgba(255,255,255,.28)}
+.mz-vr b{position:absolute;top:4px;left:0;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.45);opacity:0;transform:scale(.6);transition:opacity .15s,transform .15s}
+.mz-vr:hover b,.mz-vr.drag b,.mz-vr:focus-visible b{opacity:1;transform:none}
+.mz-vr:hover::before,.mz-vr:hover i,.mz-vr.drag::before,.mz-vr.drag i{top:7px;height:4px}
+.mz-vr:focus-visible::before{box-shadow:0 0 0 2px color-mix(in srgb,var(--honey) 45%,transparent)}
+.mz-vn{flex:none;width:22px;text-align:right;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.mz-q[hidden]{display:none}
+.mz-q input{width:100%;height:30px;padding:0 10px;border-radius:9px;font-size:12.5px}
+.mz-dcset{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.mz-dcset h4{margin:0 0 6px;font-size:13px;font-weight:600}
+html.glass .mz-dcset{border-top-color:rgba(255,255,255,.08)}

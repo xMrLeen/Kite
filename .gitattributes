@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.bat text eol=crlf
+*.woff2 binary
+*.png binary
+*.ico binary
+*.icns binary

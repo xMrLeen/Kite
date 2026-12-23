@@ -1,0 +1,157 @@
+/* Hub polish (public/hub.css, loaded after theme.css): brings Studio closer to NeuralHub's desktop app (agent.neuralhub.dev).
+   - the sidebar is open by default (studio.js), wider, with accent-tinted icons and a soft accent fill on the chosen row;
+     workspace states sit at the right end of their row; every page's top bar starts with a round sidebar button
+   - the main button is a solid accent pill with white text (NeuralHub's blue "New agent" / "Allow")
+   - softer, larger cards; panes are lifted from the ground and the terminal inside takes the pane's colour (studio.js termBg)
+   - a pane (and an Agents row) that is working gets a ring of light that runs round it, in the accent and the logo's second colour;
+     one that needs you gets a still orange ring. The ring only turns with animations on (html.fx) and no reduced-motion request
+   - the Agents page: small title with the counts, two cards (needs you + working | finished + ready), Allow / Deny on the row
+   Selectors carry one id more than theme.css (:not(#x)), so they win without !important. Dark-only tokens sit under :not(.light). */
+
+@keyframes hubTurn{to{--sx-a:360deg}}
+@keyframes hubSpin{to{transform:rotate(360deg)}}
+
+/* ── tokens ── */
+html.sx:not(#z):not(#y):not(#x){
+  --sx-rail-open:240px;
+  --sx-r-card:20px;--sx-r-pane:16px;
+  --hub-blue:color-mix(in oklab,var(--l-a,#2F6BDF) 72%,var(--c-a,#6EA8FE));
+  --hub-orange:var(--orange,#EE8A4C);
+}
+html.sx:not(.light):not(#z):not(#y):not(#x){
+  --sx-card:rgba(var(--c-s,20,25,34),.66);
+  --sx-pane:color-mix(in srgb,rgb(var(--c-s,20,25,34)) 82%,#000);
+}
+html.sx.light:not(#z):not(#y):not(#x){
+  --hub-blue:var(--l-a,#2F6BDF);
+}
+
+html.sx:not(#z):not(#y):not(#x){
+  /* ── the main button: a solid accent pill ── */
+  .btn.primary{background:var(--hub-blue);color:#fff;font-weight:560;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.26),inset 0 -1px 0 rgba(0,0,0,.16),0 1px 2px rgba(0,0,0,.3),0 6px 18px -8px color-mix(in srgb,var(--hub-blue) 70%,transparent)}
+  .btn.primary:hover{background:color-mix(in oklab,var(--hub-blue) 86%,#fff);color:#fff}
+  .btn.primary:disabled{opacity:.5}
+
+  /* ── top bars: a calm title with its counts, a round sidebar button first ── */
+  .view>.topbar .title h2{font-size:17px;font-weight:600;letter-spacing:-.02em}
+  .view>.topbar .title .muted{font-size:12.5px;color:var(--sx-dim)}
+  .hub-side{flex:none;width:36px;height:36px;margin:0 2px 0 0;display:grid;place-items:center;border-radius:999px;background:var(--sx-fill2);color:var(--sx-ink2);box-shadow:var(--sx-rim);opacity:1}
+  .hub-side:hover{background:var(--sx-fill);color:var(--sx-ink)}
+  .hub-side svg{width:17px;height:17px}
+  @media (max-width:760px){.hub-side{display:none}}
+  /* Settings and its sections: the same calm top bar as every other page (no big "SETTINGS / Title" head) */
+  :is(#view-settings,#view-providers,#view-accounts,#view-studio,#view-usage,#view-remote)>.topbar{min-height:48px;padding:0 2px 8px 6px;align-items:center}
+  :is(#view-settings,#view-providers,#view-accounts,#view-studio,#view-usage,#view-remote)>.topbar .title{flex-direction:row;align-items:baseline;gap:10px}
+  :is(#view-settings,#view-providers,#view-accounts,#view-studio,#view-usage,#view-remote)>.topbar .title::before{content:none;display:none}
+  :is(#view-settings,#view-providers,#view-accounts,#view-studio,#view-usage,#view-remote)>.topbar .title h2{font-size:17px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+
+  /* ── the sidebar ── */
+  @media (min-width:761px){
+    #app>.sidebar{border-radius:22px}
+    #app>.sidebar :is(.nav>button,.cl-go,.cl-ear){height:34px;border-radius:11px}
+    #app>.sidebar .nav>button>:is(i[data-icon],i.ico){color:color-mix(in oklab,var(--honey) 72%,var(--sx-dim))}
+    #app>.sidebar .nav>button.active>:is(i[data-icon],i.ico){color:var(--honey)}
+    #app>.sidebar .nav>button.active{color:var(--sx-ink);font-weight:500}
+    .sx-ind{border-radius:11px;background:color-mix(in srgb,var(--honey) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--honey) 14%,transparent)}
+    .sx-ind::before{display:none}
+    .sx-search{height:34px;border-radius:11px}
+    .sx-wsh{height:auto;padding:6px 0 4px 12px;font-size:11.5px;font-weight:560;color:var(--sx-dim);letter-spacing:0}
+    .sx-wsi{height:32px;border-radius:11px}
+    .sx-wsi svg{color:color-mix(in oklab,var(--honey) 72%,var(--sx-dim))}
+    .sx-wsi.on{background:color-mix(in srgb,var(--honey) 11%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--honey) 12%,transparent)}
+    .sx-wsi.on svg{color:var(--honey)}
+    .sx-wsi>span{flex:1 1 auto}
+    .sx-wsi>b{order:4;margin-left:6px}
+    .sx-wsi>i{position:static;order:5;flex:none;width:7px;height:7px;margin:0 3px 0 6px;box-shadow:none}
+    #app>.sidebar :is(.cl-side,.sx-ws)::before{margin:10px 0 8px 14px}
+    /* the top bars' round button folds the sidebar now, so the one in the brand row goes */
+    .sx-pinbtn{display:none}
+    /* open sidebar: counts sit at the right end of their row (closed rail: on the icon's corner, as before) */
+    &.sx-pin #app>.sidebar .nav>button>.count{position:static;order:5;margin:0 0 0 auto;min-width:20px;height:20px;padding:0 6px;font-size:11px;font-weight:600;box-shadow:none;
+      background:var(--sx-fill3);color:var(--sx-ink)}
+    &.sx-pin #app>.sidebar .nav>button>.count.sx-agcount{background:color-mix(in srgb,var(--hub-orange) 22%,transparent);color:color-mix(in oklab,var(--hub-orange) 80%,#fff)}
+    &.sx-pin #app>.sidebar .nav>button>.v5-ndot:not([hidden]){position:static;order:6;margin:0 2px 0 auto;box-shadow:none}
+    &.sx-pin #app>.sidebar .nav>button>.count:not([hidden]):not([data-n="0"]):not(:empty)~.v5-ndot{display:none}
+  }
+
+  /* ── cards ── */
+  .panel{padding:22px 24px}
+
+  /* ── Workspace: lifted panes; the terminal takes the pane's colour ── */
+  #view-terminals .grid{gap:10px}
+  #view-terminals .pane{box-shadow:var(--sx-rim),0 22px 50px -28px var(--th-sh,rgba(0,0,0,.9))}
+  /* glass.css makes the terminal body transparent with !important; it gets its colour back here (dark: the pane's, light: a dark inset) */
+  #view-terminals .pane-body{background:var(--sx-pane)!important}
+  #view-terminals .pane-head{height:42px;padding:0 8px 0 10px}
+  #view-terminals .pane-head .st-pill{height:22px;padding:0 9px 0 7px;background:var(--sx-fill2);color:var(--sx-ink2);box-shadow:var(--sx-rim);font-weight:500}
+  #view-terminals .pane-head .st-pill svg{color:var(--c)}
+
+  /* a ring of light round what is working; a still orange ring round what needs you */
+  :is(#view-terminals .pane,.hub-row):is([data-st="working"],[data-st="needs"])::after{content:"";position:absolute;inset:0;z-index:6;border-radius:inherit;padding:1.5px;pointer-events:none;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+  :is(#view-terminals .pane,.hub-row)[data-st="working"]::after{
+    background:conic-gradient(from var(--sx-a),color-mix(in srgb,var(--honey) 90%,transparent),color-mix(in srgb,var(--logo2,var(--honey)) 75%,transparent) 16%,color-mix(in srgb,var(--honey) 16%,transparent) 34%,color-mix(in srgb,var(--honey) 16%,transparent) 64%,color-mix(in srgb,var(--logo2,var(--honey)) 65%,transparent) 84%,color-mix(in srgb,var(--honey) 90%,transparent))}
+  :is(#view-terminals .pane,.hub-row)[data-st="needs"]::after{
+    background:linear-gradient(160deg,color-mix(in srgb,var(--hub-orange) 85%,transparent),color-mix(in srgb,var(--hub-orange) 28%,transparent) 42%,color-mix(in srgb,var(--hub-orange) 28%,transparent) 70%,color-mix(in srgb,var(--hub-orange) 70%,transparent))}
+  #view-terminals .pane[data-st="working"]{box-shadow:0 0 34px -12px color-mix(in srgb,var(--honey) 55%,transparent),0 22px 50px -28px var(--th-sh,rgba(0,0,0,.9))}
+  #view-terminals .pane[data-st="needs"]{box-shadow:0 0 34px -12px color-mix(in srgb,var(--hub-orange) 55%,transparent),0 22px 50px -28px var(--th-sh,rgba(0,0,0,.9))}
+
+  /* ── Agents ── */
+  #view-sxagents>.topbar,#view-sxagents .sx-ag{max-width:none;margin-inline:0}
+  .hub-ag{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;padding:2px 0 40px}
+  .hub-ag>.sx-agempty{grid-column:1/-1}
+  @media (max-width:980px){.hub-ag{grid-template-columns:minmax(0,1fr)}}
+  .hub-card{min-height:140px;padding:18px 10px 10px;border-radius:22px;background:var(--sx-card);
+    -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:var(--sx-rim),0 24px 60px -36px var(--th-sh,rgba(0,0,0,.9))}
+  .hub-sec+.hub-sec{margin-top:16px}
+  .hub-sec>h3{margin:0 0 6px;padding:0 14px;font-family:var(--sx-font);font-size:12.5px;font-weight:600;letter-spacing:-.005em;text-transform:none;color:var(--sx-ink2)}
+  .hub-none{margin:4px 14px 14px;font-size:13px;color:var(--sx-faint)}
+  .hub-row{position:relative;display:block;width:auto;margin:0;padding:12px 14px 13px;border:0;border-radius:16px;background:transparent;box-shadow:none;color:inherit;text-align:left;cursor:pointer;outline:none;
+    transition:background-color .2s,transform .55s var(--sx-spring)}
+  .hub-row+.hub-row{box-shadow:none}
+  .hub-row:hover{background:var(--sx-fill2)}
+  .hub-row:focus-visible{box-shadow:0 0 0 2px color-mix(in srgb,var(--honey) 55%,transparent)}
+  .hub-row:is([data-st="working"],[data-st="needs"]){margin:4px 0}
+  .hub-row[data-st="working"]{background:color-mix(in srgb,var(--honey) 5%,var(--sx-fill2))}
+  .hub-row[data-st="needs"]{background:color-mix(in srgb,var(--hub-orange) 5%,var(--sx-fill2))}
+  .hub-r1{display:flex;align-items:center;gap:10px;min-width:0}
+  .hub-r1>b{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:560;letter-spacing:-.01em;color:var(--sx-ink)}
+  .hub-t{flex:none;font-size:11.5px;color:var(--sx-faint);font-variant-numeric:tabular-nums}
+  .hub-ico{flex:none;display:grid;place-items:center;width:18px;height:18px}
+  .hub-ico img{width:16px;height:16px;border-radius:4px}
+  .hub-ico b{display:grid;place-items:center;width:18px;height:18px;border-radius:5px;font-size:8.5px;font-weight:700;color:#fff}
+  .hub-r2{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:7px 0 0 28px}
+  .hub-pill{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 9px;border-radius:999px;background:var(--sx-fill);color:var(--sx-ink2);font-size:12px;font-weight:500;white-space:nowrap}
+  .hub-pill svg{flex:none;width:12px;height:12px}
+  .hub-dir{font-size:12px;color:var(--sx-faint)}
+  [data-st="working"]>.hub-r2 .hub-st svg{color:var(--honey)}
+  [data-st="done"]>.hub-r2 .hub-st svg{color:var(--green,#6CC08B)}
+  [data-st="needs"]>.hub-r2 .hub-st{background:color-mix(in srgb,var(--hub-orange) 18%,transparent);color:color-mix(in oklab,var(--hub-orange) 78%,#fff)}
+  [data-st="error"]>.hub-r2 .hub-st{background:color-mix(in srgb,var(--red,#E5675F) 18%,transparent);color:color-mix(in oklab,var(--red,#E5675F) 78%,#fff)}
+  .hub-row .sx-al{margin:7px 0 0 28px;font-size:12.5px;line-height:1.45;color:var(--sx-dim)}
+  .hub-ask{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:10px 0 2px 28px;cursor:default}
+  .hub-ask small{font-size:12.5px;font-weight:560;color:var(--sx-ink)}
+  .hub-ask code{display:block;max-width:100%;padding:7px 10px;border-radius:10px;background:var(--sx-fill2);box-shadow:var(--sx-rim);font-family:var(--sx-mono);font-size:12px;color:var(--sx-ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hub-acts{display:flex;gap:8px}
+  .hub-acts .btn{height:34px;padding:0 18px;font-size:13.5px}
+}
+
+/* light: text on tinted pills needs to be darker, not lighter */
+html.sx.light:not(#z):not(#y):not(#x){
+  [data-st="needs"]>.hub-r2 .hub-st{color:color-mix(in oklab,var(--hub-orange) 70%,#000)}
+  [data-st="error"]>.hub-r2 .hub-st{color:color-mix(in oklab,var(--red,#E5675F) 70%,#000)}
+  .hub-card{background:rgba(255,255,255,.74)}
+  #view-terminals .pane-body{background:#0E1014!important}
+  @media (min-width:761px){&.sx-pin #app>.sidebar .nav>button>.count.sx-agcount{color:color-mix(in oklab,var(--hub-orange) 70%,#000)}}
+  .hub-side{background:rgba(255,255,255,.7)}
+}
+
+/* the ring turns only while animations are on */
+@media (prefers-reduced-motion:no-preference){
+  html.sx.fx:not(#z):not(#y):not(#x){
+    :is(#view-terminals .pane,.hub-row)[data-st="working"]::after{animation:hubTurn 4.5s linear infinite}
+    [data-st="working"]>.hub-r2 .hub-st svg{animation:hubSpin 1.1s linear infinite}
+    #view-sxagents.active .hub-card{animation:sxRise .6s var(--sx-out) both;animation-delay:calc(var(--gi,0) * 60ms)}
+  }
+}
