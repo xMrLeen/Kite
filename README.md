@@ -8,6 +8,20 @@ plain JavaScript and CSS without a build step.
 
 **Before you start:** whoever signs in to Chorus has a shell on your computer. Read [Security](#security) first.
 
+![Chorus with four terminals in a grid. The fourth asks a question and is marked Needs you](docs/screenshot.webp)
+
+## Download
+
+**[Download Chorus-Setup.exe](https://github.com/xMrLeen/chorus/releases/latest/download/Chorus-Setup.exe)** for 64-bit Windows 10 and 11, open it and
+follow the steps. Node.js is included. Older versions are under [Releases](https://github.com/xMrLeen/chorus/releases).
+
+- Windows may warn that it does not know the publisher, because the installer is not signed. Choose *More info*, then *Run anyway*.
+- The agents are not included. Install at least one, see [Requirements](#requirements). `npm` works in the terminals of Chorus.
+- At the first start Chorus downloads the speech model for dictation, about 640 MB.
+- Closing the window keeps Chorus in the tray, so your terminals go on. Quit it there.
+
+On macOS or Linux, or to change the code, use [Install and start](#install-and-start) instead.
+
 ## What it does
 
 - **Workspace:** several terminals in one window, in tabs and layouts of 1 to 6 panes. Each pane shows whether the agent is
@@ -31,7 +45,8 @@ The interface is in English, with German texts in some parts. The question that 
 
 ## Requirements
 
-- **Node.js 22.12 or newer.** `@discordjs/voice` asks for that version. This copy was tested with Node.js 24 on Windows 11.
+- **Node.js 22.12 or newer**, only without the installer. `@discordjs/voice` asks for that version. This copy was tested with
+  Node.js 24 on Windows 11.
 - **Windows** is what Chorus is developed on. The server also has code paths for macOS and Linux (`node-pty`, with
   `pty-bridge.py` as a fallback), but this version was not tested there.
 - **The agent CLIs you want to use**, installed by yourself, for example:
@@ -45,8 +60,10 @@ The interface is in English, with German texts in some parts. The question that 
 
 ## Install and start
 
+This is the way without the installer.
+
 ```
-git clone <address of this repository> chorus
+git clone https://github.com/xMrLeen/chorus
 cd chorus
 npm install
 npm start
@@ -72,10 +89,12 @@ npm run desktop
 
 installs Electron in `desktop/` and starts the desktop window. It signs itself in.
 
-`npm run build:desktop` is meant to build a Windows installer. It downloads the speech model and packs it in. If you put a
-Node.js for Windows and agent CLIs into `desktop/vendor/tools`, the installer includes those too. That folder is not part of this
-repository, and the installer build was not tested from this copy. Check the licences of the tools and models before you give
-such an installer to others.
+GitHub builds the installer of the releases: [release.yml](.github/workflows/release.yml) runs the unit tests, adds Node.js with
+`node tools/fetch-node.js`, packs everything with electron-builder, installs and starts it once, and publishes it when a tag like
+`v2.3.0` is pushed. Raise the version in `desktop/package.json` first.
+
+`npm run build:desktop` builds one on your own computer and packs the speech model in as well. Check the licences of the model and of
+everything you add to `desktop/vendor/tools` before you give such an installer to others.
 
 ## Security
 
@@ -157,12 +176,20 @@ If you run the tests inside a terminal that Chorus itself started, remove the `C
 | `public/` | the page |
 | `desktop/` | Electron shell and installer settings |
 | `test/` | tests |
-| `tools/` | syntax check, sign-in link, icon generator |
+| `tools/` | syntax check, sign-in link, icon generator, Node.js for the installer |
 
 ## Licence
 
-Chorus is free software under the [GNU Affero General Public License, version 3 only](LICENSE) (AGPL-3.0-only). If you change it and
-let others use it over a network, you have to offer them your source code.
+Copyright (C) 2026 Mr. Leen (xMrLeen). Chorus is free software under the
+[GNU Affero General Public License, version 3 only](LICENSE) (AGPL-3.0-only). In short:
+
+- You can use it for free, read the code and change it.
+- If you pass it on, changed or not, you have to pass on the source code under the same licence. This also counts when others
+  use your changed version over a network.
+- There is no warranty.
+
+Please don't sell it. This is a request from me and not an extra rule: the AGPL itself allows charging money, as long as the
+source code stays open.
 
 `"private": true` in `package.json` only prevents publishing to npm by accident.
 

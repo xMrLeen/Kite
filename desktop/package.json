@@ -61,7 +61,7 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "include": "installer/installer.nsh",
-      "artifactName": "Chorus-Setup-${version}.exe"
+      "artifactName": "Chorus-Setup.exe"
     }
   }
 }

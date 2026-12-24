@@ -7,7 +7,7 @@ const http = require('http');
 const PORT = Number(process.env.PORT || 7777);
 const URL = 'http://localhost:' + PORT;
 const ROOT = app.isPackaged ? path.join(process.resourcesPath, 'chorus') : path.join(__dirname, '..');
-// Node.js plus Claude Code, Codex, Gemini CLI and OpenCode ship with the installer (desktop/vendor/tools), so a new PC needs nothing else.
+// Node.js ships with the installer (desktop/vendor/tools, see tools/fetch-node.js). Agent CLIs can be put there too.
 // It goes at the end of PATH: a CLI the user installed on their own still wins.
 const TOOLS = app.isPackaged ? path.join(process.resourcesPath, 'tools') : path.join(__dirname, 'vendor', 'tools');
 const HAS_TOOLS = require('fs').existsSync(path.join(TOOLS, process.platform === 'win32' ? 'node.exe' : 'bin/node'));
@@ -35,6 +35,7 @@ async function ensureServer() {
   const env = { ...process.env, PORT: String(PORT), HOST: process.env.HOST || '0.0.0.0' };
   const pathKey = Object.keys(env).find(k => k.toUpperCase() === 'PATH') || 'PATH';
   if (HAS_TOOLS) env[pathKey] = (env[pathKey] ? env[pathKey] + path.delimiter : '') + TOOLS;
+  if (HAS_TOOLS && env.APPDATA) env[pathKey] += path.delimiter + path.join(env.APPDATA, 'npm'); // where the bundled npm puts agents (tools/fetch-node.js)
   const node = process.env.CHORUS_NODE || (HAS_TOOLS ? path.join(TOOLS, process.platform === 'win32' ? 'node.exe' : 'bin/node') : 'node');
   server = spawn(node, [path.join(ROOT, 'server.js')], { cwd: ROOT, env, windowsHide: true, stdio: 'ignore' });
   server.on('error', e => { require('electron').dialog.showErrorBox('Chorus', 'Could not start the server (' + node + ').\n\n' + e.message); app.quit(); });

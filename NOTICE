@@ -56,6 +56,10 @@ Each package comes with its own licence. Direct dependencies:
   qrcode-generator, ws: MIT
   electron, electron-builder (desktop app only): MIT
 
+The Windows installer also contains Node.js (MIT and others, see
+resources/tools/LICENSE) and Electron with Chromium (see
+LICENSES.chromium.html).
+
 
 Downloaded by the app, not part of this repository
 --------------------------------------------------
