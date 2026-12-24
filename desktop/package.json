@@ -58,6 +58,13 @@
         "filter": [
           "**/*"
         ]
+      },
+      {
+        "from": "vendor/tools/node_modules",
+        "to": "tools/node_modules",
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "win": {
