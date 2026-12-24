@@ -14,9 +14,10 @@ if ($start) {
   if ($start.StartsWith($dir, 'OrdinalIgnoreCase') -or $start.StartsWith('"' + $dir, 'OrdinalIgnoreCase')) { Set-ItemProperty $run -Name 'app.kite.desktop' -Value ($Exe + ' --hidden') }
   Remove-ItemProperty $run -Name 'app.chorus.desktop'
 }
-# its window first, then what it started (server, terminals): only programs from its own folder
-$mine = { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.Path -and $_.Path.StartsWith($dir, 'OrdinalIgnoreCase') } }
-& $mine | Sort-Object { $_.ProcessName -ne 'Chorus' } | Stop-Process -Force -ErrorAction SilentlyContinue
+# its window first, then what it started (server, terminals): only programs from its own folder. Asked through CIM, because the setup
+# starts a 32-bit PowerShell, and Get-Process does not tell that one where a 64-bit program is
+$mine = { Get-CimInstance Win32_Process -ErrorAction SilentlyContinue | Where-Object { $_.ExecutablePath -and $_.ExecutablePath.StartsWith($dir, 'OrdinalIgnoreCase') } }
+& $mine | Sort-Object { $_.Name -ne 'Chorus.exe' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 for ($i = 0; $i -lt 20 -and (& $mine); $i++) { Start-Sleep -Milliseconds 250 }
 Start-Process -FilePath $uninstall -ArgumentList '/currentuser', '/S' -Wait
 exit 0
