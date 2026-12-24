@@ -2,9 +2,30 @@
 # For a throwaway machine (GitHub Actions): it really installs and uninstalls.
 $ErrorActionPreference = 'Stop'
 $env:CHORUS_VOICE_DOWNLOAD = '0'  # the speech model is 640 MB
-Start-Process 'desktop\dist\Chorus-Setup.exe' '/S' -Wait
-$exe = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Programs') -Recurse -Depth 2 -Filter Chorus.exe | Select-Object -First 1 -ExpandProperty FullName
-if (-not $exe) { throw 'not installed' }
+$programs = Join-Path $env:LOCALAPPDATA 'Programs'
+function Find-Chorus { Get-ChildItem $programs -Recurse -Depth 2 -Filter Chorus.exe -ErrorAction SilentlyContinue | Select-Object -First 1 -ExpandProperty FullName }
+function Install-Chorus($round) {
+  $clock = [Diagnostics.Stopwatch]::StartNew()
+  $setup = Start-Process 'desktop\dist\Chorus-Setup.exe' '/S' -PassThru -Wait
+  $ran = [int]$clock.Elapsed.TotalSeconds
+  $exe = Find-Chorus
+  while (-not $exe -and $clock.Elapsed.TotalSeconds -lt $ran + 60) { Start-Sleep 1; $exe = Find-Chorus }
+  Write-Host "::notice title=Install ${round}::exit code $($setup.ExitCode), setup ran $ran s, app there after $([int]$clock.Elapsed.TotalSeconds) s: $exe"
+  if ($exe) { return $exe }
+  Write-Host 'Folders:'; Get-ChildItem $programs, $env:ProgramFiles -ErrorAction SilentlyContinue | Where-Object Name -Match 'chorus' | ForEach-Object { Write-Host $_.FullName; Get-ChildItem $_.FullName | ForEach-Object { Write-Host "  $($_.Name) $($_.Length)" } }
+  Write-Host 'Processes:'; Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'chorus|Un_|nsis' -or $_.CommandLine -match 'Chorus-Setup' } | ForEach-Object { Write-Host "  $($_.Name) $($_.CommandLine)" }
+  Write-Host 'Registry:'; Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*', 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue | Where-Object DisplayName -Match 'Chorus' | ForEach-Object { Write-Host "  $($_.DisplayName) $($_.UninstallString)" }
+  throw "not installed, exit code $($setup.ExitCode)"
+}
+function Uninstall-Chorus($exe) {
+  Start-Process (Join-Path (Split-Path $exe) 'Uninstall Chorus.exe') '/S' -Wait
+  for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
+  if (Test-Path $exe) { throw 'still there after uninstalling' }
+  Start-Sleep 3
+}
+# more than once: an installer that only works most of the time has to show up here
+foreach ($round in 1..4) { Uninstall-Chorus (Install-Chorus $round) }
+$exe = Install-Chorus 5
 $dir = Split-Path $exe
 foreach ($f in 'resources\tools\node.exe', 'resources\chorus\LICENSE', 'resources\chorus\NOTICE') { if (-not (Test-Path (Join-Path $dir $f))) { throw "missing: $f" } }
 # without the Node.js of the build machine, as on a new PC
@@ -24,7 +45,5 @@ if ($node.ExecutablePath -notlike "$dir*") { throw "the server runs with another
 Get-Process Chorus -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-CimInstance Win32_Process | Where-Object { $_.ExecutablePath -like "$dir*" } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force -ErrorAction SilentlyContinue }
 Start-Sleep 3
-Start-Process (Join-Path $dir 'Uninstall Chorus.exe') '/S' -Wait
-for ($i = 0; $i -lt 60 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
-if (Test-Path $exe) { throw 'still there after uninstalling' }
+Uninstall-Chorus $exe
 Write-Output "OK: installs, server answers, opens '$title', uninstalls"
