@@ -1,5 +1,6 @@
 # Installs the finished setup, starts Chorus, waits for its server and window, and removes it again.
 # For a throwaway machine (GitHub Actions): it really installs and uninstalls.
+param([int]$Rounds = 5)
 $ErrorActionPreference = 'Stop'
 $env:CHORUS_VOICE_DOWNLOAD = '0'  # the speech model is 640 MB
 $programs = Join-Path $env:LOCALAPPDATA 'Programs'
@@ -7,10 +8,11 @@ function Find-Chorus { Get-ChildItem $programs -Recurse -Depth 2 -Filter Chorus.
 function Install-Chorus($round) {
   $clock = [Diagnostics.Stopwatch]::StartNew()
   $setup = Start-Process 'desktop\dist\Chorus-Setup.exe' '/S' -PassThru -Wait
-  $ran = [int]$clock.Elapsed.TotalSeconds
+  $ran = $clock.Elapsed.TotalSeconds
   $exe = Find-Chorus
+  $first = [bool]$exe
   while (-not $exe -and $clock.Elapsed.TotalSeconds -lt $ran + 60) { Start-Sleep 1; $exe = Find-Chorus }
-  Write-Host "::notice title=Install ${round}::exit code $($setup.ExitCode), setup ran $ran s, app there after $([int]$clock.Elapsed.TotalSeconds) s: $exe"
+  Write-Host "::notice title=Install ${round}::exit code $($setup.ExitCode), setup ran $($ran.ToString('0.0')) s, app there at the first look: $first, after $($clock.Elapsed.TotalSeconds.ToString('0.0')) s"
   if ($exe) { return $exe }
   Write-Host 'Folders:'; Get-ChildItem $programs, $env:ProgramFiles -ErrorAction SilentlyContinue | Where-Object Name -Match 'chorus' | ForEach-Object { Write-Host $_.FullName; Get-ChildItem $_.FullName | ForEach-Object { Write-Host "  $($_.Name) $($_.Length)" } }
   Write-Host 'Processes:'; Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'chorus|Un_|nsis' -or $_.CommandLine -match 'Chorus-Setup' } | ForEach-Object { Write-Host "  $($_.Name) $($_.CommandLine)" }
@@ -24,8 +26,8 @@ function Uninstall-Chorus($exe) {
   Start-Sleep 3
 }
 # more than once: an installer that only works most of the time has to show up here
-foreach ($round in 1..4) { Uninstall-Chorus (Install-Chorus $round) }
-$exe = Install-Chorus 5
+foreach ($round in 1..($Rounds - 1)) { Uninstall-Chorus (Install-Chorus $round) }
+$exe = Install-Chorus $Rounds
 $dir = Split-Path $exe
 foreach ($f in 'resources\tools\node.exe', 'resources\chorus\LICENSE', 'resources\chorus\NOTICE') { if (-not (Test-Path (Join-Path $dir $f))) { throw "missing: $f" } }
 # without the Node.js of the build machine, as on a new PC

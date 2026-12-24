@@ -32,7 +32,7 @@ jobs:
       - name: Install it, start it, remove it
         run: |
           set -o pipefail
-          powershell -NoProfile -ExecutionPolicy Bypass -File desktop/installer/test.ps1 2>&1 | tee -a run.log
+          powershell -NoProfile -ExecutionPolicy Bypass -File desktop/installer/test.ps1 -Rounds ${{ github.ref_type == 'tag' && 5 || 12 }} 2>&1 | tee -a run.log
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/')
         env:
