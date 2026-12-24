@@ -92,7 +92,8 @@ html.sx:not(#z):not(#y):not(#x):not(#w){
   #app>.main{background:transparent}
 
   /* ── the sky behind everything ── */
-  #sxGround{display:block!important;background:var(--f-sky)}
+  #sxGround{display:block!important;background:none}
+  #sxGround::before{content:"";position:absolute;inset:0;background:var(--f-sky);transition:opacity .6s}
   #sxGround>*,.th-bg,.auth-glow,.sx-sheen::before{display:none!important}
   .sx-sheen{background-image:none}
 
@@ -269,6 +270,31 @@ html.sx:not(#z):not(#y):not(#x):not(#w){
   &.rm .mb-orb::before{content:"";width:32px;height:32px;background:var(--f-logo);-webkit-mask:url(/brand/mark.svg) center/contain no-repeat;mask:url(/brand/mark.svg) center/contain no-repeat}
   &.rm .cl-panel{background:var(--f-sky)}
   &.rm .cl-panel .cl-b{background:var(--f-hover)}
+
+  /* ── your own wallpaper instead of the sky (the desktop app on Windows, public/theme.js sets html.wall): the window is see-through
+     and Windows shows the wallpaper behind it. A veil keeps text readable (--k-veil, from how bright the wallpaper is), the glass takes
+     a little more tint, and the terminals stay as dark as over the sky ── */
+  &.wall{
+    background:transparent;
+    --f-surface:rgba(20,32,60,.46);--f-raised:rgba(190,214,255,.13);--f-hover:rgba(200,222,255,.22);--f-border:rgba(205,225,255,.17);--f-border2:rgba(212,230,255,.26);--f-edge:rgba(255,255,255,.42);
+    --f-text2:#C6D0E2;--f-text3:#9DAAC2;--f-pop:rgba(18,28,52,.93);
+    --f-term:linear-gradient(180deg,rgba(9,16,34,.88),rgba(6,11,24,.93));
+    #sxGround{background:rgba(8,14,30,var(--k-veil,45%))}
+    #sxGround::before{opacity:0}
+    :is(#view-helper,#view-chat) .chat-empty p,.view>.topbar .muted{color:var(--f-text)}
+    #app>.sidebar .nav>button,#app>.sidebar .nav>button>:is(i[data-icon],i.ico),#app>.sidebar :is(.cl-go,.cl-ear,.sx-wsi){color:#DCE5F4}
+    #app>.sidebar .nav>button.active>:is(i[data-icon],i.ico){color:var(--f-accent)}
+    &.light{--f-surface:rgba(250,253,255,.6);--f-raised:rgba(255,255,255,.66);--f-hover:rgba(255,255,255,.9);--f-border:rgba(30,70,130,.15);--f-border2:rgba(30,70,130,.24);--f-edge:rgba(255,255,255,.95);
+      --f-text2:#33445F;--f-text3:#4C5D78;--f-pop:rgba(248,252,255,.95);--f-term:linear-gradient(180deg,rgba(16,32,62,.92),rgba(10,21,44,.95));
+      #sxGround{background:rgba(244,249,255,var(--k-veil,55%))}
+      #app>.sidebar .nav>button,#app>.sidebar .nav>button>:is(i[data-icon],i.ico),#app>.sidebar :is(.cl-go,.cl-ear,.sx-wsi){color:#26364F}
+      #app>.sidebar .nav>button.active>:is(i[data-icon],i.ico){color:var(--f-accent)}}
+  }
+  /* Windows' own buttons sit on the page (no grey title bar any more): their strip stays free, and you move the window by it */
+  &.k-bar{
+    #app.app{padding-top:36px}
+    body::before{content:"";position:fixed;z-index:60;left:0;top:0;right:0;height:32px;-webkit-app-region:drag}
+  }
 
   /* less see-through asked for (Windows: Transparency effects off): solid panels, no blur */
   @media (prefers-reduced-transparency:reduce){

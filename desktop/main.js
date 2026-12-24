@@ -37,6 +37,8 @@ ipcMain.handle('kite:pick-folder', async (e, { start, title } = {}) => {
 const BOMBS = (() => { try { return require(path.join(ROOT, 'lib', 'desktop-bombs.js')); } catch (e) { console.error('Desktop bombs:', e.message); return null; } })();
 // lyrics of what plays, in front of every program (public/lyrics.js); it lives with the server files too
 const LYRICS = (() => { try { return require(path.join(ROOT, 'lib', 'desktop-lyrics.js')); } catch (e) { console.error('Desktop lyrics:', e.message); return null; } })();
+// the window as glass over your wallpaper (public/sky.css); it lives with the server files too
+const GLASS = (() => { try { return require(path.join(ROOT, 'lib', 'desktop-glass.js')); } catch (e) { console.error('Wallpaper glass:', e.message); return null; } })();
 let win = null, tray = null, server = null, quitting = false;
 
 const alive = () => new Promise(res => { const r = http.get(URL + '/api/state', x => { x.resume(); res(x.statusCode === 200); }); r.on('error', () => res(false)); r.setTimeout(800, () => { r.destroy(); res(false); }); });
@@ -127,10 +129,11 @@ ipcMain.handle('kite:fullscreen', (e, a = {}) => {
 function createWindow(hidden, o = {}) { // o: { url, full } when a sleeping Kite wakes up
   // the boot screen's colour (public/index.html) as the background: no flash before the first frame.
   // not throttled: the agents' pages live in this window, also while it sits in the tray
-  win = new BrowserWindow({ width: 1440, height: 900, minWidth: 760, minHeight: 520, show: !hidden, fullscreen: !hidden && (typeof o.full === 'boolean' ? o.full : prefs.fullscreen), backgroundColor: '#0C0C0E', title: 'Kite',
-    icon: path.join(ROOT, 'public', process.platform === 'win32' ? 'icon.ico' : 'icon.png'), autoHideMenuBar: true, titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default',
+  win = new BrowserWindow({ width: 1440, height: 900, minWidth: 760, minHeight: 520, show: !hidden, fullscreen: !hidden && (typeof o.full === 'boolean' ? o.full : prefs.fullscreen), backgroundColor: '#0A1120', title: 'Kite',
+    icon: path.join(ROOT, 'public', process.platform === 'win32' ? 'icon.ico' : 'icon.png'), autoHideMenuBar: true, titleBarStyle: process.platform === 'darwin' ? 'hiddenInset' : 'default', ...(GLASS ? GLASS.options() : {}),
     webPreferences: { contextIsolation: true, webviewTag: true, backgroundThrottling: false, preload: PRELOAD } });
   if (!hidden) firstShow = false;
+  if (GLASS) try { GLASS.attach(win, URL); } catch (e) { console.error('Wallpaper glass:', e.message); }
   win.webContents.on('before-input-event', (e, input) => { // F11, as in every browser
     if (input.type === 'keyDown' && input.key === 'F11' && !input.alt && !input.control && !input.meta && !input.shift) { e.preventDefault(); try { win.setFullScreen(!win.isFullScreen()); } catch {} }
   });
@@ -188,6 +191,7 @@ else {
     await localSignIn().catch(e => console.error('Local sign-in:', e.message));
     if (BOMBS) try { BOMBS({ getWin: () => win, URL, ROOT }); } catch (e) { console.error('Desktop bombs:', e.message); }
     if (LYRICS) try { LYRICS({ getWin: () => win, URL, ROOT }); } catch (e) { console.error('Desktop lyrics:', e.message); }
+    if (GLASS) try { GLASS.start(); } catch (e) { console.error('Wallpaper glass:', e.message); }
     loadPrefs();
     createWindow(process.argv.includes('--hidden')); createTray(); // --hidden: started with Windows, straight into the tray (never shown first: no flash)
   });

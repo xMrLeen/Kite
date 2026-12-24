@@ -54,6 +54,9 @@ Settings, chats, keys and sign-ins stay:
 - **Code view:** file tree, Monaco editor, search, and a diff against the last commit.
 - **Usage and tasks:** Claude Code and Codex limits, tokens and estimated cost, and a small task board with timers.
 - **Look:** glass panels over the sky, light by day and dark by night. It follows Windows, or you choose light or dark.
+  In the desktop app on Windows you look through the glass at your own wallpaper instead, also a live one such as Wallpaper Engine
+  (Settings → General → Appearance switches it off). If a live wallpaper stands still while Kite is maximised, tell Wallpaper Engine
+  to keep running then: Settings → Performance → Other application maximised.
 - **Phone:** pair with a QR code and use the same agents from a phone layout.
 - **Dictation:** speech to text on your computer (Parakeet v3 on sherpa-onnx).
 - **Calls:** talk to the Helper in the app, start with "Hey Kite", or let it call you through your own Discord bot or a Matrix

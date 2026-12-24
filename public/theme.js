@@ -22,6 +22,7 @@
     const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(root).getPropertyValue('--f-bg').trim() || '#0A1120';
     paint();
     sendLook();
+    if (D && D.glass) D.glass({ light }).then(wall);
   }
   // PC control (lib/computer-mcp.js) draws its "may Claude take over?" question and its bar in the same colours. Only from this
   // PC's own window (a phone remote has its own theme).
@@ -79,19 +80,37 @@
     return { total: todo.length, light };
   }
 
+  /* ── your wallpaper behind the glass (the desktop app on Windows: lib/desktop-glass.js) ──
+     html.wall takes the painted sky away (public/sky.css); --k-veil says how much the wallpaper is toned down, so that text stays
+     readable on it: a bright one more in dark mode, a dark one more in light mode. html.k-bar leaves room for Windows' own buttons. */
+  const D = window.kiteDesktop || null; let G = null;
+  function wall(v) {
+    if (v === undefined) return;
+    G = v; const on = !!(G && G.on); root.classList.toggle('wall', on);
+    const l = G && G.tone ? G.tone.lum : .45;
+    root.style.setProperty('--k-veil', Math.round((isLight() ? .34 + .46 * (1 - l) : .2 + .55 * l) * 100) + '%');
+    paint();
+  }
+  if (D && D.onGlass) D.onGlass(wall);
+  const wco = navigator.windowControlsOverlay;
+  if (wco && D) { const bar = () => root.classList.toggle('k-bar', wco.visible); bar(); wco.addEventListener('geometrychange', bar); }
+
   /* ── Settings → General → Appearance ── */
   function settings() {
     const wrap = document.querySelector('#view-settings .wrap'); if (!wrap || document.getElementById('thPanel')) return;
     const p = document.createElement('div'); p.className = 'panel'; p.id = 'thPanel';
     p.innerHTML = `<h3>Appearance</h3>
       <div class="field"><span>Theme</span><div class="seg th-mode" role="radiogroup" aria-label="Theme">${MODES.map(([k, n]) => `<button type="button" data-mode="${k}" role="radio">${n}</button>`).join('')}</div></div>
+      <label class="toggle" id="thWall" hidden><input type="checkbox"><span class="track"></span><span><b>My wallpaper behind the glass</b><br><span class="muted sm">You look through Kite at your desktop's wallpaper, also a live one (Wallpaper Engine). Off: Kite's own sky.</span></span></label>
       <p class="muted sm">System follows Windows. Saved right away, on this device.</p>`;
     const first = wrap.querySelector('.panel'); if (first) first.before(p); else wrap.prepend(p);
+    p.querySelector('#thWall input').onchange = e => { if (D && D.glass) D.glass({ on: e.target.checked }).then(wall); };
     p.querySelector('.th-mode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) set({ mode: b.dataset.mode }); });
     paint();
   }
   function paint() {
     const p = document.getElementById('thPanel'); if (!p) return;
+    const w = p.querySelector('#thWall'); w.hidden = !G; if (G) w.querySelector('input').checked = !!G.wanted;
     for (const b of p.querySelectorAll('[data-mode]')) { const on = b.dataset.mode === P.mode; b.classList.toggle('active', on); b.setAttribute('aria-checked', on); }
   }
   function set(ch) { Object.assign(P, ch); save(); apply(); }
