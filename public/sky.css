@@ -128,6 +128,16 @@ html.sx:not(#z):not(#y):not(#x):not(#w){
 
   .ch-clock-btn{border:0;border-radius:var(--f-pill);background:var(--f-raised);box-shadow:var(--f-rim);padding:0 14px}
 
+  /* Kite's look or your wallpaper: two small buttons in the strip next to Windows' own (public/theme.js), and the same
+     choice in Settings */
+  .k-look{position:fixed;z-index:61;top:3px;right:148px;-webkit-app-region:no-drag;display:none;gap:2px;padding:2px;border-radius:var(--f-pill);background:var(--f-raised);box-shadow:var(--f-rim)}
+  .k-look button{display:grid;place-items:center;width:32px;height:24px;padding:0;border:0;border-radius:var(--f-pill);background:transparent;color:var(--f-text2);cursor:pointer}
+  .k-look button:hover{color:var(--f-text)}
+  .k-look button.active{background:var(--f-hover);box-shadow:var(--f-rim);color:var(--f-accent)}
+  .k-look button:focus-visible{outline:2px solid var(--f-accent);outline-offset:1px}
+  .k-look svg{width:15px;height:15px}
+  &.k-bar .k-look{display:inline-flex}
+
   /* ── orbs: yellow drops of glass (the logo has its own block at the end of this file) ── */
   :is(.sx-orb,.v6-talk-orb,.hp-orb){background:var(--f-fill)!important;color:var(--k-on-yellow)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)!important;filter:none!important}
   :is(.sx-orb,.v6-talk-orb,.hp-orb)::before,:is(.sx-orb,.v6-talk-orb,.hp-orb)::after{display:none!important}
@@ -273,19 +283,19 @@ html.sx:not(#z):not(#y):not(#x):not(#w){
 
   /* ── your own wallpaper instead of the sky (the desktop app on Windows, public/theme.js sets html.wall): the window is see-through
      and Windows shows the wallpaper behind it. A veil keeps text readable (--k-veil, from how bright the wallpaper is), the glass takes
-     a little more tint, and the terminals stay as dark as over the sky ── */
+     a little more tint, and the terminals let a bit of it through ── */
   &.wall{
     background:transparent;
     --f-surface:rgba(20,32,60,.46);--f-raised:rgba(190,214,255,.13);--f-hover:rgba(200,222,255,.22);--f-border:rgba(205,225,255,.17);--f-border2:rgba(212,230,255,.26);--f-edge:rgba(255,255,255,.42);
     --f-text2:#C6D0E2;--f-text3:#9DAAC2;--f-pop:rgba(18,28,52,.93);
-    --f-term:linear-gradient(180deg,rgba(9,16,34,.88),rgba(6,11,24,.93));
+    --f-term:linear-gradient(180deg,rgba(9,16,34,.7),rgba(6,11,24,.77));
     #sxGround{background:rgba(8,14,30,var(--k-veil,45%))}
     #sxGround::before{opacity:0}
     :is(#view-helper,#view-chat) .chat-empty p,.view>.topbar .muted{color:var(--f-text)}
     #app>.sidebar .nav>button,#app>.sidebar .nav>button>:is(i[data-icon],i.ico),#app>.sidebar :is(.cl-go,.cl-ear,.sx-wsi){color:#DCE5F4}
     #app>.sidebar .nav>button.active>:is(i[data-icon],i.ico){color:var(--f-accent)}
     &.light{--f-surface:rgba(250,253,255,.6);--f-raised:rgba(255,255,255,.66);--f-hover:rgba(255,255,255,.9);--f-border:rgba(30,70,130,.15);--f-border2:rgba(30,70,130,.24);--f-edge:rgba(255,255,255,.95);
-      --f-text2:#33445F;--f-text3:#4C5D78;--f-pop:rgba(248,252,255,.95);--f-term:linear-gradient(180deg,rgba(16,32,62,.92),rgba(10,21,44,.95));
+      --f-text2:#33445F;--f-text3:#4C5D78;--f-pop:rgba(248,252,255,.95);--f-term:linear-gradient(180deg,rgba(16,32,62,.8),rgba(10,21,44,.85));
       #sxGround{background:rgba(244,249,255,var(--k-veil,55%))}
       #app>.sidebar .nav>button,#app>.sidebar .nav>button>:is(i[data-icon],i.ico),#app>.sidebar :is(.cl-go,.cl-ear,.sx-wsi){color:#26364F}
       #app>.sidebar .nav>button.active>:is(i[data-icon],i.ico){color:var(--f-accent)}}

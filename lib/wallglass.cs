@@ -62,7 +62,7 @@ namespace KiteGlass {
         if (N.FindWindowEx(w, IntPtr.Zero, "SHELLDLL_DefView", null) != IntPtr.Zero) { IntPtr next = N.FindWindowEx(IntPtr.Zero, w, "WorkerW", null); if (next != IntPtr.Zero && N.IsWindowVisible(next)) return next; }
       return p;
     }
-    // the mean colour of the wallpaper where Kite is: at the start, when the wallpaper changes, and once a minute (a live one)
+    // the mean colour of the wallpaper where Kite is, and its light: half the mean, half its bright spots (text has to stay readable there): at the start, when the wallpaper changes, and once a minute (a live one)
     int toneIn = 1; Rectangle at; string tone = "";
     void Tone() {
       if (!shown || src == IntPtr.Zero || --toneIn > 0) return; toneIn = 60;
@@ -71,10 +71,11 @@ namespace KiteGlass {
         using (Bitmap full = new Bitmap(w, h, System.Drawing.Imaging.PixelFormat.Format32bppRgb)) using (Bitmap small = new Bitmap(24, 14)) {
           using (Graphics g = Graphics.FromImage(full)) { IntPtr dc = g.GetHdc(); bool ok = N.PrintWindow(src, dc, 2); g.ReleaseHdc(dc); if (!ok) return; }
           using (Graphics g = Graphics.FromImage(small)) { g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBilinear; g.DrawImage(full, new Rectangle(0, 0, 24, 14), at, GraphicsUnit.Pixel); }
-          double r = 0, gg = 0, b = 0; int n = 24 * 14;
-          for (int y = 0; y < 14; y++) for (int x = 0; x < 24; x++) { Color c = small.GetPixel(x, y); r += c.R; gg += c.G; b += c.B; }
+          double r = 0, gg = 0, b = 0; int n = 24 * 14, k = 0; double[] ls = new double[n];
+          for (int y = 0; y < 14; y++) for (int x = 0; x < 24; x++) { Color c = small.GetPixel(x, y); r += c.R; gg += c.G; b += c.B; ls[k++] = (c.R * .2126 + c.G * .7152 + c.B * .0722) / 2.55; }
+          Array.Sort(ls);
           r /= n; gg /= n; b /= n;
-          string t = "tone " + (int)r + " " + (int)gg + " " + (int)b + " " + (int)Math.Round((r * .2126 + gg * .7152 + b * .0722) / 2.55);
+          string t = "tone " + (int)r + " " + (int)gg + " " + (int)b + " " + (int)Math.Round(((r * .2126 + gg * .7152 + b * .0722) / 2.55 + ls[n * 9 / 10]) / 2);
           if (t != tone) { tone = t; try { Console.Out.WriteLine(t); Console.Out.Flush(); } catch { } }
         }
       } catch { }
