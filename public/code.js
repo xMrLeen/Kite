@@ -118,26 +118,26 @@ function loadMonaco() {
 const FONT = '"JetBrains Mono","Cascadia Code","SF Mono",Menlo,Consolas,monospace';
 function setupMonaco(m) {
   m.editor.defineTheme('kite', { base: 'vs-dark', inherit: true, rules: [
-    { token: 'comment', foreground: '6E6E78', fontStyle: 'italic' }, { token: 'keyword', foreground: 'DA957A' }, { token: 'keyword.json', foreground: 'DA957A' },
-    { token: 'string', foreground: '8CC2A3' }, { token: 'string.key.json', foreground: '9DB1C7' }, { token: 'string.value.json', foreground: '8CC2A3' },
-    { token: 'number', foreground: 'E6B460' }, { token: 'regexp', foreground: 'D9A3A6' }, { token: 'type', foreground: '9DB1C7' }, { token: 'type.identifier', foreground: '9DB1C7' },
-    { token: 'tag', foreground: 'DA957A' }, { token: 'metatag', foreground: 'DA957A' }, { token: 'attribute.name', foreground: 'E6B460' }, { token: 'attribute.value', foreground: '8CC2A3' },
-    { token: 'delimiter', foreground: '9A9AA2' }, { token: 'variable', foreground: 'E4E4E7' }, { token: 'variable.predefined', foreground: 'D9A3A6' }, { token: 'constant', foreground: 'E6B460' },
+    { token: 'comment', foreground: '6E6E78', fontStyle: 'italic' }, { token: 'keyword', foreground: '7CC7FF' }, { token: 'keyword.json', foreground: '7CC7FF' },
+    { token: 'string', foreground: 'A5E3B4' }, { token: 'string.key.json', foreground: 'B7C9F2' }, { token: 'string.value.json', foreground: 'A5E3B4' },
+    { token: 'number', foreground: 'FFC61A' }, { token: 'regexp', foreground: 'FF9E87' }, { token: 'type', foreground: 'B7C9F2' }, { token: 'type.identifier', foreground: 'B7C9F2' },
+    { token: 'tag', foreground: '7CC7FF' }, { token: 'metatag', foreground: '7CC7FF' }, { token: 'attribute.name', foreground: 'FFC61A' }, { token: 'attribute.value', foreground: 'A5E3B4' },
+    { token: 'delimiter', foreground: '9A9AA2' }, { token: 'variable', foreground: 'E4E4E7' }, { token: 'variable.predefined', foreground: 'FF9E87' }, { token: 'constant', foreground: 'FFC61A' },
   ], colors: {
-    'editor.background': '#0E0E10', 'editor.foreground': '#E4E4E7', 'editorLineNumber.foreground': '#45454D', 'editorLineNumber.activeForeground': '#C9C9CF',
-    'editorCursor.foreground': '#E6B460', 'editor.selectionBackground': '#E6B46038', 'editor.inactiveSelectionBackground': '#E6B4601C', 'editor.selectionHighlightBackground': '#E6B4601A',
+    'editor.background': '#0D1830', 'editor.foreground': '#E4E4E7', 'editorLineNumber.foreground': '#45454D', 'editorLineNumber.activeForeground': '#C9C9CF',
+    'editorCursor.foreground': '#FFC61A', 'editor.selectionBackground': '#FFC61A38', 'editor.inactiveSelectionBackground': '#FFC61A1C', 'editor.selectionHighlightBackground': '#FFC61A1A',
     'editor.lineHighlightBackground': '#16161A', 'editor.lineHighlightBorder': '#00000000', 'editor.wordHighlightBackground': '#FFFFFF10', 'editor.wordHighlightStrongBackground': '#FFFFFF16',
-    'editor.findMatchBackground': '#E6B46066', 'editor.findMatchHighlightBackground': '#E6B4602A', 'editorBracketMatch.background': '#E6B46020', 'editorBracketMatch.border': '#E6B46066',
+    'editor.findMatchBackground': '#FFC61A66', 'editor.findMatchHighlightBackground': '#FFC61A2A', 'editorBracketMatch.background': '#FFC61A20', 'editorBracketMatch.border': '#FFC61A66',
     'editorIndentGuide.background1': '#1E1E23', 'editorIndentGuide.activeBackground1': '#3A3A41', 'editorWhitespace.foreground': '#2A2A30',
     'editorWidget.background': '#161618', 'editorWidget.border': '#2A2A30', 'editorHoverWidget.background': '#161618', 'editorHoverWidget.border': '#2A2A30',
-    'editorSuggestWidget.background': '#161618', 'editorSuggestWidget.border': '#2A2A30', 'editorSuggestWidget.selectedBackground': '#26262B', 'editorSuggestWidget.highlightForeground': '#E6B460',
-    'list.hoverBackground': '#1E1E22', 'list.activeSelectionBackground': '#26262B', 'list.highlightForeground': '#E6B460', 'input.background': '#0E0E10', 'input.border': '#2A2A30',
+    'editorSuggestWidget.background': '#161618', 'editorSuggestWidget.border': '#2A2A30', 'editorSuggestWidget.selectedBackground': '#26262B', 'editorSuggestWidget.highlightForeground': '#FFC61A',
+    'list.hoverBackground': '#1E1E22', 'list.activeSelectionBackground': '#26262B', 'list.highlightForeground': '#FFC61A', 'input.background': '#0D1830', 'input.border': '#2A2A30',
     'focusBorder': '#00000000', 'scrollbarSlider.background': '#FFFFFF12', 'scrollbarSlider.hoverBackground': '#FFFFFF20', 'scrollbarSlider.activeBackground': '#FFFFFF2A',
-    'minimap.background': '#0E0E10', 'minimapSlider.background': '#FFFFFF0E', 'editorGutter.background': '#0E0E10', 'editorOverviewRuler.border': '#00000000',
-    'editorGutter.modifiedBackground': '#E6B46099', 'editorGutter.addedBackground': '#8CC2A399', 'editorGutter.deletedBackground': '#D9645A99',
-    'diffEditor.insertedTextBackground': '#8CC2A31F', 'diffEditor.removedTextBackground': '#D9645A24', 'diffEditor.insertedLineBackground': '#8CC2A312', 'diffEditor.removedLineBackground': '#D9645A14',
-    'editorStickyScroll.background': '#0E0E10', 'editorStickyScrollHover.background': '#17171A', 'menu.background': '#161618', 'menu.selectionBackground': '#26262B', 'menu.border': '#2A2A30',
-    'peekView.border': '#DA957A', 'peekViewEditor.background': '#121214', 'peekViewResult.background': '#141416',
+    'minimap.background': '#0D1830', 'minimapSlider.background': '#FFFFFF0E', 'editorGutter.background': '#0D1830', 'editorOverviewRuler.border': '#00000000',
+    'editorGutter.modifiedBackground': '#FFC61A99', 'editorGutter.addedBackground': '#A5E3B499', 'editorGutter.deletedBackground': '#D9645A99',
+    'diffEditor.insertedTextBackground': '#A5E3B41F', 'diffEditor.removedTextBackground': '#D9645A24', 'diffEditor.insertedLineBackground': '#A5E3B412', 'diffEditor.removedLineBackground': '#D9645A14',
+    'editorStickyScroll.background': '#0D1830', 'editorStickyScrollHover.background': '#17171A', 'menu.background': '#161618', 'menu.selectionBackground': '#26262B', 'menu.border': '#2A2A30',
+    'peekView.border': '#7CC7FF', 'peekViewEditor.background': '#121214', 'peekViewResult.background': '#141416',
   } });
   // JavaScript and TypeScript: syntax errors yes, but no red lines for every import it cannot see
   const ts = m.typescript || (m.languages && m.languages.typescript);

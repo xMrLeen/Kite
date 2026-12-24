@@ -20,12 +20,11 @@
   };
   const refit = () => { try { window.dispatchEvent(new Event('resize')); if (typeof window.fitAll === 'function') window.fitAll(); } catch {} };
 
-  /* ── the ground: dark, four slow warm lights and a fine grain ── */
+  /* ── the ground: the sky (public/sky.css) ── */
   function ground() {
     let g = $('#sxGround');
     if (!g) {
       g = document.createElement('div'); g.id = 'sxGround'; g.setAttribute('aria-hidden', 'true');
-      g.innerHTML = '<i class="sx-blob b1"></i><i class="sx-blob b2"></i><i class="sx-blob b3"></i><i class="sx-blob b4"></i><i class="sx-grain"></i>';
       document.body.appendChild(g);
     }
   }
@@ -272,13 +271,12 @@
     }
     for (const b of $$('.hub-side')) b.title = doc.classList.contains('sx-pin') ? 'Fold the sidebar' : 'Open the sidebar';
   }
-  const hex = c => { const m = /rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?/.exec(c || ''); return m && (m[4] == null || +m[4] === 1) ? '#' + [m[1], m[2], m[3]].map(x => (+x).toString(16).padStart(2, '0')).join('') : ''; };
   function termBg() {
     if (!hasS()) return;
     for (const p of S.panes.values()) {
       const body = p.el && p.el.querySelector('.pane-body'), t = p.term; if (!body || !t || !t.options || !body.offsetParent) continue;
-      const bg = hex(getComputedStyle(body).backgroundColor); if (!bg || p.hubBg === bg) continue;
-      try { t.options.theme = Object.assign({}, t.options.theme, { background: bg, cursorAccent: bg }); p.hubBg = bg; } catch {}
+      if (p.hubBg) continue; // the pane is dark glass (public/sky.css): the terminal draws no ground of its own
+      try { t.options.allowTransparency = true; t.options.theme = Object.assign({}, t.options.theme, { background: 'rgba(0,0,0,0)', cursorAccent: '#0A1120' }); p.hubBg = true; } catch {}
     }
   }
 
@@ -307,7 +305,7 @@
   }
 
   /* ── start ── */
-  doc.classList.add('sx'); doc.classList.remove('glass'); // no glass since 2026-12-14: public/flat.css is the look
+  doc.classList.add('sx'); doc.classList.remove('glass'); // glass.css stays off: public/sky.css is the look
   if (ls('sxPin') !== '0') doc.classList.add('sx-pin'); // open by default, like NeuralHub's sidebar; '0' = the user folded it
   // what the removed appearance switches, wallpaper and the old start animation kept on this device (kiteBoot is the new start
   // animation's on/off, public/intro.js)

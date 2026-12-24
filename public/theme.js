@@ -1,35 +1,25 @@
-/* Theme (public/theme.css): one look (Studio + glass) in the colour you choose, dark or light.
-   - Colour: Orange (the standard), Blue, Teal, Green, Rose or Silver (html[data-accent]). The accent, the icon tints, the lights
-     behind the app, the logo and the start animation all follow it.
-   - Dark / Light / System (follows Windows).
-   html.light and data-accent are set before the first frame by the inline script in index.html; a device that used Kite before
-   colours existed got blue there, a new one starts in orange.
-   - The palette tokens keep their old names (--honey is the accent, --sage/--clay/--slate/--rose tint the icons), so every
-     stylesheet follows. Stylesheets that write an old palette as fixed rgb() are turned into the variables once at start.
-   Settings → General → Appearance, and the command palette. Kept on this device (localStorage kiteTheme {accent, mode}). */
+/* Theme: one look (public/sky.css) in kite yellow; what you choose is only System, Dark or Light. System follows Windows and is the
+   standard. html.light is set before the first frame by the inline script in index.html. The palette tokens keep their old names
+   (--honey is the accent, --sage/--clay/--slate/--rose tint the icons), so every stylesheet follows. Stylesheets that write an old
+   palette as fixed rgb() are turned into the variables once at start.
+   Settings → General → Appearance, and the command palette. Kept on this device (localStorage kiteTheme {mode, v}). */
 (function () {
   'use strict';
   const KEY = 'kiteTheme', root = document.documentElement;
-  const DEF = { mode: 'dark', accent: 'orange' };
-  const MODES = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
-  // name, label, the swatch (the dark accent and the logo's second colour, as in theme.css)
-  const ACCENTS = [['orange', 'Orange', '#FF8C42', '#FFC857'], ['blue', 'Blue', '#6EA8FE', '#4FD1E8'], ['teal', 'Teal', '#2DD4BF', '#67B7F7'],
-    ['green', 'Green', '#5EDB8A', '#C2E35A'], ['rose', 'Rose', '#FB7A92', '#FDBA74'], ['silver', 'Silver', '#D9DDE4', '#9AA3B2']];
+  const DEF = { mode: 'system', v: 2 };
+  const MODES = [['system', 'System'], ['dark', 'Dark'], ['light', 'Light']];
   let P = { ...DEF }; try { P = { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch {}
-  if (!ACCENTS.some(a => a[0] === P.accent)) P.accent = DEF.accent;
   if (!MODES.some(m => m[0] === P.mode)) P.mode = DEF.mode;
-  delete P.bg; // the background choice is gone: the aurora is the one background
+  P = { mode: P.v === 2 ? P.mode : DEF.mode, v: 2 }; // the colours are gone, and with them everybody starts at System once
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch {} };
   const sysMq = matchMedia('(prefers-color-scheme: light)');
   const isLight = () => P.mode === 'light' || (P.mode === 'system' && sysMq.matches);
 
-  // the palettes themselves are in theme.css (html[data-accent], html.sx / html.sx.light), so they are there before the first frame
   function apply() {
     const light = isLight();
     root.classList.toggle('light', light);
-    if (P.accent === 'orange') delete root.dataset.accent; else root.dataset.accent = P.accent;
     root.style.background = ''; // the inline script's first-frame colour; the stylesheets take over
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(root).getPropertyValue(light ? '--l-ground' : '--c-ground').trim() || '#0C0907';
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = getComputedStyle(root).getPropertyValue('--f-bg').trim() || '#0A1120';
     paint();
     sendLook();
   }
@@ -84,28 +74,25 @@
         if (nv !== v) todo.push([st, p, nv, st.getPropertyPriority(p)]);
       }
     } };
-    for (const ss of document.styleSheets) { if (/theme\.css|intro\.css|flat\.css|xterm/.test(ss.href || '')) continue; try { walk(ss.cssRules, false); } catch {} } // a stylesheet from a CDN cannot be read
+    for (const ss of document.styleSheets) { if (/theme\.css|intro\.css|sky\.css|xterm/.test(ss.href || '')) continue; try { walk(ss.cssRules, false); } catch {} } // a stylesheet from a CDN cannot be read
     for (const [st, p, v, prio] of todo) st.setProperty(p, v, prio);
     return { total: todo.length, light };
   }
 
-  /* ── Settings → General → Appearance: the colour, and dark or light ── */
+  /* ── Settings → General → Appearance ── */
   function settings() {
     const wrap = document.querySelector('#view-settings .wrap'); if (!wrap || document.getElementById('thPanel')) return;
     const p = document.createElement('div'); p.className = 'panel'; p.id = 'thPanel';
     p.innerHTML = `<h3>Appearance</h3>
-      <div class="field"><span>Colour</span><div class="th-cols" role="radiogroup" aria-label="Colour">${ACCENTS.map(([k, n, a, b]) => `<button type="button" class="th-col" data-accent="${k}" role="radio" style="--sw:${a};--sw2:${b}"><i></i><b>${n}</b></button>`).join('')}</div></div>
       <div class="field"><span>Theme</span><div class="seg th-mode" role="radiogroup" aria-label="Theme">${MODES.map(([k, n]) => `<button type="button" data-mode="${k}" role="radio">${n}</button>`).join('')}</div></div>
-      <p class="muted sm">Orange is the standard. Saved right away, on this device.</p>`;
+      <p class="muted sm">System follows Windows. Saved right away, on this device.</p>`;
     const first = wrap.querySelector('.panel'); if (first) first.before(p); else wrap.prepend(p);
-    p.querySelector('.th-cols').addEventListener('click', e => { const b = e.target.closest('[data-accent]'); if (b) set({ accent: b.dataset.accent }); });
     p.querySelector('.th-mode').addEventListener('click', e => { const b = e.target.closest('[data-mode]'); if (b) set({ mode: b.dataset.mode }); });
     paint();
   }
   function paint() {
     const p = document.getElementById('thPanel'); if (!p) return;
     for (const b of p.querySelectorAll('[data-mode]')) { const on = b.dataset.mode === P.mode; b.classList.toggle('active', on); b.setAttribute('aria-checked', on); }
-    for (const b of p.querySelectorAll('.th-col')) { const on = b.dataset.accent === P.accent; b.classList.toggle('on', on); b.setAttribute('aria-checked', on); }
   }
   function set(ch) { Object.assign(P, ch); save(); apply(); }
 
@@ -118,9 +105,8 @@
     setTimeout(settings, 2500);
     const prev = window.BFPaletteExtra;
     window.BFPaletteExtra = () => [...(typeof prev === 'function' ? prev() : []),
-      { g: 'Actions', label: isLight() ? 'Theme: switch to dark' : 'Theme: switch to light', hint: 'Settings → Appearance', run: () => set({ mode: isLight() ? 'dark' : 'light' }) },
-      ...ACCENTS.filter(a => a[0] !== P.accent).map(([k, nm]) => ({ g: 'Actions', label: 'Colour: ' + nm, hint: 'Settings → Appearance', run: () => set({ accent: k }) }))];
+      { g: 'Actions', label: isLight() ? 'Theme: switch to dark' : 'Theme: switch to light', hint: 'Settings → Appearance', run: () => set({ mode: isLight() ? 'dark' : 'light' }) }];
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-  window.BFTheme = { get state() { return { ...P, light: isLight(), varColours: n }; }, set, accents: ACCENTS.map(a => a[0]) };
+  window.BFTheme = { get state() { return { ...P, light: isLight(), varColours: n }; }, set };
 })();

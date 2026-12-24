@@ -1,6 +1,5 @@
-/* Theme (public/theme.js): one look (Studio + glass) in the colour you choose, dark or light. Loaded after studio.css.
-   Colour: html[data-accent] (none = orange, the standard). Each colour sets its raw values below (--c-* dark, --l-* light);
-     the accent, the icon tints, the lights behind the app, the dark surfaces' tint, the logo and the start animation follow them.
+/* Theme (public/theme.js): the palette in kite yellow, dark or light. Loaded after studio.css; public/sky.css draws the look over it.
+   The raw values are below (--c-* dark, --l-* light); the accent, the icon tints and the start animation follow them.
    Dark:  html.sx:not(#z):not(#y)  (one id more than studio.css, so it wins without !important)
    Light: html.sx.light:not(#z):not(#y)
    Terminals stay dark in both: they are code, and the agents' screens are made for a dark background. */
@@ -9,32 +8,12 @@
    --c-a accent, --c-hi its lighter step, --c-on text on it, --c-2 the logo's second colour, --c-t1..4 the icon tints,
    --c-n the light tint of fills and lines (r,g,b), --c-s / --c-d the dark surfaces (r,g,b), --c-ground the page;
    --l-* the same for light mode, --l-w the tint of light mode's washes and shadows (r,g,b). */
-html{ /* orange, the standard */
-  --c-a:#FF8C42;--c-hi:#FFAE75;--c-on:#2B1203;--c-2:#FFC857;--c-t1:#F2B35A;--c-t2:#FF7F66;--c-t3:#D9AC8F;--c-t4:#F6A58C;
-  --c-n:255,241,232;--c-s:31,25,21;--c-d:24,19,16;--c-ground:#0C0907;
-  --l-a:#C2410C;--l-hi:#D9561C;--l-2:#D97706;--l-t1:#B45309;--l-t2:#DC4A2E;--l-t3:#8C6450;--l-t4:#C25A44;--l-w:90,45,20;--l-ground:#F7F2EE}
-html[data-accent="blue"]{
-  --c-a:#6EA8FE;--c-hi:#9CC3FF;--c-on:#061428;--c-2:#4FD1E8;--c-t1:#5CCFB9;--c-t2:#63C4F0;--c-t3:#8FA9DC;--c-t4:#9DD3F5;
-  --c-n:232,240,255;--c-s:20,25,34;--c-d:15,19,27;--c-ground:#07090D;
-  --l-a:#2F6BDF;--l-hi:#4C84EA;--l-2:#0EA5C6;--l-t1:#0F9F8A;--l-t2:#0B8FC9;--l-t3:#4F6FAE;--l-t4:#3E8FC7;--l-w:20,45,90;--l-ground:#EEF2F8}
-html[data-accent="teal"]{
-  --c-a:#2DD4BF;--c-hi:#7AE7DA;--c-on:#042521;--c-2:#67B7F7;--c-t1:#5EDB9B;--c-t2:#3CC7E6;--c-t3:#8EB9B3;--c-t4:#A6EEDF;
-  --c-n:230,252,248;--c-s:18,29,29;--c-d:13,22,22;--c-ground:#060B0B;
-  --l-a:#0F766E;--l-hi:#13897F;--l-2:#0E7FA8;--l-t1:#15803D;--l-t2:#0E7490;--l-t3:#4F7A74;--l-t4:#2A8A80;--l-w:15,70,66;--l-ground:#EDF5F4}
-html[data-accent="green"]{
-  --c-a:#5EDB8A;--c-hi:#93EBB0;--c-on:#052E16;--c-2:#C2E35A;--c-t1:#4FD1B0;--c-t2:#9AD66B;--c-t3:#93B79C;--c-t4:#B8EFC6;
-  --c-n:234,252,238;--c-s:19,29,22;--c-d:14,22,17;--c-ground:#070B08;
-  --l-a:#15803D;--l-hi:#1C9549;--l-2:#4D7C0F;--l-t1:#0F766E;--l-t2:#3F7D1C;--l-t3:#557A5E;--l-t4:#2D8A4E;--l-w:20,70,40;--l-ground:#EEF5F0}
-html[data-accent="rose"]{
-  --c-a:#FB7A92;--c-hi:#FDA6B6;--c-on:#3B0714;--c-2:#FDBA74;--c-t1:#F59E7A;--c-t2:#F472A8;--c-t3:#D6A7B0;--c-t4:#FBC4CF;
-  --c-n:255,236,241;--c-s:33,21,25;--c-d:25,15,19;--c-ground:#0D0709;
-  --l-a:#BE123C;--l-hi:#D21E4A;--l-2:#C2410C;--l-t1:#B45309;--l-t2:#BE185D;--l-t3:#8E5A66;--l-t4:#C2465F;--l-w:90,25,45;--l-ground:#F8EFF1}
-html[data-accent="silver"]{
-  --c-a:#D9DDE4;--c-hi:#F3F5F8;--c-on:#111318;--c-2:#9AA3B2;--c-t1:#B8C2CF;--c-t2:#A9B1BD;--c-t3:#8D96A5;--c-t4:#CDD3DC;
-  --c-n:240,242,246;--c-s:25,26,29;--c-d:19,20,23;--c-ground:#09090B;
-  --l-a:#2F343D;--l-hi:#454B56;--l-2:#5B6472;--l-t1:#4B5563;--l-t2:#3F4652;--l-t3:#6B7280;--l-t4:#525A66;--l-w:30,32,38;--l-ground:#F1F2F4}
+html{
+  --c-a:#FFC61A;--c-hi:#FFD75E;--c-on:#1F1600;--c-2:#58B4FF;--c-t1:#7CC7FF;--c-t2:#FFD75E;--c-t3:#9DB4DC;--c-t4:#A9D8FF;
+  --c-n:224,236,255;--c-s:22,33,57;--c-d:15,24,44;--c-ground:#0A1120;
+  --l-a:#8A5A00;--l-hi:#A66E00;--l-2:#1D84E8;--l-t1:#0B72C9;--l-t2:#A66E00;--l-t3:#48648F;--l-t4:#2F7FC2;--l-w:24,72,140;--l-ground:#DDEEFD}
 
-/* ── dark: Studio's tokens in the chosen colour ── */
+/* ── dark: Studio's tokens ── */
 html.sx:not(#z):not(#y){
   --honey:var(--c-a);--honey-hi:var(--c-hi);--on-honey:var(--c-on);--logo2:var(--c-2);--sage:var(--c-t1);--clay:var(--c-t2);--slate:var(--c-t3);--rose:var(--c-t4); /* status colours (green, orange, red) stay */
   --accent:var(--honey);--accent2:var(--honey);--grad:linear-gradient(135deg,var(--logo2),var(--honey));
@@ -177,14 +156,4 @@ html.sx:not(#z):not(#y) #sxGround{background:linear-gradient(180deg,color-mix(in
 html.sx:not(#z):not(#y) #sxGround .sx-grain{opacity:.04}
 html.sx.light:not(#z):not(#y) #sxGround .sx-grain{opacity:.03;mix-blend-mode:multiply}
 html.sx.light:not(#z):not(#y) #sxGround .sx-blob{opacity:.55}
-/* ── Settings → General → Appearance: the colour swatches ── */
-.th-cols{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
-.th-col{display:flex;flex-direction:column;align-items:center;gap:6px;width:64px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
-.th-col i{display:block;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--sw2),var(--sw));
-  box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 4px 12px -6px rgba(0,0,0,.6);transition:box-shadow .2s,transform .3s var(--sx-spring,ease)}
-.th-col b{font-size:12px;font-weight:500;color:var(--sx-dim,var(--muted))}
-.th-col:hover i{transform:translateY(-1px)}
-.th-col.on i{box-shadow:0 0 0 2px var(--sx-ground,#000),0 0 0 4px var(--sw)}
-.th-col.on b{color:var(--sx-ink,inherit);font-weight:600}
-.th-col:focus-visible{outline:none}.th-col:focus-visible i{box-shadow:0 0 0 2px var(--sx-ground,#000),0 0 0 4px var(--sw)}
 #thPanel .th-mode{margin-top:8px}

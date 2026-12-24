@@ -19,7 +19,7 @@
   const ua = navigator.userAgent || '';
   const chromium = /\bChrome\/\d+/.test(ua) && !/\b(CriOS|FxiOS)\b/.test(ua) && CSS.supports('backdrop-filter', 'blur(1px) url(#a)');
 
-  const want = { goo: true, glass: false }; // no liquid glass since 2026-12-14 (public/flat.css)
+  const want = { goo: true, glass: false }; // no liquid glass: public/sky.css is the look
   const gooOn = () => want.goo && doc.classList.contains('fx') && !reduce.matches && !document.hidden;
   const glassOn = () => want.glass && chromium && doc.classList.contains('glass');
 

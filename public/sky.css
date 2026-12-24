@@ -1,0 +1,301 @@
+/* Sky: the one look of Kite (since 2026-12-24). A yellow kite in the sky: the app is made of clear glass panels, and behind them is
+   the sky, by day in light mode and by night in dark mode. One accent, kite yellow; nothing to choose but dark, light or like the system.
+   Loaded last (index.html), it sits over every older layer (app, v2..v6, premium, plain, kite, studio, theme, hub, mobile). Layout and
+   behaviour stay as the older layers make them; html.glass (glass.css) stays off.
+   What is glass and how:
+   - big panels (sidebar, cards, panes) are see-through with a bright upper edge. They only have the still sky behind them, so they need
+     no blur: it would cost graphics power and look the same.
+   - what floats over other things (menus, dialogs, notices, the composer, the phone's bars) is frosted: real blur, one step more solid.
+   Nothing here moves by itself except the light round a pane that works (hub.css).
+   Selectors start with html.sx:not(#z):not(#y):not(#x):not(#w): one id more than hub.css, so these rules win without !important;
+   !important is only used to switch the older layers' blur off (it also beats inline styles that scripts set). */
+
+/* ── blur only where this file asks for it ── */
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none!important}
+
+html.sx:not(#z):not(#y):not(#x):not(#w){
+  /* ── tokens ── */
+  --k-yellow:#FFC61A;--k-yellow-hi:#FFD75E;--k-on-yellow:#1F1600;  /* the kite */
+  --k-sky:#58B4FF;                                                 /* the sky: what works, the second colour of the light */
+  --orange:#FF7D5C;--hub-orange:var(--orange);                     /* needs you: coral, so it is not taken for the yellow */
+  --f-bg:#0A1120;                       /* the ground without the sky (first frame, print) */
+  --f-surface:rgba(150,186,255,.085);   /* glass: sidebar, cards, panels */
+  --f-raised:rgba(168,200,255,.095);    /* glass on glass: fields, buttons */
+  --f-hover:rgba(178,208,255,.16);      /* hover and the chosen row */
+  --f-border:rgba(190,215,255,.13);     /* hairlines */
+  --f-border2:rgba(200,222,255,.2);
+  --f-pop:rgba(21,33,60,.8);            /* frosted: menus, dialogs, notices */
+  --f-text:#F1F5FC;--f-text2:#B4C0D6;--f-text3:#8391AC;
+  --f-accent:var(--k-yellow);--f-on-accent:var(--k-on-yellow);--f-fill:var(--k-yellow);--f-logo:var(--k-yellow);
+  --f-accent-soft:color-mix(in srgb,var(--k-yellow) 14%,transparent);
+  --f-term:linear-gradient(180deg,rgba(9,16,34,.5),rgba(6,11,24,.62));   /* terminals: dark glass, in light mode too */
+  --f-edge:rgba(255,255,255,.3);        /* the light on the upper edge of a panel */
+  --f-rim:inset 0 1px 0 var(--f-edge),inset 0 0 0 1px var(--f-border),inset 0 -1px 0 rgba(255,255,255,.05);
+  --f-sheen:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 38%,rgba(255,255,255,0));
+  --f-frost:blur(26px) saturate(170%);
+  --f-r-sm:11px;--f-r:14px;--f-r-lg:20px;--f-pill:999px;
+  --f-s1:4px;--f-s2:8px;--f-s3:12px;--f-s4:16px;--f-s5:20px;--f-s6:24px;
+  --f-shadow:0 14px 34px -22px rgba(0,4,18,.85);
+  --f-shadow-pop:0 28px 70px -20px rgba(0,4,18,.8),0 6px 18px -8px rgba(0,4,18,.5);
+  --rm-working:var(--k-sky);--rm-needs:var(--orange);
+  --f-font:"DM Sans Kite","DM Sans","Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --f-sky:
+    radial-gradient(66vw 74vh at 4% -10%,rgba(58,148,255,.62),transparent 72%),
+    radial-gradient(56vw 60vh at 78% -18%,rgba(46,104,246,.52),transparent 72%),
+    radial-gradient(52vw 58vh at 52% 62%,rgba(38,92,214,.34),transparent 72%),
+    radial-gradient(60vw 48vh at 102% 108%,rgba(255,184,64,.24),transparent 70%),
+    radial-gradient(64vw 56vh at 10% 112%,rgba(30,120,214,.4),transparent 72%),
+    linear-gradient(180deg,#112349,#0D1A36 50%,#0A1328);
+
+  /* the older layers' tokens, pointed at these */
+  --honey:var(--f-accent);--honey-hi:var(--k-yellow-hi);--on-honey:var(--f-on-accent);--logo2:var(--k-sky);--accent:var(--f-accent);--accent2:var(--f-accent);--hub-blue:var(--f-fill);
+  --sx-ground:var(--f-bg);
+  --sx-ink:var(--f-text);--sx-ink2:var(--f-text2);--sx-dim:var(--f-text2);--sx-faint:var(--f-text3);
+  --sx-fill:var(--f-hover);--sx-fill2:var(--f-raised);--sx-fill3:var(--f-hover);
+  --sx-line:var(--f-border);--sx-line2:var(--f-border2);
+  --sx-rim:var(--f-rim);--sx-rim2:var(--f-rim);
+  --sx-glass:var(--f-surface);--sx-blur:none;--sx-card:var(--f-surface);--sx-card2:var(--f-raised);--sx-pane:transparent;
+  --sx-ivory:var(--f-fill);--sx-on-ivory:var(--f-on-accent);
+  --sx-r-rail:24px;--sx-r-card:var(--f-r-lg);--sx-r-pane:18px;--sx-r-field:var(--f-r-sm);
+  --g-fill:var(--f-raised);--g-fill2:var(--f-hover);--g-fill3:var(--f-hover);--g-line:var(--f-border);--g-line2:var(--f-border2);
+  --g-spec:none;--g-lift:var(--f-shadow);--g-blur:0px;--g-r:var(--f-r-lg);
+  --line:var(--f-border);--line2:var(--f-border2);--text:var(--f-text);--muted:var(--f-text2);
+  --bg:var(--f-bg);--surface:var(--f-surface);--surface2:var(--f-raised);--raised:var(--f-raised);
+  --grad:var(--f-fill);--th-ring:rgba(20,32,58,.95);
+  --sans:var(--f-font);--display:var(--f-font);
+  background:var(--f-bg);color:var(--f-text);font-family:var(--f-font);
+
+  &.light{
+    --f-bg:#DDEEFD;
+    --f-surface:rgba(255,255,255,.52);--f-raised:rgba(255,255,255,.62);--f-hover:rgba(255,255,255,.86);
+    --f-border:rgba(40,92,160,.13);--f-border2:rgba(40,92,160,.2);
+    --f-pop:rgba(246,251,255,.88);
+    --f-text:#10203A;--f-text2:#42546F;--f-text3:#61728C;
+    --f-accent:#8A5A00;--f-on-accent:#FFFFFF;   /* yellow is too light for words on white: text and icons take this, --f-fill stays yellow */
+    --f-accent-soft:color-mix(in srgb,var(--k-yellow) 24%,rgba(255,255,255,.6));
+    --f-logo:#FFB700;--k-sky:#1D84E8;--orange:#D9431F;
+    --f-term:linear-gradient(180deg,rgba(18,38,74,.88),rgba(11,24,50,.92));
+    --f-edge:rgba(255,255,255,.95);
+    --f-rim:inset 0 1px 0 var(--f-edge),inset 0 0 0 1px rgba(255,255,255,.55),0 0 0 1px var(--f-border);
+    --f-sheen:linear-gradient(180deg,rgba(255,255,255,.5),rgba(255,255,255,.08) 42%,rgba(255,255,255,0));
+    --f-shadow:0 16px 36px -24px rgba(24,72,140,.5);
+    --f-shadow-pop:0 30px 70px -24px rgba(24,72,140,.45),0 6px 18px -10px rgba(24,72,140,.25);
+    --f-sky:
+      radial-gradient(46vw 44vh at 92% -10%,rgba(255,214,102,.5),transparent 70%),
+      radial-gradient(60vw 40vh at 30% 8%,rgba(255,255,255,.75),transparent 72%),
+      radial-gradient(70vw 46vh at 70% 62%,rgba(255,255,255,.65),transparent 72%),
+      linear-gradient(180deg,#9FD2FB,#CBE6FC 44%,#E9F4FD);
+    --sx-ivory:var(--f-fill);--sx-on-ivory:var(--k-on-yellow);--th-ring:#FFFFFF;
+  }
+
+  body{background:transparent;color:var(--f-text)}
+  #app>.main{background:transparent}
+
+  /* ── the sky behind everything ── */
+  #sxGround{display:block!important;background:var(--f-sky)}
+  #sxGround>*,.th-bg,.auth-glow,.sx-sheen::before{display:none!important}
+  .sx-sheen{background-image:none}
+
+  /* ── the frame: a floating glass sidebar, the pages straight on the sky ── */
+  @media (min-width:761px){
+    #app.app{padding:12px;gap:12px}
+    #app>.main{padding:0;background:transparent}
+    #app>.sidebar{border:0;background:transparent;box-shadow:var(--f-shadow);padding:10px 8px}
+    &:not(.sx-pin) #app>.sidebar:is(:hover,:has(:focus-visible)),&.sx-pin #app>.sidebar{box-shadow:var(--f-shadow)}
+    #app>.sidebar::before{inset:0;height:auto;background:var(--f-sheen),var(--f-surface);box-shadow:var(--f-rim)}
+    /* folded, the sidebar opens over the page: then it is frosted */
+    &:not(.sx-pin) #app>.sidebar:is(:hover,:has(:focus-visible))::before{background:var(--f-sheen),var(--f-pop);-webkit-backdrop-filter:var(--f-frost)!important;backdrop-filter:var(--f-frost)!important}
+    #app>.sidebar::after{display:none}
+  }
+  #app>.sidebar .brand{font-weight:680;font-size:16px;letter-spacing:-.02em}
+  #app>.sidebar .brand .logo{width:27px;height:27px}
+  #app>.sidebar :is(.nav>button,.cl-go,.cl-ear,.sx-wsi){border-radius:var(--f-r-sm);box-shadow:none}
+  #app>.sidebar .nav>button{color:var(--f-text2)}
+  #app>.sidebar .nav>button>:is(i[data-icon],i.ico){color:var(--f-text2)}
+  #app>.sidebar .nav>button:hover,#app>.sidebar :is(.cl-go,.cl-ear,.sx-wsi):hover{background:var(--f-raised);color:var(--f-text)}
+  #app>.sidebar .nav>button.active,#app>.sidebar .nav.sx-ind-on>button.active{background:var(--f-hover);color:var(--f-text);font-weight:600;box-shadow:var(--f-rim)}
+  #app>.sidebar .nav>button.active>:is(i[data-icon],i.ico){color:var(--f-accent)}
+  #app>.sidebar .nav .sx-ind{display:none}
+  .sx-wsi.on{background:var(--f-hover);box-shadow:var(--f-rim)}
+  .sx-wsi svg,.sx-wsi.on svg{color:var(--f-accent)}
+  #app>.sidebar :is(.cl-side,.sx-ws)::before{background:var(--f-border)}
+  #app>.sidebar .sx-search{background:transparent;box-shadow:none;border-radius:var(--f-pill)}
+  &.sx-pin #app>.sidebar .sx-search,&:not(.sx-pin) #app>.sidebar:is(:hover,:has(:focus-visible)) .sx-search{background:var(--f-raised);box-shadow:var(--f-rim)}
+  kbd,.v4-hk{background:var(--f-raised);box-shadow:inset 0 0 0 1px var(--f-border);border-radius:6px;color:var(--f-text3)}
+  #app>.sidebar .nav>button>.count,#app>.sidebar .nav>button>.v5-ndot,.sx-wsi>i{box-shadow:none}
+  .mz,#mzCard{background:var(--f-raised);box-shadow:var(--f-rim);border:0;border-radius:var(--f-r)}
+
+  .ch-clock-btn{border:0;border-radius:var(--f-pill);background:var(--f-raised);box-shadow:var(--f-rim);padding:0 14px}
+
+  /* ── orbs: yellow drops of glass (the logo has its own block at the end of this file) ── */
+  :is(.sx-orb,.v6-talk-orb,.hp-orb){background:var(--f-fill)!important;color:var(--k-on-yellow)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.6)!important;filter:none!important}
+  :is(.sx-orb,.v6-talk-orb,.hp-orb)::before,:is(.sx-orb,.v6-talk-orb,.hp-orb)::after{display:none!important}
+  /* the Helper's head: the kite itself on a piece of glass */
+  .sx-hhead .sx-orb{width:36px;height:36px;border-radius:12px;background:var(--f-sheen),var(--f-raised)!important;box-shadow:var(--f-rim)!important}
+  .sx-hhead .sx-orb::before{content:"";display:block!important;position:absolute;inset:7px;border-radius:0;opacity:1;mix-blend-mode:normal;animation:none;background:var(--f-logo);-webkit-mask:url(/brand/mark.svg) center/contain no-repeat;mask:url(/brand/mark.svg) center/contain no-repeat}
+  #view-helper .hp-mark,.sx-orb.sx-orb-lg{width:60px;height:60px;border-radius:20px;background:var(--f-sheen),var(--f-raised)!important;border:0;
+    color:var(--f-accent)!important;box-shadow:var(--f-rim),var(--f-shadow)!important;animation:none!important}
+  #view-helper .hp-mark::before,#view-helper .hp-mark::after{display:none!important}
+  #view-helper .hp-mark svg{opacity:1;width:28px;height:28px}
+
+  /* ── top bars and type ── */
+  .topbar{background:transparent;background-image:none;box-shadow:none}
+  .view>.topbar{background:transparent!important;box-shadow:none;border:0}
+  #view-helper>.topbar .title{align-items:center}
+  h1,h2,h3{letter-spacing:-.018em}
+  a{color:var(--f-accent)}
+
+  /* ── cards and panels: clear glass with light on the upper edge ── */
+  :is(.panel,.card,.note,.ins-card,.pcard,.acc-card,.ucard,.kpi,.hub-card,.sx-agent,.sx-stat,.sx-gcard,.suggest button,.quick button,.hp-choice,.hp-sug,.hp-suggest>*,#setNav){
+    background:var(--f-sheen),var(--f-surface);border:0;border-radius:var(--f-r-lg);box-shadow:var(--f-rim),var(--f-shadow)}
+  :is(.suggest button,.quick button,.hp-choice,.hp-sug,.hp-suggest>*){border-radius:var(--f-r)}
+  :is(.suggest button,.quick button,.hp-choice,.hp-sug,.hp-suggest>*):hover{background:var(--f-sheen),var(--f-hover)}
+  /* a card inside a card is a lighter pane, without a shadow of its own */
+  :is(.panel,.card,.hub-card,.insights,.modal-card) :is(.card,.note,.ins-card,.pcard,.ucard,.kpi,.sx-agent){background:var(--f-raised);box-shadow:inset 0 0 0 1px var(--f-border);border-radius:var(--f-r)}
+  .note{background:var(--f-accent-soft)}
+  .hub-row+.hub-row{margin-top:8px}
+
+  /* the dashboard, the presets and the sub-agents box (breathe.css let their old dark ground pulse) */
+  :is(.wcard,.ab-card,.sa-card,.preset,.cb-done,.ab-try,.dk-agent){animation:none;background:var(--f-raised);border:0;box-shadow:inset 0 0 0 1px var(--f-border);border-radius:var(--f-r);color:var(--f-text)}
+  .preset:hover{background:var(--f-hover)}
+  .preset.sel{background:var(--f-accent-soft);box-shadow:inset 0 0 0 1.5px var(--f-fill)}
+  .ins-stats>div{background:var(--f-raised)}
+  .ins-tabs{background:var(--f-raised);border:0;border-radius:var(--f-pill);box-shadow:var(--f-rim);padding:3px}
+  .ins-tabs :is(button,.ins-tab-pill){border-radius:var(--f-pill)}
+  .ins-tabs .ins-tab-pill{background:var(--f-hover);box-shadow:var(--f-rim)}
+  .ins-tabs button{color:var(--f-text2)} .ins-tabs button.on{color:var(--f-text)}
+  .ins-tabs button b,.wglyph,.web-orb{background:var(--f-hover)}
+  .insights :is(small,.ins-sub,.ins-src,.ins-foot,.web-note,.ins-stats span,.ring-c span,.ins-reset),.wcard span:not(.badge):not(.pill){color:var(--f-text2)}
+  .t-empty,#usageBody th,.pal-g,.sa-plan,#webStart span{color:var(--f-text2)}
+  #insTasks b{color:var(--f-text)}
+  .sa-step{background:var(--f-raised);border:0;box-shadow:inset 0 0 0 1px var(--f-border2)} .sa-step>*{background:transparent!important;color:var(--f-text)}
+  .v4-pal :is(small,.pal-g,.pal-foot,.v4-pal-foot,span){color:var(--f-text2)}
+  .v4-pal-list button.sel{background:var(--f-hover)}
+  .pill.ok{color:#0F7A45;background:rgba(15,122,69,.12)}
+  &:not(.light) .pill.ok{color:#8BE3B0;background:rgba(95,203,134,.16)}
+  #dcPanel .dcp,#dcPanel .dcp b{color:#F2F3F5}
+
+  /* ── buttons, pills and segmented controls ── */
+  :is(.btn,.icon-btn,.chip,.wstab,.hp-pill,.hub-side){border-radius:var(--f-pill);background-image:none;box-shadow:none}
+  .btn{background:var(--f-raised);border:0;color:var(--f-text);box-shadow:var(--f-rim)}
+  .btn:hover{background:var(--f-hover)}
+  .btn>svg{flex:none;width:16px;height:16px}
+  :is(.btn.primary,button.primary,.hp-send,.composer-box button[type="submit"]){background:linear-gradient(180deg,var(--k-yellow-hi),var(--k-yellow));color:var(--k-on-yellow);border:0;font-weight:620;border-radius:var(--f-pill);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.14),0 8px 22px -10px color-mix(in srgb,var(--k-yellow) 70%,transparent)}
+  :is(.btn.primary,button.primary):hover{background:linear-gradient(180deg,#FFE28A,var(--k-yellow-hi));color:var(--k-on-yellow)}
+  .icon-btn{background:transparent;border:0}
+  .icon-btn:hover{background:var(--f-hover)}
+  .hub-side{background:var(--f-raised);box-shadow:var(--f-rim)}
+  .wstab{background:transparent;border:0;color:var(--f-text2)}
+  .wstab:hover{background:var(--f-raised)}
+  .wstab.active{background:var(--f-sheen),var(--f-hover);color:var(--f-text);box-shadow:var(--f-rim)}
+  .chip{background:var(--f-raised);box-shadow:var(--f-rim);border:0}
+  .seg{width:fit-content;border-radius:var(--f-pill);background:var(--f-raised);box-shadow:var(--f-rim);padding:3px;border:0}
+  .seg button{border-radius:var(--f-pill)}
+  .seg button.active,.seg.sx-th button.active{background:var(--f-hover);box-shadow:var(--f-rim);color:var(--f-text)}
+  .sx-thumb{display:none!important}
+  .toggle input:checked+.track{background:var(--f-fill)}
+  :is(.btn,.icon-btn,.chip,.wstab,.seg button,.hp-pill,.hp-choice,.suggest button,.quick button,.sx-wsi,.sx-search):active{transform:none}
+
+  /* ── fields and the composer ── */
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea){border-radius:var(--f-r-sm)}
+  :is(.view,.modal-card) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),select,textarea):not(:is(.composer-box,.sx-search,.v4-pal) *){
+    background-color:var(--f-raised);border:0;color:var(--f-text);box-shadow:inset 0 0 0 1px var(--f-border2),inset 0 1px 2px rgba(0,6,24,.16)}
+  .view :is(input,select,textarea):not(:is(.composer-box,.v4-pal) *):focus{box-shadow:inset 0 0 0 1.5px var(--f-accent),0 0 0 4px color-mix(in srgb,var(--k-yellow) 18%,transparent);outline:0}
+  .view :is(input,select,textarea)::placeholder{color:var(--f-text3)}
+  select option{background:#16223C;color:#F1F5FC}
+  &.light select option{background:#fff;color:#10203A}
+  :is(#view-helper,#view-chat) .composer{background:transparent}
+  :is(#view-helper,#view-chat) .composer-box{border-radius:24px;background:var(--f-sheen),var(--f-pop);border:0;box-shadow:var(--f-rim),var(--f-shadow-pop);-webkit-backdrop-filter:var(--f-frost)!important;backdrop-filter:var(--f-frost)!important}
+  :is(#view-helper,#view-chat) .composer-box:focus-within,:is(#view-helper,#view-chat).cf-drop .composer-box{box-shadow:var(--f-rim),0 0 0 1.5px color-mix(in srgb,var(--k-yellow) 70%,transparent),var(--f-shadow-pop)}
+
+  /* ── views with their own frames: code ── */
+  #view-code .cx-body{border-radius:var(--sx-r-pane);background:var(--f-term);box-shadow:var(--f-rim),var(--f-shadow);overflow:hidden;gap:0}
+  #view-code :is(.cx-side,.cx-main){background:transparent;box-shadow:none;border-radius:0}
+  #view-code .cx-side{border-right:1px solid var(--f-border)}
+  #view-code :is(.cx-tabs,.cx-status){background:rgba(150,186,255,.06)}
+  #view-code .cx-tab.on{background:var(--f-hover);border-bottom-color:transparent}
+  #view-code .cx-row.sel{background:var(--f-hover)}
+  #view-code :is(.cx-welcome,.cx-pk-list){background:transparent}
+  #view-code .cx-body:has(>.cx-welcome:not([hidden]))>:not(.cx-welcome){visibility:hidden}
+  #view-code :is(.cx-wmark,.cx-rootbtn){background:var(--f-raised);border:0;box-shadow:var(--f-rim);color:var(--f-accent)}
+  #view-code .cx-rootbtn{border-radius:var(--f-pill);color:var(--f-text)}
+
+  /* ── terminals: dark glass. The state is light on the edge that falls into the pane: sky blue works, coral needs you ── */
+  #view-terminals .grid{gap:12px}
+  #view-terminals .pane{border:0;border-radius:var(--sx-r-pane);background:var(--f-term);box-shadow:var(--f-rim),var(--f-shadow)}
+  #view-terminals .pane:is(.active,:focus-within){box-shadow:inset 0 1px 0 var(--f-edge),inset 0 0 0 1px rgba(205,226,255,.34),var(--f-shadow)}
+  #view-terminals .pane-body{background:transparent!important;margin:0 4px 4px;border-radius:0}
+  #view-terminals .pane :is(.xterm,.xterm-viewport,.xterm-screen){background-color:transparent!important}
+  #view-terminals .pane:is([data-st="working"],[data-st="needs"])::before{content:"";position:absolute;inset:0;z-index:5;border-radius:inherit;pointer-events:none;
+    box-shadow:inset 0 0 46px -8px color-mix(in srgb,var(--k-st) 58%,transparent),inset 0 0 12px -2px color-mix(in srgb,var(--k-st) 42%,transparent)}
+  #view-terminals .pane[data-st="working"]{--k-st:var(--k-sky);box-shadow:0 0 40px -14px color-mix(in srgb,var(--k-sky) 70%,transparent),var(--f-shadow)}
+  #view-terminals .pane[data-st="needs"]{--k-st:var(--orange);box-shadow:0 0 44px -12px color-mix(in srgb,var(--orange) 75%,transparent),var(--f-shadow)}
+  #view-terminals .pane:is([data-st="working"],[data-st="needs"])::after{inset:0;width:auto;height:auto;opacity:1;transform:none;animation:none}
+  @media (prefers-reduced-motion:no-preference){&.fx #view-terminals .pane[data-st="working"]::after{animation:hubTurn 4.5s linear infinite}}
+  :is(#view-terminals .pane,.hub-row)[data-st="working"]::after{
+    background:conic-gradient(from var(--sx-a,200deg),var(--k-sky),var(--k-yellow) 12%,color-mix(in srgb,var(--k-sky) 55%,transparent) 30%,color-mix(in srgb,var(--k-sky) 34%,transparent) 62%,color-mix(in srgb,var(--k-sky) 80%,transparent) 86%,var(--k-sky))}
+  [data-st="working"]>.hub-r2 .hub-st svg{color:var(--k-sky)}
+  .hub-row[data-st="working"]{background:color-mix(in srgb,var(--k-sky) 9%,var(--f-raised))}
+  .hub-row[data-st="needs"]{background:color-mix(in srgb,var(--orange) 11%,var(--f-raised))}
+  :is(#view-terminals .pane,.hub-row)[data-st="needs"]::after{background:linear-gradient(160deg,var(--orange),color-mix(in srgb,var(--orange) 55%,transparent) 45%,var(--orange))}
+  #view-terminals .pane.v5-busy:not([data-st="working"]):not([data-st="needs"])::after{display:none}
+  /* by day what is code stays a piece of night */
+  &.light :is(#view-terminals .pane,#view-code .cx-body){--text:#F1F5FC;--muted:#B4C0D6;--line:rgba(190,215,255,.14);--line2:rgba(190,215,255,.2);--th-hi:#F1F5FC;--th-txt:225,234,250;--th-wash:255,255,255;--sage:#7CC7FF;--clay:#FFD75E;--rm-working:#58B4FF;--rm-needs:#FF7D5C;--f-text:#F1F5FC;--f-text2:#B4C0D6;--f-text3:#8391AC;--f-raised:rgba(168,200,255,.12);--f-hover:rgba(178,208,255,.2);--f-border:rgba(190,215,255,.14);--sx-ink:var(--f-text);--sx-ink2:var(--f-text2);--sx-dim:var(--f-text2);--k-sky:#58B4FF;--orange:#FF7D5C;
+    --f-accent:var(--k-yellow);--honey:var(--k-yellow);--f-edge:rgba(255,255,255,.3);--f-rim:inset 0 1px 0 var(--f-edge),inset 0 0 0 1px var(--f-border);--sx-rim:var(--f-rim);--sx-fill2:var(--f-raised);color:var(--f-text)}
+
+  /* ── what floats: frosted glass ── */
+  dialog.modal::backdrop{background:rgba(4,9,22,.5)}
+  &.light dialog.modal::backdrop{background:rgba(60,110,170,.28)}
+  .v4-pal input:focus{box-shadow:none!important;outline:0}
+  :is(.modal-card,.v4-pal){border:0;border-radius:24px;background:var(--f-sheen),var(--f-pop);box-shadow:var(--f-rim),var(--f-shadow-pop);-webkit-backdrop-filter:var(--f-frost)!important;backdrop-filter:var(--f-frost)!important}
+  :is(.popover,.menu,.ctx,.v4-menu,.hp-menu,.v5-menu,.cl-panel,.v4-voice,.lyr-tools,.lyr-size){border:0;border-radius:var(--f-r);background:var(--f-sheen),var(--f-pop);color:var(--f-text);box-shadow:var(--f-rim),var(--f-shadow-pop);
+    -webkit-backdrop-filter:var(--f-frost)!important;backdrop-filter:var(--f-frost)!important}
+  .toast{border:0;border-radius:var(--f-pill);background:var(--f-sheen),var(--f-pop);color:var(--f-text);box-shadow:var(--f-rim),var(--f-shadow-pop);-webkit-backdrop-filter:var(--f-frost)!important;backdrop-filter:var(--f-frost)!important}
+  #insights.insights,.insights{background:var(--f-sheen),var(--f-surface);border:0;border-radius:24px;box-shadow:var(--f-rim),var(--f-shadow)}
+  .auth-card{background:var(--f-sheen),var(--f-pop);border:0;border-radius:28px;box-shadow:var(--f-rim),var(--f-shadow-pop)}
+  .auth{background:transparent}
+
+  /* ── the phone layout (mobile.css, html.rm): frosted bars over the lists, the kite instead of the orb ── */
+  &.rm{--mb-bar:var(--f-pop);--mb-sep:var(--f-border);--rm-bg:var(--f-pop);--rm-sheet:color-mix(in srgb,var(--f-bg) 88%,var(--k-sky));--rm-fill:var(--f-raised);--rm-fill2:var(--f-hover);--rm-line:var(--f-border);--rm-needs:var(--orange)}
+  &.rm :is(.mb-dot.st-working,.mb-dot.connecting,.mb-cdot.working,.mb-stat.hot.working i){background:var(--k-sky)}
+  &.rm .mb-st.working{color:var(--k-sky)}
+  &.rm #mbTabs{background:var(--f-sheen),var(--f-pop);border:0;border-radius:26px;box-shadow:var(--f-rim),var(--f-shadow-pop);-webkit-backdrop-filter:var(--f-frost)!important;backdrop-filter:var(--f-frost)!important}
+  &.rm .mb-tab{border-radius:19px}
+  &.rm .mb-tab.on{background:var(--f-hover)}
+  &.rm #mbHome.scrolled .mb-hbar{background:var(--f-pop);box-shadow:0 1px 0 var(--f-border);-webkit-backdrop-filter:var(--f-frost)!important;backdrop-filter:var(--f-frost)!important}
+  &.rm .mb-orb{width:64px;height:64px;border-radius:20px;background:var(--f-sheen),var(--f-raised);border:0;box-shadow:var(--f-rim);animation:none}
+  &.rm .mb-orb i{display:none}
+  &.rm .mb-orb::before{content:"";width:32px;height:32px;background:var(--f-logo);-webkit-mask:url(/brand/mark.svg) center/contain no-repeat;mask:url(/brand/mark.svg) center/contain no-repeat}
+  &.rm .cl-panel{background:var(--f-sky)}
+  &.rm .cl-panel .cl-b{background:var(--f-hover)}
+
+  /* less see-through asked for (Windows: Transparency effects off): solid panels, no blur */
+  @media (prefers-reduced-transparency:reduce){
+    --f-surface:#14203A;--f-raised:#1C2A48;--f-hover:#263757;--f-pop:#17233F;--f-term:linear-gradient(#0A1120,#0A1120);--f-frost:none;
+    &.light{--f-surface:#F6FAFE;--f-raised:#FFFFFF;--f-hover:#FFFFFF;--f-pop:#FFFFFF;--f-term:linear-gradient(#0E1830,#0E1830);--f-frost:none}
+  }
+}
+
+/* ── the logo: the kite, as vectors (public/brand/kite-sail.svg,
+   kite-wing.svg, kite-tail.svg; colour master kite.svg). Every .logo (sidebar, sign-in, empty chats) is drawn by two layers:
+   ::before is the sail in the text colour (white by night, dark blue by day), ::after wing and tail in kite yellow. While an agent works
+   (html.ag-working, status.js) only the tail blinks, like a terminal's cursor. The older rules for the logo (theme.css, brand.css,
+   studio.css, breathe.css) are switched off here. One id more than the 3-id sidebar rule of theme.css, so these win. */
+html.sx:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo){
+  position:relative;background:none!important;-webkit-mask:none!important;mask:none!important;
+  border-radius:0!important;box-shadow:none!important;filter:none!important;animation:none!important;transform:none!important;transition:none!important}
+html.sx:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::before,
+html.sx:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::after{
+  content:""!important;display:block!important;position:absolute!important;inset:0!important;left:0!important;top:0!important;
+  width:auto!important;height:auto!important;margin:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;
+  transform:none!important;animation:none!important}
+html.sx:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::before{
+  background:var(--f-text)!important;-webkit-mask:url(/brand/kite-sail.svg) center/contain no-repeat;mask:url(/brand/kite-sail.svg) center/contain no-repeat}
+html.sx:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::after{
+  background:var(--f-logo)!important;
+  -webkit-mask:url(/brand/kite-wing.svg) center/contain no-repeat,url(/brand/kite-tail.svg) center/contain no-repeat;
+  mask:url(/brand/kite-wing.svg) center/contain no-repeat,url(/brand/kite-tail.svg) center/contain no-repeat}
+html.sx.ag-working:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::after{animation:fLogoCaret 1.06s steps(1,end) infinite!important}
+@keyframes fLogoCaret{50%{-webkit-mask-size:contain,0 0;mask-size:contain,0 0}}
+@media (prefers-reduced-motion:reduce){html.sx.ag-working:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::after{animation:none!important}}

@@ -1,4 +1,4 @@
-<img src="public/icon.svg" width="88" alt="The Kite logo: a kite with a white and an orange half and an orange tail">
+<img src="public/icon.svg" width="88" alt="The Kite logo: a yellow and white kite with a yellow tail in a blue sky">
 
 # Kite
 
@@ -12,9 +12,14 @@ Until version 3.0 this app was called **Chorus**, see [Coming from Chorus](#comi
 
 **Before you start:** whoever signs in to Kite has a shell on your computer. Read [Security](#security) first.
 
-![Kite with four terminals in a grid. The fourth asks a question and is marked Needs you](docs/screenshot.webp)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/screenshot-light.webp">
+  <img src="docs/screenshot.webp" alt="Kite with four terminals in a grid. One is working and glows blue, the fourth asks a question and glows red">
+</picture>
 
 ## Download
+
+**The installer is not published yet.** Until it is, the link below does not work; use [Install and start](#install-and-start).
 
 **[Download Kite-Setup.exe](https://github.com/xMrLeen/chorus/releases/latest/download/Kite-Setup.exe)** for 64-bit Windows 10 and 11, open it and
 follow the steps. Node.js is included. Older versions are under [Releases](https://github.com/xMrLeen/chorus/releases).
@@ -48,6 +53,7 @@ Settings, chats, keys and sign-ins stay:
   with your own key, or a signed-in Claude Code or Codex CLI without a key.
 - **Code view:** file tree, Monaco editor, search, and a diff against the last commit.
 - **Usage and tasks:** Claude Code and Codex limits, tokens and estimated cost, and a small task board with timers.
+- **Look:** glass panels over the sky, light by day and dark by night. It follows Windows, or you choose light or dark.
 - **Phone:** pair with a QR code and use the same agents from a phone layout.
 - **Dictation:** speech to text on your computer (Parakeet v3 on sherpa-onnx).
 - **Calls:** talk to the Helper in the app, start with "Hey Kite", or let it call you through your own Discord bot or a Matrix

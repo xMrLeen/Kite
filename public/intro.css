@@ -2,15 +2,15 @@
    shows. One timeline of --in-u for everything, every moment a share of it:
      4–34 % the sail rises into place · 26–46 % the wing opens beside it · 44 % the tail appears and blinks twice ·
      86–100 % everything fades and grows a little, the app is underneath.
-   Flat like the app (public/flat.css): the plain app ground, no glow. The sail is the text colour, wing and tail the chosen colour
-   (--f-logo: the logo's own orange in Orange). Only transform and opacity move. */
+   Over the sky of the app (public/sky.css). The sail is the text colour, wing and tail kite yellow
+   (--f-logo). Only transform and opacity move. */
 #intro{--in-u:3000ms;--in-size:clamp(84px,14vmin,148px);position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;
-  background:var(--f-bg,var(--sx-ground,#0E1013));pointer-events:auto;user-select:none;-webkit-user-select:none;
+  background:var(--f-sky,#0A1120);pointer-events:auto;user-select:none;-webkit-user-select:none;
   animation:inOut var(--in-u) linear both}
 #intro *{animation-duration:var(--in-u);animation-timing-function:linear;animation-fill-mode:both}
 #intro .in-mark{position:relative;width:var(--in-size);height:var(--in-size);overflow:visible;animation-name:inMark}
 #intro .in-sail{fill:var(--f-text,#E9EBEF);animation-name:inSail}
-#intro :is(.in-wing,.in-tail){fill:var(--f-logo,var(--honey,#FA8006))}
+#intro :is(.in-wing,.in-tail){fill:var(--f-logo,var(--honey,#FFC61A))}
 #intro :is(.in-sail,.in-wing,.in-tail){transform-box:fill-box;transform-origin:center}
 #intro .in-wing{animation-name:inWing}
 #intro .in-tail{animation-name:inTail}

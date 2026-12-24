@@ -1,7 +1,7 @@
 'use strict';
 /* Makes every picture of the Kite logo: the vectors in public/brand (kite.svg, kite-sail.svg, kite-wing.svg, kite-tail.svg, logo.svg,
    mark.svg), favicons, app icons, .ico and .icns files, maskable and monochrome, and the ones with the name (og-image, launch screens).
-   Flat: one dark plate, a white sail, an orange wing, and an orange tail that is also a terminal's cursor; no gradient.
+   A yellow kite in the sky: a blue plate, a white sail, a yellow wing, and a yellow tail that is also a terminal's cursor.
    Run with Electron (it draws on a canvas): desktop\node_modules\electron\dist\electron.exe tools/mark-icons.js
    The same three paths are in public/intro.js, and as points in lib/computer.cs (Ui.Mark): change them there too. */
 const { app, BrowserWindow } = require('electron');
@@ -14,13 +14,17 @@ const LOGO = { // in a 1000 px space, centred
   wing: 'M785.5 74.4Q801.8 51.2 807.5 79L896.7 512.3Q902.5 540.1 876.1 550.7L312.9 776.5Q286.6 787 302.8 763.8Z',
   tail: 'M178.4 807.6Q185.7 797.2 196.1 804.5L256.6 846.8Q267 854.1 259.7 864.6L186.2 969.5Q178.9 980 168.4 972.7L108 930.4Q97.5 923.1 104.9 912.6Z',
 };
-const PLATE = '#0F0F15', WHITE = '#F7F7F5', ORANGE = '#FA8006', INK = '#16181C', BOX = 'viewBox="0 0 1000 1000"';
+const SKY = ['#2F8BFF', '#0A4FD0'], NIGHT = ['#12264E', '#080D1A'], PLATE = SKY, WHITE = '#FFFFFF', YELLOW = '#FFC61A', INK = '#10203A', BOX = 'viewBox="0 0 1000 1000"';
 
 // draws one picture in the page and returns PNG bytes as base64
 function drawFn() {
   return async function (o) {
     const w = o.w || o.size, h = o.h || o.size, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-    if (o.plate) { x.fillStyle = o.plate; x.beginPath(); x.roundRect(0, 0, w, h, o.round ? w * o.round : 0); x.fill(); }
+    if (o.plate) { // the sky, and on app icons a thin light on the upper edge, like the glass in the app
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, o.plate[0]); g.addColorStop(1, o.plate[1]);
+      x.fillStyle = g; x.beginPath(); x.roundRect(0, 0, w, h, o.round ? w * o.round : 0); x.fill();
+      if (o.round && w >= 48) { const e = Math.max(1, w / 128), r = x.createLinearGradient(0, 0, 0, h); r.addColorStop(0, 'rgba(255,255,255,.55)'); r.addColorStop(.4, 'rgba(255,255,255,.08)'); r.addColorStop(1, 'rgba(255,255,255,.12)'); x.strokeStyle = r; x.lineWidth = e; x.beginPath(); x.roundRect(e / 2, e / 2, w - e, h - e, w * o.round - e / 2); x.stroke(); }
+    }
     const side = o.side || w * o.scale, cx = o.cx == null ? w / 2 : o.cx, cy = o.cy == null ? h / 2 : o.cy;
     if (side) {
       x.save(); x.translate(cx, cy); x.scale(side / 1000, side / 1000); x.translate(-500, -500);
@@ -52,22 +56,22 @@ app.whenReady().then(async () => {
   await w.loadURL('about:blank');
   const font = fs.readFileSync(path.join(ROOT, 'public', 'fonts', 'dm-sans-latin-opsz-normal.woff2')).toString('base64');
   await w.webContents.executeJavaScript(`(async () => { const f = new FontFace('DM Sans', 'url(data:font/woff2;base64,${font})', { weight: '100 1000' }); await f.load(); document.fonts.add(f); return true; })()`);
-  const draw = async o => Buffer.from(await w.webContents.executeJavaScript('(' + drawFn().toString() + ')(' + JSON.stringify({ logo: LOGO, c: WHITE, p: ORANGE, ...o }) + ')'), 'base64');
+  const draw = async o => Buffer.from(await w.webContents.executeJavaScript('(' + drawFn().toString() + ')(' + JSON.stringify({ logo: LOGO, c: WHITE, p: YELLOW, ...o }) + ')'), 'base64');
   const out = (name, buf) => { fs.writeFileSync(name, buf); console.log('wrote', path.relative(ROOT, name), buf.length); };
   const brand = (name, buf) => out(path.join(BRAND, name), buf);
   const extra = async (name, o) => { if (fs.existsSync(path.join(BRAND, name))) brand(name, await draw(o)); }; // pictures only some copies keep
 
   // the vectors
   const pth = (k, col) => `<path${col ? ` fill="${col}"` : ''} d="${LOGO[k]}"/>`, svg = (note, body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" ${BOX}><!-- ${note} -->${body}</svg>\n`);
-  brand('kite.svg', svg('Kite logo, colour master: white sail, orange wing and tail (#FA8006), no background.', pth('sail', WHITE) + pth('wing', ORANGE) + pth('tail', ORANGE)));
-  brand('kite-sail.svg', svg('the sail of the kite. Black: the app paints it through a CSS mask in the text colour (flat.css).', pth('sail')));
+  brand('kite.svg', svg('Kite logo, colour master: white sail, yellow wing and tail (#FFC61A), no background.', pth('sail', WHITE) + pth('wing', YELLOW) + pth('tail', YELLOW)));
+  brand('kite-sail.svg', svg('the sail of the kite. Black: the app paints it through a CSS mask in the text colour (sky.css).', pth('sail')));
   brand('kite-wing.svg', svg('the wing of the kite; same viewBox as kite-sail.svg. Painted in the chosen colour.', pth('wing')));
   brand('kite-tail.svg', svg('the tail of the kite, which is also a cursor; same viewBox as kite-sail.svg. Painted in the chosen colour, blinks while an agent works.', pth('tail')));
   brand('mark.svg', svg('the whole kite in one colour, for a CSS mask.', pth('sail') + pth('wing') + pth('tail')));
 
   // small sizes get a bigger logo, so it still reads at 16 px
   const tile = size => draw({ size, plate: PLATE, round: .225, scale: size <= 24 ? .82 : size <= 48 ? .76 : .68 });
-  // app icons on the dark plate
+  // app icons on the sky
   const appPng = {};
   for (const s of [16, 24, 32, 48, 64, 128, 180, 192, 256, 512, 1024]) { appPng[s] = await tile(s); brand(`app-${s}.png`, appPng[s]); }
   brand('apple-touch-icon.png', await draw({ size: 180, plate: PLATE, scale: .62 })); // iOS rounds it itself
@@ -85,16 +89,16 @@ app.whenReady().then(async () => {
   brand('badge-96.png', await draw({ size: 96, scale: .88, mono: '#FFFFFF' }));
   // the vector app icon: the logo on the rounded plate
   const k = 64 * .68 / 1000;
-  const tileSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="${PLATE}"/>`
-    + `<g transform="translate(32 32) scale(${k.toFixed(6)}) translate(-500 -500)">${pth('sail', WHITE)}${pth('wing', ORANGE)}${pth('tail', ORANGE)}</g></svg>\n`;
+  const tileSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="${SKY[0]}"/><stop offset="1" stop-color="${SKY[1]}"/></linearGradient></defs><rect width="64" height="64" rx="14.4" fill="url(#s)"/>`
+    + `<g transform="translate(32 32) scale(${k.toFixed(6)}) translate(-500 -500)">${pth('sail', WHITE)}${pth('wing', YELLOW)}${pth('tail', YELLOW)}</g></svg>\n`;
   out(path.join(ROOT, 'public', 'icon.svg'), Buffer.from(tileSvg)); brand('logo.svg', Buffer.from(tileSvg));
 
   // with the name: the link preview and the iPhone's launch screens
-  brand('og-image.png', await draw({ w: 1200, h: 630, plate: PLATE, side: 270, cy: 205, text: [{ s: 'Kite', size: 132, weight: 800, track: -1, color: WHITE, y: 468 }, { s: 'Your coding agents, from your phone.', size: 30, weight: 400, color: '#8E9097', y: 535 }] }));
+  brand('og-image.png', await draw({ w: 1200, h: 630, plate: NIGHT, side: 270, cy: 205, text: [{ s: 'Kite', size: 132, weight: 800, track: -1, color: WHITE, y: 468 }, { s: 'Your coding agents, from your phone.', size: 30, weight: 400, color: '#B4C0D6', y: 535 }] }));
   for (const [W, H] of [[1290, 2796], [1179, 2556], [1170, 2532], [1242, 2688], [750, 1334]])
-    brand(`launch-${W}x${H}.png`, await draw({ w: W, h: H, plate: PLATE, side: W * .3, cy: H * .44, text: [{ s: 'Kite', size: W * .13, weight: 800, track: -W * .001, color: WHITE, y: H * .44 + W * .3 }] }));
+    brand(`launch-${W}x${H}.png`, await draw({ w: W, h: H, plate: NIGHT, side: W * .3, cy: H * .44, text: [{ s: 'Kite', size: W * .13, weight: 800, track: -W * .001, color: WHITE, y: H * .44 + W * .3 }] }));
 
-  // the layers behind the older looks (public/brand.css): the sail, and wing and tail in the logo's orange
+  // the layers behind the older looks (public/brand.css): the sail, and wing and tail in the logo's yellow
   await extra('logo-part-neutral-256.png', { size: 256, scale: .92, only: ['sail'] }); await extra('logo-part-left-256.png', { size: 256, scale: .92, only: ['wing'] }); await extra('logo-part-right-256.png', { size: 256, scale: .92, only: ['tail'] });
   await extra('logo-part-neutral-512.png', { size: 512, scale: .92, only: ['sail'] }); await extra('logo-part-left-512.png', { size: 512, scale: .92, only: ['wing'] }); await extra('logo-part-right-512.png', { size: 512, scale: .92, only: ['tail'] });
   // the bare logo in sizes, for dark and for light grounds, and the name on its own

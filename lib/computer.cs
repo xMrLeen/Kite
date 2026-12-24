@@ -73,7 +73,7 @@ namespace KiteComputer {
   class Look {
     public bool Light;
     public Color A, Hi, On, Two, Card, Ink, Ink2, Dim, Line, Fill, Fill2, Shade;
-    static readonly string[] DarkDef = { "#FF8C42", "#FFAE75", "#2B1203", "#FFC857", "255,241,232", "31,25,21" };
+    static readonly string[] DarkDef = { "#FFC61A", "#FFD75E", "#1F1600", "#58B4FF", "224,236,255", "22,33,57" };
     static readonly string[] LightDef = { "#C2410C", "#D9561C", "#FFFFFF", "#D97706", "90,45,20", "255,255,255" };
     public static Look From(Dictionary<string, object> m) {
       string mode = m != null && m.ContainsKey("mode") && m["mode"] != null ? Convert.ToString(m["mode"]) : "dark";

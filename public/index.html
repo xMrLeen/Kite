@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-<meta name="theme-color" content="#0C0907">
+<meta name="theme-color" content="#0A1120">
 <meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -12,7 +12,7 @@
 <title>Kite</title>
 <meta name="description" content="Your coding agents, from your phone.">
 <meta property="og:title" content="Kite"><meta property="og:description" content="Your coding agents, from your phone."><meta property="og:image" content="/brand/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
-<style>html{background:#0C0C0E}</style><!-- dark before any stylesheet, never white -->
+<style>html{background:#0A1120}</style><!-- dark before any stylesheet, never white -->
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/brand/favicon.ico" sizes="48x48">
 <link rel="icon" href="/brand/favicon-32.png" type="image/png" sizes="32x32">
@@ -56,17 +56,14 @@
 <script>/* until 3.0 the app was called Chorus: what this device kept under chorus… moves to kite… once, before anything reads it */
 try { Object.keys(localStorage).forEach(function (k) { if (k.indexOf('chorus') !== 0) return; var n = 'kite' + k.slice(6); if (localStorage.getItem(n) === null) localStorage.setItem(n, localStorage.getItem(k)); localStorage.removeItem(k); }); } catch (e) {}</script>
 <script>/* the Studio look (public/studio.css + studio.js) is the one appearance; the sidebar pin is known before the first frame */
-document.documentElement.classList.add('sx'); /* no html.glass since 2026-12-14: glass.css stays off, flat.css draws the look */ try { if (localStorage.sxPin !== '0') document.documentElement.classList.add('sx-pin'); } catch (e) { document.documentElement.classList.add('sx-pin'); }
-/* the theme (public/theme.js): the colour and dark or light, before the first frame. Orange is the standard; a device that used
-   Kite before colours existed (anything already in its storage) gets blue; Settings → Appearance changes it. */
-try { var tp = JSON.parse(localStorage.kiteTheme || '{}'), td = document.documentElement;
-  if (!tp.accent) { tp.accent = localStorage.length ? 'blue' : 'orange'; localStorage.kiteTheme = JSON.stringify(tp); }
-  if (tp.accent !== 'orange') td.dataset.accent = tp.accent;
-  if (tp.mode === 'light' || (tp.mode === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) { td.classList.add('light'); td.style.background = '#F3F3F2'; } } catch (e) {}</script>
+document.documentElement.classList.add('sx'); /* glass.css stays off (no html.glass): sky.css draws the look */ try { if (localStorage.sxPin !== '0') document.documentElement.classList.add('sx-pin'); } catch (e) { document.documentElement.classList.add('sx-pin'); }
+/* the theme (public/theme.js): dark, light or like the system (the standard), before the first frame */
+try { var tp = JSON.parse(localStorage.kiteTheme || '{}'), td = document.documentElement, tm = tp.v === 2 ? tp.mode : 'system';
+  if (tm === 'light' || (tm !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches)) { td.classList.add('light'); td.style.background = '#DDEEFD'; } } catch (e) {}</script>
 <link rel="stylesheet" href="/intro.css">
 <link rel="stylesheet" href="/dccard.css"><!-- the Discord card editor in Settings (public/v4.js) -->
 <link rel="stylesheet" href="/mobile.css"><!-- the iPhone app (public/mobile.js): phone widths only -->
-<link rel="stylesheet" href="/flat.css"><!-- the flat design system: solid surfaces, no glass; stays the last stylesheet -->
+<link rel="stylesheet" href="/sky.css"><!-- the look: clear glass over the sky, kite yellow; stays the last stylesheet -->
 </head>
 <body>
 <script src="/intro.js"></script>
