@@ -40,10 +40,16 @@
           "lib/**",
           "public/**",
           "models/**",
-          "node_modules/**",
-          "!node_modules/monaco-editor/esm/**",
-          "!node_modules/monaco-editor/dev/**",
           "!desktop/**"
+        ]
+      },
+      {
+        "from": "../node_modules",
+        "to": "kite/node_modules",
+        "filter": [
+          "**/*",
+          "!monaco-editor/esm/**",
+          "!monaco-editor/dev/**"
         ]
       },
       {

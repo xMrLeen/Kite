@@ -66,7 +66,7 @@ $exe = Install-Kite $Rounds
 Test-OldChorusGone $exe
 Write-Host '::notice title=Chorus::the installed Chorus was closed and removed'
 $dir = Split-Path $exe
-foreach ($f in 'resources\tools\node.exe', 'resources\kite\LICENSE', 'resources\kite\NOTICE') { if (-not (Test-Path (Join-Path $dir $f))) { throw "missing: $f" } }
+foreach ($f in 'resources\tools\node.exe', 'resources\kite\LICENSE', 'resources\kite\NOTICE', 'resources\kite\node_modules\ws\package.json') { if (-not (Test-Path (Join-Path $dir $f))) { throw "missing: $f" } }
 # without the Node.js of the build machine, as on a new PC
 $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:SystemRoot\System32\WindowsPowerShell\v1.0"
 $app = Start-Process $exe -PassThru
