@@ -1,4 +1,4 @@
-/* Music and Discord mute in the sidebar (public/media.js): a quiet card under Chorus Voice */
+/* Music and Discord mute in the sidebar (public/media.js): a quiet card under Kite Voice */
 .mz{display:flex;flex-direction:column;gap:7px;margin:0 0 -12px;padding:10px;border-radius:10px;background:#18181B;border:1px solid var(--line);min-width:0}
 .mz[hidden]{display:none}
 .mz.alone{margin-top:auto}

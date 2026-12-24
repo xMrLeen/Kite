@@ -1,5 +1,5 @@
 'use strict';
-/* Chorus Insights: live dashboard next to the terminals (Claude 5-hour window, Codex limits, tokens today). */
+/* Kite Insights: live dashboard next to the terminals (Claude 5-hour window, Codex limits, tokens today). */
 (function () {
   const IC = {
     panel: '<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M15 4v16"/>',
@@ -73,7 +73,7 @@
       <circle cx="${size / 2}" cy="${size / 2}" r="${r}" class="ring-fg" stroke-dasharray="${C * p / 100} ${C}" style="--c:${C}"/>
     </svg>`;
   }
-  // the person behind an account: name and e-mail from the login itself, the label only when Chorus cannot read the login
+  // the person behind an account: name and e-mail from the login itself, the label only when Kite cannot read the login
   const userName = (x, fb) => x && x.user && (x.user.name || x.user.email) || fb || 'Default';
   function whoLine(u, fb) {
     if (!u) return `<small>${E(fb || 'Not signed in')}</small>`;

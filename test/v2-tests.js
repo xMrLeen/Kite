@@ -3,7 +3,8 @@
 const http = require('http'), os = require('os'), fs = require('fs'), path = require('path'), assert = require('assert');
 const WebSocket = require('ws');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-v2-'));
-process.env.CHORUS_HOME = HOME;
+process.env.KITE_HOME = HOME;
+process.env.KITE_MCP = '0'; // leave the MCP settings of your own Claude Code and Codex alone
 const { server } = require('../server.js');
 let passed = 0; const ok = n => { passed++; console.log('  \x1b[32m✓\x1b[0m ' + n); };
 const mock = http.createServer((req, res) => {
@@ -24,8 +25,8 @@ function req(port, method, p, body, cookie) {
   await new Promise(r => mock.listen(0, '127.0.0.1', r));
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const P = server.address().port, M = mock.address().port;
-  console.log('\nChorus v2 tests\n');
-  let r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.CHORUS_HOME, 'local-signin.key'), 'utf8').trim() });
+  console.log('\nKite v2 tests\n');
+  let r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.KITE_HOME, 'local-signin.key'), 'utf8').trim() });
   const cookie = ((r.headers['set-cookie'] || [])[0] || '').split(';')[0]; assert.ok(cookie);
   for (const f of ['/v2.js', '/v2.css', '/sw.js', '/icon.png']) { r = await req(P, 'GET', f); assert.equal(r.status, 200, f); }
   ok('v2 assets served');

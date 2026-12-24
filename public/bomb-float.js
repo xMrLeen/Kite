@@ -1,12 +1,12 @@
-/* A bomb timer on the desktop (public/bomb-float.html in a window of lib/desktop-bombs.js). The Chorus window keeps the time and plays
+/* A bomb timer on the desktop (public/bomb-float.html in a window of lib/desktop-bombs.js). The Kite window keeps the time and plays
    the bang; this shows the bomb and sends its clicks back. The window lets the mouse through except over the bomb itself. */
 'use strict';
 (() => {
-  const A = window.BombArt, C = window.chorusBomb;
+  const A = window.BombArt, C = window.kiteBomb;
   if (!A || !C) return;
-  const tools = [['pause', 'Hold the fuse'], ['more', '5 more minutes'], ['done', 'Mark the task done'], ['in', 'Back into Chorus'], ['x', 'Stop and remove']];
+  const tools = [['pause', 'Hold the fuse'], ['more', '5 more minutes'], ['done', 'Mark the task done'], ['in', 'Back into Kite'], ['x', 'Stop and remove']];
   let b = null, el = null, P = null, over = false, dragging = false, hideT = 0;
-  const paint = () => { if (b) A.draw(el, P, b, 'Drag to move · double-click: open Chorus'); };
+  const paint = () => { if (b) A.draw(el, P, b, 'Drag to move · double-click: open Kite'); };
   C.onState(s => {
     if (!el) { ({ el, P } = A.build(s, tools)); document.body.append(el); wire(); }
     const was = b && b.state; b = s;

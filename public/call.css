@@ -1,4 +1,4 @@
-/* Calls and "Hey Chorus" (public/call.js). Colours from the palette only: honey = Chorus, sage = it hears you, clay = hang up. No glow. */
+/* Calls and "Hey Kite" (public/call.js). Colours from the palette only: honey = Kite, sage = it hears you, clay = hang up. No glow. */
 
 /* the row under the menu: call, and the ear */
 .cl-side{display:flex;gap:6px;align-items:stretch;margin:-10px 0 0;min-width:0}

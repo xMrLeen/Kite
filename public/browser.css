@@ -1,4 +1,4 @@
-/* Chorus Browser: the agents' browser next to the chat (public/browser.js), and files in the chat (public/chatfiles.js). Colours come from the tokens in chorus.css. */
+/* Kite Browser: the agents' browser next to the chat (public/browser.js), and files in the chat (public/chatfiles.js). Colours come from the tokens in kite.css. */
 .ab-main{display:flex;flex-direction:column;min-width:0;min-height:0}
 /* the built-in pages: a fixed layer over the stage; parked (panel closed) it stays in the window, invisible and out of the way */
 .ab-host{position:fixed;z-index:30;background:#fff;overflow:hidden}

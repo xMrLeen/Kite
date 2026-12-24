@@ -1,4 +1,4 @@
-# Builds and tests Chorus and its installer on every push. A tag like v2.3.0 also publishes the installer as a release.
+# Builds and tests Kite and its installer on every push. A tag like v3.0.0 also publishes the installer as a release.
 name: Release
 on:
   push:
@@ -32,17 +32,17 @@ jobs:
       - name: Install it, start it, remove it
         run: |
           set -o pipefail
-          powershell -NoProfile -ExecutionPolicy Bypass -File desktop/installer/test.ps1 -Rounds ${{ github.ref_type == 'tag' && 5 || 12 }} 2>&1 | tee -a run.log
+          powershell -NoProfile -ExecutionPolicy Bypass -File desktop/installer/test.ps1 -Rounds ${{ github.ref_type == 'tag' && 5 || 20 }} 2>&1 | tee -a run.log
       - name: Publish the release
         if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -o pipefail
-          (cd desktop/dist && sha256sum Chorus-Setup.exe > SHA256SUMS.txt)
+          (cd desktop/dist && sha256sum Kite-Setup.exe > SHA256SUMS.txt)
           { [ "$GITHUB_REF_NAME" = "v$(node -p "require('./desktop/package.json').version")" ] || { echo "the tag does not match the version in desktop/package.json"; exit 1; }
-            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Chorus ${GITHUB_REF_NAME#v}" --notes-file desktop/installer/RELEASE.md \
-              desktop/dist/Chorus-Setup.exe desktop/dist/SHA256SUMS.txt; } 2>&1 | tee -a run.log
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "Kite ${GITHUB_REF_NAME#v}" --notes-file desktop/installer/RELEASE.md \
+              desktop/dist/Kite-Setup.exe desktop/dist/SHA256SUMS.txt; } 2>&1 | tee -a run.log
       - name: Show what went wrong
         if: failure()
         run: |

@@ -1,4 +1,4 @@
-/* Chorus v2: workspace tabs, accounts, API Studio, usage, voice, synced chats, PWA. */
+/* Kite v2: workspace tabs, accounts, API Studio, usage, voice, synced chats, PWA. */
 'use strict';
 (function () {
 const ICO = {
@@ -45,18 +45,18 @@ function inject() {
   $('#signinPanel').before(frag(`
     <div class="panel" id="v2Settings">
       <h3>Sessions</h3>
-      <label class="toggle"><input type="checkbox" id="setRestore"><span class="track"></span><span><b>Keep sessions open</b><br><span class="muted sm">Terminals keep running when you close the window. After a restart of Chorus or the PC they come back with their scrollback; Claude Code resumes with --continue, Codex with resume --last.</span></span></label>
+      <label class="toggle"><input type="checkbox" id="setRestore"><span class="track"></span><span><b>Keep sessions open</b><br><span class="muted sm">Terminals keep running when you close the window. After a restart of Kite or the PC they come back with their scrollback; Claude Code resumes with --continue, Codex with resume --last.</span></span></label>
       <div class="row end"><button class="btn primary sm" id="saveV2">Save</button></div>
     </div>
     <div class="panel" id="voicePanel">
-      <h3>Chorus Voice</h3>
+      <h3>Kite Voice</h3>
       <p class="muted sm vx-lead" id="voiceHelp">Speak instead of typing. Your speech is turned into text on this computer: no API key, no account, nothing is sent to the internet. English, German and 23 more European languages are recognised by themselves.</p>
       <div class="v7-vstat" id="voiceStat"><i></i><span id="voiceStatT">Checking…</span><button type="button" class="btn sm" id="voiceGet" hidden>Download now</button></div>
       <label class="field"><span>Microphone</span><select id="micPick"><option value="">Automatic</option></select>
-        <span class="muted sm" id="micNow">Automatic takes the system's microphone. If that one is silent (a virtual device, a muted headset), Chorus switches to the microphone that hears you and remembers it.</span></label>
+        <span class="muted sm" id="micNow">Automatic takes the system's microphone. If that one is silent (a virtual device, a muted headset), Kite switches to the microphone that hears you and remembers it.</span></label>
       <div class="field"><span>Try it</span>
         <div class="vx-test"><button type="button" class="btn sm" id="voiceTry"><span class="a">Test microphone</span><span class="b">Stop</span></button><div class="vx-meter" title="How loud the microphone hears you"><i></i></div></div>
-        <textarea id="voiceTryText" rows="2" readonly placeholder="Press “Test microphone” and say a sentence. What Chorus understood appears here."></textarea></div>
+        <textarea id="voiceTryText" rows="2" readonly placeholder="Press “Test microphone” and say a sentence. What Kite understood appears here."></textarea></div>
       <div id="voiceMore"></div>
       <label class="toggle"><input type="checkbox" id="micClean"><span class="track"></span><span><b>Filter background noise</b><br><span class="muted sm">Takes fans, the keyboard and the sound of your speakers out of the recording. Switch it off if quiet words get lost.</span></span></label>
       <label class="toggle"><input type="checkbox" id="micLevel"><span class="track"></span><span><b>Even out the volume</b><br><span class="muted sm">Makes a quiet voice louder by itself, so you do not have to sit close to the microphone.</span></span></label>
@@ -446,7 +446,7 @@ function initStudio() {
   $('#stRun').onclick = async () => {
     if (!ST.out) return;
     const key = $('#stKey').value.trim();
-    const dir = prompt('Save the files to this folder and run them:', (S.settings.defaultCwd || '~').replace(/[\\/]+$/, '') + (S.settings.defaultCwd && S.settings.defaultCwd.includes('\\') ? '\\' : '/') + 'chorus-' + ST.out.provider + '-demo');
+    const dir = prompt('Save the files to this folder and run them:', (S.settings.defaultCwd || '~').replace(/[\\/]+$/, '') + (S.settings.defaultCwd && S.settings.defaultCwd.includes('\\') ? '\\' : '/') + 'kite-' + ST.out.provider + '-demo');
     if (!dir) return;
     try {
       const r = await api('/api/codegen/save', { method: 'POST', body: { dir, files: ST.out.files } });
@@ -571,7 +571,7 @@ const V = { on: false, st: null };
 const NEAR = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname); // the live preview is free on this computer and costs upload from a phone
 const SEG = 24 * 16000, CUT = 10 * 16000; // a long take is locked in piece by piece, each cut at a pause
 function setText(el, v) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); }
-const voiceLine = st => !st ? 'Checking…' : st.state === 'old' ? 'Restart Chorus once to switch this on' : st.state === 'ready' ? 'On this computer · ' + st.model + ' · ready' : st.state === 'downloading' ? 'Downloading the speech model… ' + Math.round(st.progress * 100) + '%' : st.state === 'error' ? st.error : 'Speech model not downloaded yet (' + st.mb + ' MB, one time)';
+const voiceLine = st => !st ? 'Checking…' : st.state === 'old' ? 'Restart Kite once to switch this on' : st.state === 'ready' ? 'On this computer · ' + st.model + ' · ready' : st.state === 'downloading' ? 'Downloading the speech model… ' + Math.round(st.progress * 100) + '%' : st.state === 'error' ? st.error : 'Speech model not downloaded yet (' + st.mb + ' MB, one time)';
 function voiceState(st) {
   const was = V.st && V.st.state; V.st = st;
   if (was === 'downloading' && st.state === 'ready') toast('Voice is ready. It now works without internet.', 'ok');
@@ -611,10 +611,10 @@ async function fillMics() {
   sel.value = pick;
   const c = $('#micClean'), l = $('#micLevel'), now = $('#micNow');
   if (c) c.checked = MIC.clean; if (l) l.checked = MIC.level;
-  if (now) now.textContent = pick ? (devs.some(d => d.deviceId === pick) ? 'Chorus always listens on this microphone. Go back to Automatic if it stays silent.' : 'This microphone is not plugged in. Until it is back, Chorus takes the system\'s own.')
-    : f && f.id ? 'Automatic: the system\'s microphone was silent, so Chorus listens on “' + micName(f.label) + '”. It looks again when that one is unplugged or silent.'
+  if (now) now.textContent = pick ? (devs.some(d => d.deviceId === pick) ? 'Kite always listens on this microphone. Go back to Automatic if it stays silent.' : 'This microphone is not plugged in. Until it is back, Kite takes the system\'s own.')
+    : f && f.id ? 'Automatic: the system\'s microphone was silent, so Kite listens on “' + micName(f.label) + '”. It looks again when that one is unplugged or silent.'
     : f ? 'Automatic: the system\'s microphone (“' + micName(f.label) + '”) hears you.'
-    : 'Automatic takes the system\'s microphone. If that one is silent (a virtual device, a muted headset), Chorus switches to the microphone that hears you and remembers it.';
+    : 'Automatic takes the system\'s microphone. If that one is silent (a virtual device, a muted headset), Kite switches to the microphone that hears you and remembers it.';
 }
 async function openMic(onBlock, on = {}) {
   const AU = { channelCount: 1, echoCancellation: MIC.clean, noiseSuppression: MIC.clean, autoGainControl: MIC.level };
@@ -653,7 +653,7 @@ async function openMic(onBlock, on = {}) {
         for (let i = 0; i < x.length; i++) { acc += x[i]; cnt++; if (++pos >= step) { out[o++] = acc / cnt; acc = cnt = 0; pos -= step; } }
         got(out.subarray(0, o));
       };
-      if (worklet) { node = new AudioWorkletNode(ctx, 'chorus-mic'); node.port.onmessage = e => feed(e.data); }
+      if (worklet) { node = new AudioWorkletNode(ctx, 'kite-mic'); node.port.onmessage = e => feed(e.data); }
       else { node = ctx.createScriptProcessor(4096, 1, 1); node.onaudioprocess = e => feed(new Float32Array(e.inputBuffer.getChannelData(0))); }
       src.connect(node); node.connect(mute); taps.add(t); return t;
     };
@@ -744,9 +744,9 @@ async function voice(btn, el) {
   const st = await ready;
   if (st.state !== 'ready') {
     quit(); done();
-    return toast(st.state === 'old' ? (/not found/i.test(st.error) ? 'Restart Chorus once to switch on voice (tray icon → Quit, then open Chorus again).' : st.error)
+    return toast(st.state === 'old' ? (/not found/i.test(st.error) ? 'Restart Kite once to switch on voice (tray icon → Quit, then open Kite again).' : st.error)
       : st.state === 'downloading' ? 'Getting voice ready: the speech model is downloading once (' + st.mb + ' MB, ' + Math.round(st.progress * 100) + '% done). After that it works without internet.'
-      : st.state === 'error' ? st.error : 'The speech model is not on this computer. Run “npm run voice:model” in the Chorus folder.', st.state === 'downloading' ? '' : 'bad');
+      : st.state === 'error' ? st.error : 'The speech model is not on this computer. Run “npm run voice:model” in the Kite folder.', st.state === 'downloading' ? '' : 'bad');
   }
   if (!live) { close(); return done(); } // stopped before the microphone was even open
   cap = setTimeout(() => V.stop && V.stop(), 10 * 60000);

@@ -1,8 +1,8 @@
-/* Bomb timers for todos (the Tasks board in v4.js): give a task a time (say 20 min) and a bomb appears above Chorus Voice and burns down.
+/* Bomb timers for todos (the Tasks board in v4.js): give a task a time (say 20 min) and a bomb appears above Kite Voice and burns down.
    - Only the bomb and its time; its buttons show on hover. The picture is public/bomb-art.js.
    - The fuse gets shorter with the time that is left, the spark sits at its end; in the last 10 s the bomb trembles.
-   - At zero it goes off: a bang, a toast, a desktop notification when Chorus is in the background. Then +5 min, Done or away.
-   - Inside Chorus it is in front of everything: drag it anywhere (remembered), double-click puts it back above Chorus Voice.
+   - At zero it goes off: a bang, a toast, a desktop notification when Kite is in the background. Then +5 min, Done or away.
+   - Inside Kite it is in front of everything: drag it anywhere (remembered), double-click puts it back above Kite Voice.
    - In the desktop app it can also go onto the desktop, in front of every program (lib/desktop-bombs.js, public/bomb-float.js).
      This page still keeps the time and plays the bang; the desktop bomb only shows it and sends its clicks back here.
    - Several timers, several bombs. Kept in localStorage (this device); a task moved to Done defuses its bomb. */
@@ -18,8 +18,8 @@ const left = A.left, clock = A.clock;
 const byTask = id => B.find(b => b.task === id);
 const tasks = () => (window.BFv4 && BFv4.T && BFv4.T.tasks) || [];
 
-/* ── on the desktop (Chorus desktop app only, once its main process answers) ── */
-const D = window.chorusDesktop && typeof chorusDesktop.bombs === 'function' ? chorusDesktop : null;
+/* ── on the desktop (Kite desktop app only, once its main process answers) ── */
+const D = window.kiteDesktop && typeof kiteDesktop.bombs === 'function' ? kiteDesktop : null;
 let desk = false, sent = '';
 if (D) D.bombsReady().then(ok => { desk = !!ok; if (desk) B.forEach(b => { if (b.el) { b.el.remove(); b.el = null; } }); tick(); }); // rebuilt with their "onto the desktop" button
 const outside = b => desk && b.out;
@@ -42,7 +42,7 @@ function onScreen(b) {
 const save = () => { try { localStorage[KEY] = JSON.stringify(B.map(plain)); } catch {} syncDesk(); };
 
 /* ── the bomb in this window ── */
-function spot(i, b) { // above Chorus Voice (stacked when there are several), or bottom right where there is no sidebar
+function spot(i, b) { // above Kite Voice (stacked when there are several), or bottom right where there is no sidebar
   const t = document.getElementById('v6Talk'), r = t && t.offsetParent ? t.getBoundingClientRect() : null, face = b.el.querySelector('.bm-face'), hgt = (face && face.offsetHeight) || 104;
   if (r && r.width) return { x: Math.max(8, r.left + r.width / 2 - b.el.offsetWidth / 2), y: r.top - 8 - hgt - (hgt + 6) * i };
   return { x: innerWidth - 190, y: innerHeight - 170 - hgt - (hgt + 6) * i };
@@ -70,7 +70,7 @@ function show(b) {
   const out = outside(b);
   if (b.hidden === out) return;
   b.hidden = out; b.el.hidden = out;
-  if (!out) { place(b); A.draw(b.el, b.P, b, 'Drag to move · double-click: back above Chorus Voice'); }
+  if (!out) { place(b); A.draw(b.el, b.P, b, 'Drag to move · double-click: back above Kite Voice'); }
   replace();
 }
 function drag(b) {
@@ -115,7 +115,7 @@ function explode(b, late) {
   if (!late) { A.blast(b.el); bang(); }
   toast('Time’s up: ' + b.title, 'bad');
   if (window.Notification && Notification.permission === 'granted' && (document.hidden || !document.hasFocus() || outside(b))) {
-    try { const n = new Notification('Chorus · time’s up', { body: b.title, tag: 'bf-bomb-' + b.id, icon: '/brand/app-192.png', badge: '/brand/badge-96.png' }); n.onclick = () => { window.focus(); n.close(); }; } catch {}
+    try { const n = new Notification('Kite · time’s up', { body: b.title, tag: 'bf-bomb-' + b.id, icon: '/brand/app-192.png', badge: '/brand/badge-96.png' }); n.onclick = () => { window.focus(); n.close(); }; } catch {}
   }
 }
 function remove(b) {
@@ -196,15 +196,15 @@ function tick() {
     const t = b.task && list.find(x => x.id === b.task);
     if (t && t.title !== b.title) { b.title = t.title; save(); }
     if (t && t.status === 'done' && (b.state === 'run' || b.state === 'pause')) { b.state = 'defused'; save(); setTimeout(() => remove(b), 2600); }
-    if (b.state === 'run' && b.end <= Date.now()) explode(b, Date.now() - b.end > 60000); // went off while Chorus was closed: no bang
-    if (!outside(b)) A.draw(b.el, b.P, b, 'Drag to move · double-click: back above Chorus Voice');
+    if (b.state === 'run' && b.end <= Date.now()) explode(b, Date.now() - b.end > 60000); // went off while Kite was closed: no bang
+    if (!outside(b)) A.draw(b.el, b.P, b, 'Drag to move · double-click: back above Kite Voice');
   }
   chips();
 }
 setInterval(tick, 250);
 setInterval(() => syncDesk(true), 5000); // a desktop bomb whose window was closed some other way comes back
 addEventListener('resize', () => B.forEach(b => b.el && !outside(b) && place(b)));
-setTimeout(tick, 600); // Chorus Voice is in the sidebar by then
+setTimeout(tick, 600); // Kite Voice is in the sidebar by then
 
 window.BFBomb = { pick, chip, start, act, has: id => !!byTask(id), get list() { return B; }, get desk() { return desk; } };
 })();

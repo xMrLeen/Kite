@@ -2,7 +2,8 @@
 // v4 tests: task board API, snippets, chat rename, quiet-close/voice settings.
 const http = require('http'), os = require('os'), fs = require('fs'), path = require('path'), assert = require('assert');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-v4-'));
-process.env.CHORUS_HOME = HOME;
+process.env.KITE_HOME = HOME;
+process.env.KITE_MCP = '0'; // leave the MCP settings of your own Claude Code and Codex alone
 const { server } = require('../server.js');
 let passed = 0; const ok = n => { passed++; console.log('  \x1b[32m\u2713\x1b[0m ' + n); };
 function req(port, method, p, body, cookie) {
@@ -17,7 +18,7 @@ function req(port, method, p, body, cookie) {
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const P = server.address().port;
-  let r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.CHORUS_HOME, 'local-signin.key'), 'utf8').trim() });
+  let r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.KITE_HOME, 'local-signin.key'), 'utf8').trim() });
   const ck = ((r.headers['set-cookie'] || [])[0] || '').split(';')[0];
   r = await req(P, 'GET', '/api/tasks'); assert.equal(r.status, 401); ok('tasks require login');
   r = await req(P, 'POST', '/api/tasks', { title: '  Fix   login bug ', priority: 'high' }, ck); assert.equal(r.status, 201);

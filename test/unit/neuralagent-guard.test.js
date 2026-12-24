@@ -1,6 +1,6 @@
 'use strict';
 // The guard rules ported from NeuralAgent (public/neuralagent/guard.js). The first three tests are the Rust tests of
-// crates/na-daemon/src/neural/guard.rs, one to one; the rest cover the Chorus additions.
+// crates/na-daemon/src/neural/guard.rs, one to one; the rest cover the Kite additions.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const G = require('../../public/neuralagent/guard.js');

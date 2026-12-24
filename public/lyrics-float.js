@@ -1,17 +1,17 @@
-/* Chorus Lyrics on the desktop (public/lyrics-float.html in the window of lib/desktop-lyrics.js). Runs an engine of its own
-   (public/lyrics-core.js), so it goes on while the Chorus window sleeps. A free object, like the bomb timers: the window lets the
+/* Kite Lyrics on the desktop (public/lyrics-float.html in the window of lib/desktop-lyrics.js). Runs an engine of its own
+   (public/lyrics-core.js), so it goes on while the Kite window sleeps. A free object, like the bomb timers: the window lets the
    mouse through everywhere except over the words' box, its corner and the button row, which show while the mouse is near.
    Grab the box to move it anywhere (any screen); pull the corner to scale it (the window grows with it, lib/desktop-lyrics.js). */
 'use strict';
 (() => {
-  const L = window.ChorusLyrics, C = window.chorusLyricsWin;
+  const L = window.KiteLyrics, C = window.kiteLyricsWin;
   if (!L || !C) return;
   let P = L.prefs(), over = false, near = false, held = false; // held: being dragged or scaled
   const el = document.createElement('div'); document.body.append(el);
   const V = L.view(el, { where: 'desktop', onAct });
   const E = L.engine({ onState: st => V.show(st) });
   const reel = el.querySelector('.lyr-reel'), tools = el.querySelector('.lyr-tools'), corner = el.querySelector('.lyr-size');
-  if (!C.scale) corner.remove(); // the app is older than this page (until Chorus restarts once): moving works, scaling not yet
+  if (!C.scale) corner.remove(); // the app is older than this page (until Kite restarts once): moving works, scaling not yet
   let fs = L.fsOf(P);
   function look(p) {
     if (p) { const { demo, ...rest } = p; P = { ...P, ...rest }; }
@@ -34,7 +34,7 @@
     if (a === 'size') return scale(e);
     if (a === 'earlier') return E.nudge(250);
     if (a === 'later') return E.nudge(-250);
-    if (a === 'where') { L.savePrefs({ where: 'app' }); return C.act('app'); }  // kept here too: the Chorus window may be asleep
+    if (a === 'where') { L.savePrefs({ where: 'app' }); return C.act('app'); }  // kept here too: the Kite window may be asleep
     if (a === 'off') { L.savePrefs({ on: false }); return C.act('off'); }
   }
   const catchMouse = on => { if (on !== over) { over = on; C.mouse(on); } };

@@ -1,4 +1,4 @@
-/* Chorus Helper (lib/helper.js): the main chat, with two modes switched at the top.
+/* Kite Helper (lib/helper.js): the main chat, with two modes switched at the top.
    - Chat: a normal chatbot on whatever is connected (Claude or ChatGPT plan, API keys). Work: you say what you want, the Helper writes
      proper prompts for agents, starts them in a workspace of their own, and reports back when they are done, often with options to click.
      One conversation can switch between both; each side hears what happened on the other.
@@ -8,7 +8,7 @@
    - Copy: the button on each message, Ctrl+C on a selection, or the right-click menu (copy, copy message, quote, copy picture; paste
      in the text field).
    - The conversation lives on the server (all devices see it, a reload loses nothing); live events come over the websocket ({t:'helper'}).
-   - First item in the menu and the view Chorus opens with. Workspace and the old Chat stay for working on your own. */
+   - First item in the menu and the view Kite opens with. Workspace and the old Chat stay for working on your own. */
 'use strict';
 (function () {
 Object.assign(ICONS, {
@@ -36,7 +36,7 @@ const bnBtn = h('button', { 'data-view': 'helper' }, h('i', { 'data-icon': 'help
 $('#nav [data-view="terminals"]').before(navBtn);
 $('#bottomnav [data-view="terminals"]').before(bnBtn);
 for (const b of [navBtn, bnBtn]) b.addEventListener('click', () => go('helper'));
-if (!location.hash) history.replaceState(null, '', '#helper'); // Chorus opens with the Helper
+if (!location.hash) history.replaceState(null, '', '#helper'); // Kite opens with the Helper
 
 /* ── the view ── */
 const view = h('section', { class: 'view', id: 'view-helper' });
@@ -270,7 +270,7 @@ function msgEl(m) {
   const info = user ? (m.queued ? 'queued' : '') : [modelName(m.model), m.effort ? EFFORT_NAME[m.effort] || m.effort : '', m.ms ? (m.ms / 1000).toFixed(1) + 's' : ''].filter(Boolean).join(' · ');
   const mixed = new Set(msgs().filter(x => x.role !== 'event').map(x => x.mode === 'chat' ? 'chat' : 'work')).size > 1; // say which mode only when both are in it
   const copy = h('button', { type: 'button', class: 'hp-act', title: 'Copy this message', 'aria-label': 'Copy this message', html: svg('copy'), onclick: () => copyText(plain(m), 'Message copied') });
-  const name = h('div', { class: 'msg-name' }, user ? 'You' : chatM ? provShort(m.provider) : 'Chorus Helper', mixed ? h('span', { class: 'hp-mtag ' + (m.mode === 'chat' ? 'chat' : 'work') }, m.mode === 'chat' ? 'Chat' : 'Work') : null, info ? h('span', {}, info) : null, copy);
+  const name = h('div', { class: 'msg-name' }, user ? 'You' : chatM ? provShort(m.provider) : 'Kite Helper', mixed ? h('span', { class: 'hp-mtag ' + (m.mode === 'chat' ? 'chat' : 'work') }, m.mode === 'chat' ? 'Chat' : 'Work') : null, info ? h('span', {}, info) : null, copy);
   const { body, choices } = user ? { body: m.text, choices: [] } : split(m.text);
   const files = m.files && m.files.length && window.ChatFiles ? ChatFiles.view(m.files) : null;
   const text = h('div', { class: 'msg-text' + (busy && !m.text ? ' typing' : ''), html: (user ? blocks(body) : mdx(body)) + (m.error ? '<p class="err">' + esc(m.error) + '</p>' : '') });
@@ -403,7 +403,7 @@ function head() { V('hpSub').textContent = HP.chat && HP.chat.title ? HP.chat.ti
 async function load() {
   try { const j = await api('/api/helper'); HP.list = j.chats; HP.models = j.models; HP.agentModels = j.agentModels || j.models; HP.agentModel = j.agentModel || ''; HP.efforts = j.efforts || []; HP.settings = j.settings; HP.defaultCwd = j.defaultCwd; HP.old = !j.efforts; } // old: a server from before Chat mode
   catch (e) { // the page is newer than the server that is running
-    if (/not found/i.test(e.message)) log.replaceChildren(h('div', { class: 'chat-empty hp-empty' }, h('span', { class: 'hp-mark', html: svg('helper') }), h('h3', {}, 'Restart Chorus to turn on the Helper'), h('p', { class: 'muted' }, 'The Helper is installed, but the Chorus server still runs the version from before. Close Chorus (also from the tray) and open it again.')));
+    if (/not found/i.test(e.message)) log.replaceChildren(h('div', { class: 'chat-empty hp-empty' }, h('span', { class: 'hp-mark', html: svg('helper') }), h('h3', {}, 'Restart Kite to turn on the Helper'), h('p', { class: 'muted' }, 'The Helper is installed, but the Kite server still runs the version from before. Close Kite (also from the tray) and open it again.')));
     return;
   }
   HP.loaded = true; nav();
@@ -516,7 +516,7 @@ async function sendText(text, withFiles) {
   if (files.some(f => f.state === 'up')) return toast('One moment, the files are still being saved', 'bad');
   const ready = files.filter(f => f.state === 'ok').map(({ id, name, type, size }) => ({ id, name, type, size }));
   if (sending || (!text && !ready.length)) return;
-  if (HP.old && (HP.mode === 'chat' || ready.length)) return toast('Restart Chorus once (also from the tray) for Chat mode and attachments', 'bad');
+  if (HP.old && (HP.mode === 'chat' || ready.length)) return toast('Restart Kite once (also from the tray) for Chat mode and attachments', 'bad');
   const cur = current();
   if (HP.mode === 'chat' && !cur.provider) { toast('Connect a model first', 'bad'); return go('providers'); }
   sending = true;

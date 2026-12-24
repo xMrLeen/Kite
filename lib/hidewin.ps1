@@ -1,5 +1,5 @@
 # The agents' Chrome window (lib/agentbrowser.js), kept out of sight: off screen, out of the taskbar and Alt+Tab, but still a normal,
-# drawing window (Chorus shows its pages live). Usage: powershell -NoProfile -ExecutionPolicy Bypass -File hidewin.ps1 <mode> [pid]
+# drawing window (Kite shows its pages live). Usage: powershell -NoProfile -ExecutionPolicy Bypass -File hidewin.ps1 <mode> [pid]
 #   hide <pid>  hide the windows of that Chrome browser process
 #   show <pid>  bring them back on screen, in front (to sign in by hand)
 #   guard       remember the window in front, print "ready", read Chrome's pid from stdin, hide its first window as soon as it
@@ -9,7 +9,7 @@
 param([string]$mode, [int]$procId)
 Add-Type @"
 using System; using System.Runtime.InteropServices; using System.Collections.Generic; using System.Text;
-public static class ChorusWin {
+public static class KiteWin {
   public delegate bool EnumProc(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc f, IntPtr l);
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
@@ -55,49 +55,49 @@ public static class ChorusWin {
 $GWL_EXSTYLE = -20; $TOOL = 0x80; $APP = 0x40000
 function Hide($wins) {
   foreach ($h in $wins) {
-    $ex = [ChorusWin]::GetWindowLong($h, $GWL_EXSTYLE)
-    [ChorusWin]::ShowWindow($h, 9) | Out-Null  # restore if minimised: a minimised window stops drawing
-    [ChorusWin]::ShowWindow($h, 0) | Out-Null  # the taskbar only notices a style change while the window is hidden
-    [ChorusWin]::SetWindowLong($h, $GWL_EXSTYLE, ($ex -bor $TOOL) -band (-bnot $APP)) | Out-Null
-    [ChorusWin]::SetWindowPos($h, [IntPtr]::Zero, -32000, -32000, 1280, 900, 0x0014) | Out-Null # NOZORDER|NOACTIVATE
-    [ChorusWin]::ShowWindow($h, 4) | Out-Null  # shown again (it keeps drawing), without taking the focus
+    $ex = [KiteWin]::GetWindowLong($h, $GWL_EXSTYLE)
+    [KiteWin]::ShowWindow($h, 9) | Out-Null  # restore if minimised: a minimised window stops drawing
+    [KiteWin]::ShowWindow($h, 0) | Out-Null  # the taskbar only notices a style change while the window is hidden
+    [KiteWin]::SetWindowLong($h, $GWL_EXSTYLE, ($ex -bor $TOOL) -band (-bnot $APP)) | Out-Null
+    [KiteWin]::SetWindowPos($h, [IntPtr]::Zero, -32000, -32000, 1280, 900, 0x0014) | Out-Null # NOZORDER|NOACTIVATE
+    [KiteWin]::ShowWindow($h, 4) | Out-Null  # shown again (it keeps drawing), without taking the focus
   }
 }
 if ($mode -eq 'guard') {
-  $front = [ChorusWin]::GetForegroundWindow()
+  $front = [KiteWin]::GetForegroundWindow()
   [Console]::Out.WriteLine('ready'); [Console]::Out.Flush()
   $procId = [int]([Console]::In.ReadLine())
-  for ($i = 0; $i -lt 100; $i++) { $w = [ChorusWin]::Of([uint32]$procId); if ($w.Count) { Hide $w; break }; Start-Sleep -Milliseconds 100 }
+  for ($i = 0; $i -lt 100; $i++) { $w = [KiteWin]::Of([uint32]$procId); if ($w.Count) { Hide $w; break }; Start-Sleep -Milliseconds 100 }
   Start-Sleep -Milliseconds 300
-  $w = [ChorusWin]::Of([uint32]$procId); Hide $w  # Chrome sometimes places its window once more after the first paint
-  $fg = [ChorusWin]::GetForegroundWindow()
-  if ($w -contains $fg -or $fg -eq [IntPtr]::Zero) { [ChorusWin]::Focus($front) }
+  $w = [KiteWin]::Of([uint32]$procId); Hide $w  # Chrome sometimes places its window once more after the first paint
+  $fg = [KiteWin]::GetForegroundWindow()
+  if ($w -contains $fg -or $fg -eq [IntPtr]::Zero) { [KiteWin]::Focus($front) }
   Write-Output $w.Count; exit
 }
 if ($mode -eq 'keeper') {
   $last = [IntPtr]::Zero; $tick = 0
   while (Get-Process -Id $procId -ErrorAction SilentlyContinue) {
-    $fg = [ChorusWin]::GetForegroundWindow(); $p = 0; [ChorusWin]::GetWindowThreadProcessId($fg, [ref]$p) | Out-Null
+    $fg = [KiteWin]::GetForegroundWindow(); $p = 0; [KiteWin]::GetWindowThreadProcessId($fg, [ref]$p) | Out-Null
     if ($p -ne $procId) { if ($fg -ne [IntPtr]::Zero) { $last = $fg } }
-    elseif (-not [ChorusWin]::OnScreen($fg)) { if ($last -eq [IntPtr]::Zero -or -not [ChorusWin]::IsWindow($last)) { $last = [ChorusWin]::Next([uint32]$procId) }; [ChorusWin]::Focus($last) }
-    if (($tick++ % 7) -eq 0) { $new = @([ChorusWin]::Of([uint32]$procId) | Where-Object { [ChorusWin]::OnScreen($_) }); if ($new.Count) { Hide $new } }
+    elseif (-not [KiteWin]::OnScreen($fg)) { if ($last -eq [IntPtr]::Zero -or -not [KiteWin]::IsWindow($last)) { $last = [KiteWin]::Next([uint32]$procId) }; [KiteWin]::Focus($last) }
+    if (($tick++ % 7) -eq 0) { $new = @([KiteWin]::Of([uint32]$procId) | Where-Object { [KiteWin]::OnScreen($_) }); if ($new.Count) { Hide $new } }
     Start-Sleep -Milliseconds 150
   }
   exit
 }
-$wins = [ChorusWin]::Of([uint32]$procId)
+$wins = [KiteWin]::Of([uint32]$procId)
 if ($mode -eq 'hide') {
-  $fg = [ChorusWin]::GetForegroundWindow(); Hide $wins
-  if ($wins -contains $fg) { [ChorusWin]::Focus([ChorusWin]::Next([uint32]$procId)) } # you were in Chrome: back to the window below it
+  $fg = [KiteWin]::GetForegroundWindow(); Hide $wins
+  if ($wins -contains $fg) { [KiteWin]::Focus([KiteWin]::Next([uint32]$procId)) } # you were in Chrome: back to the window below it
 } else {
   foreach ($h in $wins) {
-    $ex = [ChorusWin]::GetWindowLong($h, $GWL_EXSTYLE)
-    [ChorusWin]::ShowWindow($h, 0) | Out-Null
-    [ChorusWin]::SetWindowLong($h, $GWL_EXSTYLE, ($ex -band (-bnot $TOOL)) -bor $APP) | Out-Null
-    $sw = [ChorusWin]::GetSystemMetrics(0); $sh = [ChorusWin]::GetSystemMetrics(1)
-    [ChorusWin]::SetWindowPos($h, [IntPtr]::Zero, [int](($sw - 1280) / 2), [int](($sh - 900) / 2), 1280, 900, 0x0004) | Out-Null
-    [ChorusWin]::ShowWindow($h, 5) | Out-Null
-    [ChorusWin]::Focus($h)
+    $ex = [KiteWin]::GetWindowLong($h, $GWL_EXSTYLE)
+    [KiteWin]::ShowWindow($h, 0) | Out-Null
+    [KiteWin]::SetWindowLong($h, $GWL_EXSTYLE, ($ex -band (-bnot $TOOL)) -bor $APP) | Out-Null
+    $sw = [KiteWin]::GetSystemMetrics(0); $sh = [KiteWin]::GetSystemMetrics(1)
+    [KiteWin]::SetWindowPos($h, [IntPtr]::Zero, [int](($sw - 1280) / 2), [int](($sh - 900) / 2), 1280, 900, 0x0004) | Out-Null
+    [KiteWin]::ShowWindow($h, 5) | Out-Null
+    [KiteWin]::Focus($h)
   }
 }
 Write-Output $wins.Count

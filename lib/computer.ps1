@@ -23,4 +23,4 @@ try {
   [Console]::Error.WriteLine('computer.cs: ' + $_.Exception.Message)
   exit 2
 }
-[ChorusComputer.Host]::Run($null)
+[KiteComputer.Host]::Run($null)

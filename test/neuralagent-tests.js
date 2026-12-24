@@ -1,6 +1,6 @@
 'use strict';
 // End-to-end check of the NeuralAgent parts (NOTICE): the routes need a session, the catalog finds the
-// CLIs on PATH, the guard answers, and the browser files are served. Own temp CHORUS_HOME and a random port.
+// CLIs on PATH, the guard answers, and the browser files are served. Own temp KITE_HOME and a random port.
 // Run: node test/neuralagent-tests.js
 const http = require('http');
 const os = require('os');
@@ -8,8 +8,9 @@ const fs = require('fs');
 const path = require('path');
 const assert = require('assert');
 
-process.env.CHORUS_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-na-test-'));
-process.env.CHORUS_VOICE_PRELOAD = '0'; process.env.CHORUS_VOICE_DOWNLOAD = '0';
+process.env.KITE_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-na-test-'));
+process.env.KITE_MCP = '0'; // leave the MCP settings of your own Claude Code and Codex alone
+process.env.KITE_VOICE_PRELOAD = '0'; process.env.KITE_VOICE_DOWNLOAD = '0';
 const { server } = require('../server.js');
 
 const ok = name => console.log('  \x1b[32m✓\x1b[0m ' + name);
@@ -28,7 +29,7 @@ function req(port, method, p, body, cookie) {
   const P = server.address().port;
   console.log('\nNeuralAgent parts\n');
   let r = await req(P, 'GET', '/api/neuralagent/catalog'); assert.equal(r.status, 401); ok('catalog needs a session');
-  r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.CHORUS_HOME, 'local-signin.key'), 'utf8').trim() }); assert.equal(r.status, 200);
+  r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.KITE_HOME, 'local-signin.key'), 'utf8').trim() }); assert.equal(r.status, 200);
   const cookie = ((r.headers['set-cookie'] || [])[0] || '').split(';')[0];
 
   const t0 = Date.now();

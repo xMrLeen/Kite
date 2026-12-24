@@ -1,4 +1,4 @@
-# Opens Chorus as a local app window. Starts the server hidden if it is not running yet.
+# Opens Kite as a local app window. Starts the server hidden if it is not running yet.
 $ErrorActionPreference = 'SilentlyContinue'
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $url = 'http://localhost:7777'

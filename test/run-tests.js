@@ -8,7 +8,8 @@ const assert = require('assert');
 const WebSocket = require('ws');
 
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-test-'));
-process.env.CHORUS_HOME = HOME;
+process.env.KITE_HOME = HOME;
+process.env.KITE_MCP = '0'; // leave the MCP settings of your own Claude Code and Codex alone
 const { server } = require('../server.js');
 
 let passed = 0;
@@ -45,7 +46,7 @@ const cookieOf = r => ((r.headers['set-cookie'] || [])[0] || '').split(';')[0];
   await new Promise(r => mock.listen(0, '127.0.0.1', r));
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const P = server.address().port, M = mock.address().port;
-  console.log('\nChorus tests\n');
+  console.log('\nKite tests\n');
 
   let r = await req(P, 'GET', '/api/state');
   assert.equal(r.json.authed, false); assert.ok(r.json.auth && Array.isArray(r.json.auth.providers)); ok('state reports sign-in options');
@@ -104,7 +105,7 @@ const cookieOf = r => ((r.headers['set-cookie'] || [])[0] || '').split(';')[0];
   ws.send(JSON.stringify({ t: 'create', preset: 'custom', cmd: 'echo CUSTOM_OK', req: 'cust' }));
   const cid = (await until(() => msgs.find(m => m.t === 'created' && m.req === 'cust'))).meta.id;
   await until(() => outOf(cid).includes('CUSTOM_OK')); ok('preset command auto-runs (Claude Code style)');
-  ws.send(JSON.stringify({ t: 'input', id: ids[1], d: (process.platform === 'win32' ? 'echo X$env:CHORUS' : 'echo X$CHORUS') + '\r' })); // the default shell on Windows is PowerShell
+  ws.send(JSON.stringify({ t: 'input', id: ids[1], d: (process.platform === 'win32' ? 'echo X$env:KITE' : 'echo X$KITE') + '\r' })); // the default shell on Windows is PowerShell
   await until(() => outOf(ids[1]).includes('X1')); ok('terminal env prepared');
 
   r = await req(P, 'GET', '/api/remote', undefined, cookie); const tok = r.json.token; assert.ok(tok); ok('pairing code issued');

@@ -1,9 +1,9 @@
 /* The live clock (public/clock.css): time + short date at the right end of the open view's top bar, in the system's timezone.
    One element, moved into whichever view is active ; a view without one gets it in the top right corner.
-   Click it for 12h/24h and seconds on/off; the choice is kept in localStorage.chorusClock. */
+   Click it for 12h/24h and seconds on/off; the choice is kept in localStorage.kiteClock. */
 (function () {
   'use strict';
-  const KEY = 'chorusClock';
+  const KEY = 'kiteClock';
   let pref = { h12: false, sec: true };
   try { Object.assign(pref, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ h12: !!pref.h12, sec: !!pref.sec })); } catch (e) {} };
@@ -54,7 +54,7 @@
     timer = setTimeout(tick, 1000 - now.getMilliseconds() + 5); // on the second, so it never skips or lags
   }
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-  addEventListener('storage', e => { // changed in another Chorus window: follow it
+  addEventListener('storage', e => { // changed in another Kite window: follow it
     if (e.key !== KEY) return; try { Object.assign(pref, JSON.parse(e.newValue || '{}')); } catch (x) {} items.forEach(i => i.sync()); tick(); });
 
   // where it lives: the end of the active view's top bar

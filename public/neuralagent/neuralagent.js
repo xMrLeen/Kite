@@ -1,4 +1,4 @@
-/* NeuralAgent parts in the Chorus window (idea from LePro10/NeuralAgent, see NOTICE; rules in guard.js and observe.js next to this file).
+/* NeuralAgent parts in the Kite window (idea from LePro10/NeuralAgent, see NOTICE; rules in guard.js and observe.js next to this file).
    - A permission prompt gets a second small pill in its pane head: "Safe check" (sage) when the guard would let it run
      unasked (tests, builds, reads), or what makes it destructive (clay), e.g. "Deletes files".
    - An agent that works for 15 minutes without visible progress (same screen apart from timers) gets one notice.

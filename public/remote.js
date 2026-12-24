@@ -1,4 +1,4 @@
-/* Chorus phone remote (public/remote.css). One column, one thumb:
+/* Kite phone remote (public/remote.css). One column, one thumb:
    - head: computer, connection dot, latency → connection sheet (transport, restart the service); inbox; search; new agent
    - a floating bar: the agent (icon ring + name + status), its queued messages as chips, a permission card when it asks,
      the composer with the big mic (public/dictate.js) and the send button; swipe left/right for the next agent
@@ -21,14 +21,14 @@
       'rm.via.;': 'danach', 'rm.via.&&': 'wenn ok', 'rm.via.||': 'sonst', 'rm.via.|': 'Pipe', 'rm.via.&': 'parallel', 'rm.via.⏎': 'nächste Zeile', 'rm.via.encoded': 'kodiert', 'rm.via.eval': 'eval', 'rm.via.inside': 'innen',
       'rm.a.esc': 'Esc senden', 'rm.a.ctrlc': 'Strg+C (stoppen)', 'rm.a.rename': 'Umbenennen', 'rm.a.restart': 'Neu starten', 'rm.a.close': 'Agent schließen', 'rm.a.context': 'Kontext & Kosten', 'rm.a.skill': 'Als Skill sichern', 'rm.a.catch': 'Catch me up',
       'rm.a.team': 'Team, Skills, Routinen', 'rm.a.lang': 'Sprache: Deutsch', 'rm.a.keys': 'Tastenleiste',
-      'rm.c.host': 'Rechner', 'rm.c.addr': 'Adresse', 'rm.c.transport': 'Transport', 'rm.c.latency': 'Latenz', 'rm.c.state': 'Status', 'rm.c.server': 'Chorus', 'rm.c.up': 'läuft seit', 'rm.c.model': 'Modell für Zusammenfassungen',
+      'rm.c.host': 'Rechner', 'rm.c.addr': 'Adresse', 'rm.c.transport': 'Transport', 'rm.c.latency': 'Latenz', 'rm.c.state': 'Status', 'rm.c.server': 'Kite', 'rm.c.up': 'läuft seit', 'rm.c.model': 'Modell für Zusammenfassungen',
       'rm.c.online': 'verbunden', 'rm.c.connecting': 'verbindet…', 'rm.c.offline': 'offline', 'rm.c.reconnect': 'Neu verbinden', 'rm.c.restart': 'Dienst neu starten', 'rm.c.restartSure': 'Wirklich? Alle Terminals starten neu',
-      'rm.c.restarting': 'Chorus startet neu. Die Terminals kommen mit ihren Sitzungen zurück…', 'rm.c.back': 'Chorus ist wieder da.',
+      'rm.c.restarting': 'Kite startet neu. Die Terminals kommen mit ihren Sitzungen zurück…', 'rm.c.back': 'Kite ist wieder da.',
       'rm.t.ts': 'Tailscale (WireGuard, Ende-zu-Ende verschlüsselt)', 'rm.t.tsHttps': 'Tailscale HTTPS (WireGuard + TLS)', 'rm.t.https': 'HTTPS (TLS)', 'rm.t.local': 'Dieser Rechner', 'rm.t.lan': 'WLAN · unverschlüsselt (http)',
-      'rm.c.lanNote': 'Im WLAN läuft Chorus über http: jeder im selben Netz könnte mitlesen. Für unterwegs und fremde Netze: Tailscale auf beiden Geräten (Ende-zu-Ende verschlüsselt). Das Mikrofon braucht HTTPS: tailscale serve 7777.',
+      'rm.c.lanNote': 'Im WLAN läuft Kite über http: jeder im selben Netz könnte mitlesen. Für unterwegs und fremde Netze: Tailscale auf beiden Geräten (Ende-zu-Ende verschlüsselt). Das Mikrofon braucht HTTPS: tailscale serve 7777.',
       'rm.c.none': 'kein Modell verbunden (es gibt dann eine kurze Liste statt eines Absatzes)',
       'rm.n.both': 'Ton und Banner', 'rm.n.banner': 'Nur Banner', 'rm.n.sound': 'Nur Ton', 'rm.n.off': 'Nichts', 'rm.n.when': 'Wann', 'rm.n.allow': 'Benachrichtigungen erlauben', 'rm.n.allowed': 'Erlaubt auf diesem Gerät', 'rm.n.blocked': 'Blockiert. In den Browser-/Systemeinstellungen wieder erlauben.',
-      'rm.n.ios': 'Auf dem iPhone: zuerst „Zum Home-Bildschirm" hinzufügen und Chorus von dort öffnen, dann erlauben.', 'rm.n.note': 'Gilt nur für dieses Gerät. Für den Agenten, den du gerade ansiehst, kommt nichts. Benachrichtigungen kommen, solange Chorus offen oder im Hintergrund ist; bei ganz geschlossener App noch nicht (kein Web Push).',
+      'rm.n.ios': 'Auf dem iPhone: zuerst „Zum Home-Bildschirm" hinzufügen und Kite von dort öffnen, dann erlauben.', 'rm.n.note': 'Gilt nur für dieses Gerät. Für den Agenten, den du gerade ansiehst, kommt nichts. Benachrichtigungen kommen, solange Kite offen oder im Hintergrund ist; bei ganz geschlossener App noch nicht (kein Web Push).',
       'rm.n.needs': 'Wenn ein Agent dich braucht', 'rm.n.done': 'Wenn ein Agent fertig ist', 'rm.n.error': 'Bei Fehlern', 'rm.n.title.needs': '{name} braucht dich', 'rm.n.title.done': '{name} ist fertig', 'rm.n.title.error': '{name}: Fehler',
       'rm.new.agent': 'Agent', 'rm.new.folder': 'Ordner', 'rm.new.prompt': 'Erster Prompt (optional)', 'rm.new.start': 'Starten', 'rm.new.approval': 'Darf', 'rm.ap.plan': 'nur planen', 'rm.ap.ask': 'fragt bei jedem Schritt', 'rm.ap.edits': 'Dateien ändern', 'rm.new.mates': 'Teammates',
       'rm.ctx.title': 'Kontext · {name}', 'rm.ctx.used': '{used} von {win} Tokens ({pct} %)', 'rm.ctx.model': 'Modell', 'rm.ctx.msgs': 'Nachrichten', 'rm.ctx.compacts': 'kompaktiert', 'rm.ctx.cost': 'Kosten (API-Listenpreis, Schätzung)',
@@ -50,14 +50,14 @@
       'rm.via.;': 'then', 'rm.via.&&': 'if ok', 'rm.via.||': 'else', 'rm.via.|': 'pipe', 'rm.via.&': 'parallel', 'rm.via.⏎': 'next line', 'rm.via.encoded': 'encoded', 'rm.via.eval': 'eval', 'rm.via.inside': 'inside',
       'rm.a.esc': 'Send Esc', 'rm.a.ctrlc': 'Ctrl+C (stop)', 'rm.a.rename': 'Rename', 'rm.a.restart': 'Restart', 'rm.a.close': 'Close agent', 'rm.a.context': 'Context & cost', 'rm.a.skill': 'Save as skill', 'rm.a.catch': 'Catch me up',
       'rm.a.team': 'Team, skills, routines', 'rm.a.lang': 'Language: English', 'rm.a.keys': 'Key row',
-      'rm.c.host': 'Computer', 'rm.c.addr': 'Address', 'rm.c.transport': 'Transport', 'rm.c.latency': 'Latency', 'rm.c.state': 'State', 'rm.c.server': 'Chorus', 'rm.c.up': 'running for', 'rm.c.model': 'Model for summaries',
+      'rm.c.host': 'Computer', 'rm.c.addr': 'Address', 'rm.c.transport': 'Transport', 'rm.c.latency': 'Latency', 'rm.c.state': 'State', 'rm.c.server': 'Kite', 'rm.c.up': 'running for', 'rm.c.model': 'Model for summaries',
       'rm.c.online': 'connected', 'rm.c.connecting': 'connecting…', 'rm.c.offline': 'offline', 'rm.c.reconnect': 'Reconnect', 'rm.c.restart': 'Restart the service', 'rm.c.restartSure': 'Sure? All terminals restart',
-      'rm.c.restarting': 'Chorus is restarting. The terminals come back with their sessions…', 'rm.c.back': 'Chorus is back.',
+      'rm.c.restarting': 'Kite is restarting. The terminals come back with their sessions…', 'rm.c.back': 'Kite is back.',
       'rm.t.ts': 'Tailscale (WireGuard, end-to-end encrypted)', 'rm.t.tsHttps': 'Tailscale HTTPS (WireGuard + TLS)', 'rm.t.https': 'HTTPS (TLS)', 'rm.t.local': 'This computer', 'rm.t.lan': 'Wi-Fi · not encrypted (http)',
-      'rm.c.lanNote': 'On Wi-Fi Chorus runs over http: anyone on the same network could read along. On the go and on other networks: Tailscale on both devices (end-to-end encrypted). The microphone needs HTTPS: tailscale serve 7777.',
+      'rm.c.lanNote': 'On Wi-Fi Kite runs over http: anyone on the same network could read along. On the go and on other networks: Tailscale on both devices (end-to-end encrypted). The microphone needs HTTPS: tailscale serve 7777.',
       'rm.c.none': 'no model connected (you get a short list instead of a paragraph)',
       'rm.n.both': 'Sound and banner', 'rm.n.banner': 'Banner only', 'rm.n.sound': 'Sound only', 'rm.n.off': 'Nothing', 'rm.n.when': 'When', 'rm.n.allow': 'Allow notifications', 'rm.n.allowed': 'Allowed on this device', 'rm.n.blocked': 'Blocked. Allow them again in the browser/system settings.',
-      'rm.n.ios': 'On iPhone: first “Add to Home Screen” and open Chorus from there, then allow.', 'rm.n.note': 'For this device only. Nothing comes for the agent you are looking at. Notifications arrive while Chorus is open or in the background; not yet when it is fully closed (no Web Push).',
+      'rm.n.ios': 'On iPhone: first “Add to Home Screen” and open Kite from there, then allow.', 'rm.n.note': 'For this device only. Nothing comes for the agent you are looking at. Notifications arrive while Kite is open or in the background; not yet when it is fully closed (no Web Push).',
       'rm.n.needs': 'When an agent needs you', 'rm.n.done': 'When an agent is done', 'rm.n.error': 'On errors', 'rm.n.title.needs': '{name} needs you', 'rm.n.title.done': '{name} is done', 'rm.n.title.error': '{name}: error',
       'rm.new.agent': 'Agent', 'rm.new.folder': 'Folder', 'rm.new.prompt': 'First prompt (optional)', 'rm.new.start': 'Start', 'rm.new.approval': 'May', 'rm.ap.plan': 'only plan', 'rm.ap.ask': 'ask at every step', 'rm.ap.edits': 'change files', 'rm.new.mates': 'Teammates',
       'rm.ctx.title': 'Context · {name}', 'rm.ctx.used': '{used} of {win} tokens ({pct} %)', 'rm.ctx.model': 'Model', 'rm.ctx.msgs': 'Messages', 'rm.ctx.compacts': 'compacted', 'rm.ctx.cost': 'Cost (API list price, estimate)',
@@ -83,9 +83,9 @@
   const phoneMq = matchMedia('(max-width:760px)');
   const isPhone = () => phoneMq.matches;
   const R = { host: '', info: null, awayAt: 0, ready: false, sheet: null, keys: false };
-  try { R.awayAt = Number(localStorage.chorusAwayAt) || 0; } catch {}
-  const pref = Object.assign({ mode: 'both', needs: true, done: true, error: true }, (() => { try { return JSON.parse(localStorage.chorusNotify || '{}'); } catch { return {}; } })());
-  const savePref = () => { try { localStorage.chorusNotify = JSON.stringify(pref); } catch {} };
+  try { R.awayAt = Number(localStorage.kiteAwayAt) || 0; } catch {}
+  const pref = Object.assign({ mode: 'both', needs: true, done: true, error: true }, (() => { try { return JSON.parse(localStorage.kiteNotify || '{}'); } catch { return {}; } })());
+  const savePref = () => { try { localStorage.kiteNotify = JSON.stringify(pref); } catch {} };
 
   // ── sheets ──
   function sheet({ title, body, cls = '', head = '', onClose } = {}) {
@@ -443,7 +443,7 @@
     const bodyText = kind === 'needs' && st.prompt ? (st.prompt.command[0] || st.prompt.question || '') : (BFStatus.lines(p, 8).filter(l => l.trim()).pop() || '').trim();
     if (pref.mode !== 'banner' && document.visibilityState === 'visible') chime(kind);
     if (pref.mode === 'sound' || !('Notification' in window) || Notification.permission !== 'granted') { if (document.visibilityState === 'visible') toast(title, kind === 'error' ? 'bad' : 'ok'); return; }
-    const opts = { body: bodyText.slice(0, 140), tag: 'chorus-' + id, renotify: true, silent: pref.mode === 'banner', icon: '/brand/app-192.png', badge: '/brand/badge-96.png', data: { term: id } };
+    const opts = { body: bodyText.slice(0, 140), tag: 'kite-' + id, renotify: true, silent: pref.mode === 'banner', icon: '/brand/app-192.png', badge: '/brand/badge-96.png', data: { term: id } };
     try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) return reg.showNotification(title, opts); } catch {}
     try { const n = new Notification(title, opts); n.onclick = () => { window.focus(); openAgent(id); n.close(); }; } catch {}
   }
@@ -545,7 +545,7 @@
       const u = new SpeechSynthesisUtterance(text); u.lang = CI18N.lang === 'de' ? 'de-DE' : 'en-US'; u.onend = () => { rb.textContent = CT('rm.cu.read'); };
       speechSynthesis.speak(u); rb.textContent = CT('rm.cu.stopRead');
     };
-    R.awayAt = Date.now(); try { localStorage.chorusAwayAt = String(R.awayAt); } catch {}
+    R.awayAt = Date.now(); try { localStorage.kiteAwayAt = String(R.awayAt); } catch {}
   }
 
   // ── save as skill ──
@@ -603,7 +603,7 @@
   };
   // away and back: offer a summary after a few minutes
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'hidden') { R.awayAt = Date.now(); try { localStorage.chorusAwayAt = String(R.awayAt); } catch {} }
+    if (document.visibilityState === 'hidden') { R.awayAt = Date.now(); try { localStorage.kiteAwayAt = String(R.awayAt); } catch {} }
     else if (top && R.awayAt && Date.now() - R.awayAt > 3 * 60e3 && agents().length) top.querySelector('#rmCatch').hidden = false;
   });
   // a tapped notification opens exactly that agent

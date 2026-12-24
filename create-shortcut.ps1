@@ -1,8 +1,8 @@
-# Creates "Chorus" shortcuts on the Desktop and in the Start menu (opens as an app window).
+# Creates "Kite" shortcuts on the Desktop and in the Start menu (opens as an app window).
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $sh = New-Object -ComObject WScript.Shell
 foreach ($target in @([Environment]::GetFolderPath('Desktop'), "$env:APPDATA\\Microsoft\\Windows\\Start Menu\\Programs")) {
-  $lnk = $sh.CreateShortcut("$target\\Chorus.lnk")
+  $lnk = $sh.CreateShortcut("$target\\Kite.lnk")
   $lnk.TargetPath = 'powershell.exe'
   $lnk.Arguments = "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$dir\\app-windows.ps1`""
   $lnk.WorkingDirectory = $dir
@@ -10,4 +10,4 @@ foreach ($target in @([Environment]::GetFolderPath('Desktop'), "$env:APPDATA\\Mi
   $lnk.WindowStyle = 7
   $lnk.Save()
 }
-Write-Host 'Shortcuts created: Desktop and Start menu -> Chorus' -ForegroundColor Green
+Write-Host 'Shortcuts created: Desktop and Start menu -> Kite' -ForegroundColor Green

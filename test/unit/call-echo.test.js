@@ -1,10 +1,10 @@
 'use strict';
-/* Chorus hearing itself (lib/call.js echoOf). The first real Element call (2026-11-13) came back with the question as the "answer":
-   the phone sent Chorus's voice back. Echo is dropped; an answer that repeats a few words of the question is not. */
+/* Kite hearing itself (lib/call.js echoOf). The first real Element call (2026-11-13) came back with the question as the "answer":
+   the phone sent Kite's voice back. Echo is dropped; an answer that repeats a few words of the question is not. */
 const test = require('node:test'), assert = require('node:assert');
 const { echoOf } = require('../../lib/call.js')._words;
-const Q = 'Hallo, hier ist Chorus. Claude Code fragt: Zweiter Testanruf über Element. Wenn du mich hörst, sag kurz, wie die Verbindung klingt.';
-const Q2 = 'Hallo, hier ist Chorus. Claude Code fragt: Die Tests laufen durch. Soll ich die Version jetzt veröffentlichen?';
+const Q = 'Hallo, hier ist Kite. Claude Code fragt: Zweiter Testanruf über Element. Wenn du mich hörst, sag kurz, wie die Verbindung klingt.';
+const Q2 = 'Hallo, hier ist Kite. Claude Code fragt: Die Tests laufen durch. Soll ich die Version jetzt veröffentlichen?';
 
 test('its own words coming back are echo, also as the speech model mangles them', () => {
   assert.ok(echoOf('Hier ist Korus Close. Wenn du mich hörst, sag kurz, wie die Verbindung klingt.', [Q]));

@@ -1,4 +1,4 @@
-/* Chorus v5: fullscreen focus mode for one terminal + green "new reply" dots everywhere. */
+/* Kite v5: fullscreen focus mode for one terminal + green "new reply" dots everywhere. */
 (() => {
 'use strict';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];

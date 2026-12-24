@@ -1,6 +1,6 @@
-/* Chorus Kite (lib/pilot.js): talk, and Claude works your PC live. The button next to "Call Chorus" turns it on (or Ctrl+Alt+Space
+/* PC control by voice (lib/pilot.js): talk, and Claude works your PC live. The button next to "Call Kite" turns it on (or Ctrl+Alt+Space
    anywhere); the call card then shows Fast/Work and Voice/Text and takes typed commands too. The card at the top of the screen
-   (drawn by lib/computer.cs) shows the same while Chorus is in the background. Settings → Kite: the models and the keys.
+   (drawn by lib/computer.cs) shows the same while Kite is in the background. Settings → PC control: the models and the keys.
    Uses public/call.js (window.BFCall) for the microphone and the voice. */
 'use strict';
 (function () {
@@ -26,7 +26,7 @@ function mount() {
   if (V.btn) return true;
   const side = document.querySelector('.cl-side'), panel = document.getElementById('clPanel');
   if (!side || !panel) return false;
-  V.btn = h('button', { type: 'button', class: 'cl-ear pl-btn', id: 'plGo', 'aria-pressed': 'false', html: IC + '<span class="sx-lbl">Kite</span>', onclick: toggle });
+  V.btn = h('button', { type: 'button', class: 'cl-ear pl-btn', id: 'plGo', 'aria-pressed': 'false', html: IC + '<span class="sx-lbl">PC control</span>', onclick: toggle });
   side.append(V.btn);
   V.bar = h('div', { class: 'pl-bar', id: 'plBar', html: `
     <div class="pl-seg" role="group" aria-label="Mode"><i class="pl-thumb"></i><button type="button" data-mode="fast" title="Fast: quick hands, short answers, good for games (Ctrl+Alt+M)">Fast</button><button type="button" data-mode="work" title="Work: careful, checks every step (Ctrl+Alt+M)">Work</button></div>
@@ -46,19 +46,19 @@ function paint() {
   if (!V.btn) return;
   const x = V.info || {}, s = x.settings || {}, on = !!x.on;
   V.btn.classList.toggle('on', on); V.btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  V.btn.title = on ? 'Kite is on · click to stop' + (x.keys ? ' (' + x.keys.toggle + ')' : '') : 'Kite: talk, and Claude works your PC' + (x.keys ? ' · ' + x.keys.toggle : '');
+  V.btn.title = on ? 'PC control is on · click to stop' + (x.keys ? ' (' + x.keys.toggle + ')' : '') : 'PC control: talk, and Claude works your PC' + (x.keys ? ' · ' + x.keys.toggle : '');
   V.bar.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', (s.mode || 'fast') === b.dataset.mode));
   V.bar.querySelectorAll('[data-voice]').forEach(b => b.classList.toggle('on', (s.voice !== false) === (b.dataset.voice === '1')));
   V.bar.querySelectorAll('.pl-seg').forEach(g => { const i = [...g.querySelectorAll('button')].findIndex(b => b.classList.contains('on')); g.dataset.i = String(Math.max(0, i)); }); // the thumb slides there
   if (x.error && !on) V.btn.title = x.error;
 }
 
-/* Settings → Kite */
+/* Settings → PC control */
 function settings() {
   const wrap = document.querySelector('#view-settings .wrap');
   if (!wrap) return false; if (document.getElementById('plSet')) return true;
-  const el = h('div', { class: 'panel', id: 'plSet', html: `<h3>Kite</h3>
-    <p class="muted sm">Talk, and Claude works your PC live: it sees the screen, moves your real mouse pointer, types, and talks back. Turn it on with <b>Kite</b> in the sidebar, by writing <b>“kontrolliere meinen PC”</b> or <b>“Kite”</b> in the Helper, or with <b>Ctrl+Alt+Space</b> anywhere. The first time each session a window asks you; <b>Esc</b> stops everything, and moving the mouse pauses what it is doing. A card at the top of the screen shows what it heard, says and does.</p>
+  const el = h('div', { class: 'panel', id: 'plSet', html: `<h3>PC control</h3>
+    <p class="muted sm">Talk, and Claude works your PC live: it sees the screen, moves your real mouse pointer, types, and talks back. Turn it on with <b>PC control</b> in the sidebar, by writing or saying <b>“take over my PC”</b> or <b>“kontrolliere meinen PC”</b> to the Helper, or with <b>Ctrl+Alt+Space</b> anywhere. The first time each session a window asks you; <b>Esc</b> stops everything, and moving the mouse pauses what it is doing. A card at the top of the screen shows what it heard, says and does.</p>
     <label class="toggle"><input type="checkbox" id="plKeys"><span class="track"></span><span><b>Keyboard shortcuts</b><br><span class="muted sm">Ctrl+Alt+Space on/off, Ctrl+Alt+M Fast or Work, Ctrl+Alt+V Voice or Text (left Alt; AltGr keeps working as usual).</span></span></label>
     <div class="cl-grid">
       <label class="field"><span>Fast mode model</span><select id="plFast"></select></label>
@@ -83,7 +83,7 @@ if (typeof onMsg === 'function') { const prev = onMsg; onMsg = function (m) { pr
 if (typeof go === 'function') { const prevGo = go; go = function (v) { prevGo(v); if (v === 'settings') { settings(); load(); } }; }
 const prevPal = window.BFPaletteExtra;
 window.BFPaletteExtra = () => [...(typeof prevPal === 'function' ? prevPal() : []),
-  { g: 'Actions', label: V.info && V.info.on ? 'Stop Kite' : 'Start Kite', hint: 'Claude works your PC while you talk', run: toggle }];
+  { g: 'Actions', label: V.info && V.info.on ? 'Stop PC control' : 'Start PC control', hint: 'Claude works your PC while you talk', run: toggle }];
 let tries = 0;
 const boot = setInterval(() => {
   const a = mount(), b = settings();

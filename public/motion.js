@@ -5,12 +5,12 @@
    - In the desktop app also: start in full screen, and "save memory in the background" (desktop/main.js). */
 (function () {
   'use strict';
-  const doc = document.documentElement, D = window.chorusDesktop || null;
-  const de = /^de\b/i.test((() => { try { return localStorage.chorusLang || navigator.language || ''; } catch { return navigator.language || ''; } })());
+  const doc = document.documentElement, D = window.kiteDesktop || null;
+  const de = /^de\b/i.test((() => { try { return localStorage.kiteLang || navigator.language || ''; } catch { return navigator.language || ''; } })());
   const t = (d, e) => de ? d : e;
   doc.classList.add('fx'); doc.classList.remove('calm');
   // what the removed switches kept on this device (animations off, background animations off, fluid motion, glass rim)
-  for (const k of ['chorusFx', 'bfCalm', 'bfGoo', 'bfGlassRefract']) { try { localStorage.removeItem(k); } catch {} }
+  for (const k of ['kiteFx', 'bfCalm', 'bfGoo', 'bfGlassRefract']) { try { localStorage.removeItem(k); } catch {} }
 
   let desk = { fs: null, bg: null }; // what the desktop app says: { on, atStart }, { sleep, asleep, after }
   function settings() {
@@ -19,11 +19,11 @@
     const tg = (id, title, sub) => `<label class="toggle"><input type="checkbox" id="${id}"><span class="track"></span><span><b>${title}</b><br><span class="muted sm">${sub}</span></span></label>`;
     const panel = document.createElement('div'); panel.className = 'panel'; panel.id = 'lmPanel';
     panel.innerHTML = `<h3>${t('Start und Fenster', 'Start and window')}</h3>
-      ${tg('lmIntro', t('Startanimation', 'Start animation'), t('Das Logo setzt sich beim Öffnen zusammen, drei Sekunden lang.', 'The logo comes together when Chorus opens, for three seconds.'))}
+      ${tg('lmIntro', t('Startanimation', 'Start animation'), t('Das Logo setzt sich beim Öffnen zusammen, drei Sekunden lang.', 'The logo comes together when Kite opens, for three seconds.'))}
       <div class="row" style="margin:-4px 0 10px 52px"><button class="btn sm" type="button" id="lmIntroPlay">${t('Jetzt abspielen', 'Play it now')}</button></div>
       <div id="lmDesk" hidden>
       ${tg('lmFs', t('Im Vollbild starten', 'Start in full screen'), t('Ohne Titelleiste und Taskleiste. F11 wechselt jederzeit zum Fenster und zurück.', 'No title bar, no taskbar. F11 switches to a window and back at any time.'))}
-      ${tg('lmSleep', t('Im Hintergrund Speicher sparen', 'Save memory in the background'), t('Fünf Minuten nachdem Chorus im Tray verschwunden ist, wird die Oberfläche entladen: einige hundert MB weniger. Terminals und Agenten laufen weiter und sind beim Öffnen wieder da. Solange pausieren „Hey Chorus“, Desktop-Benachrichtigungen und Desktop-Timer.', 'Five minutes after Chorus went to the tray, its interface is unloaded: a few hundred MB less. Terminals and agents run on and are back when you open it. Meanwhile “Hey Chorus”, desktop notifications and desktop timers pause.'))}
+      ${tg('lmSleep', t('Im Hintergrund Speicher sparen', 'Save memory in the background'), t('Fünf Minuten nachdem Kite im Tray verschwunden ist, wird die Oberfläche entladen: einige hundert MB weniger. Terminals und Agenten laufen weiter und sind beim Öffnen wieder da. Solange pausieren „Hey Kite“, Desktop-Benachrichtigungen und Desktop-Timer.', 'Five minutes after Kite went to the tray, its interface is unloaded: a few hundred MB less. Terminals and agents run on and are back when you open it. Meanwhile “Hey Kite”, desktop notifications and desktop timers pause.'))}
       </div>
       <p class="muted sm">${t('Sofort gespeichert, auf diesem Gerät.', 'Saved right away, on this device.')}</p>`;
     const first = wrap.querySelector('.panel'); if (first) first.after(panel); else wrap.prepend(panel);

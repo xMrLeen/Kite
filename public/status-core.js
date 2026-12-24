@@ -1,4 +1,4 @@
-/* Chorus agent status, read from the terminal screen (public/status.js draws it everywhere; test/unit/status-core.test.js).
+/* Kite agent status, read from the terminal screen (public/status.js draws it everywhere; test/unit/status-core.test.js).
    One set of states for desktop, phone, inbox and notifications:
      needs   – "Braucht dich": a permission/choice prompt or a y/n question is waiting
      working – "Arbeitet":    the agent shows its own busy line (esc to interrupt) or output is streaming

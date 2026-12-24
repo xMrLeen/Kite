@@ -2,14 +2,14 @@
    - Colour: Orange (the standard), Blue, Teal, Green, Rose or Silver (html[data-accent]). The accent, the icon tints, the lights
      behind the app, the logo and the start animation all follow it.
    - Dark / Light / System (follows Windows).
-   html.light and data-accent are set before the first frame by the inline script in index.html; a device that used Chorus before
+   html.light and data-accent are set before the first frame by the inline script in index.html; a device that used Kite before
    colours existed got blue there, a new one starts in orange.
    - The palette tokens keep their old names (--honey is the accent, --sage/--clay/--slate/--rose tint the icons), so every
      stylesheet follows. Stylesheets that write an old palette as fixed rgb() are turned into the variables once at start.
-   Settings → General → Appearance, and the command palette. Kept on this device (localStorage chorusTheme {accent, mode}). */
+   Settings → General → Appearance, and the command palette. Kept on this device (localStorage kiteTheme {accent, mode}). */
 (function () {
   'use strict';
-  const KEY = 'chorusTheme', root = document.documentElement;
+  const KEY = 'kiteTheme', root = document.documentElement;
   const DEF = { mode: 'dark', accent: 'orange' };
   const MODES = [['dark', 'Dark'], ['light', 'Light'], ['system', 'System']];
   // name, label, the swatch (the dark accent and the logo's second colour, as in theme.css)

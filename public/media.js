@@ -6,12 +6,12 @@
      A volume slider for that player alone (its entry in Windows' volume mixer; a browser's is the whole browser's): drag, wheel,
      arrow keys; the speaker mutes it. Lyrics for what plays: public/lyrics.js (it adds its button to this card).
    - Discord: a mute button next to the music, once mute control is connected (Settings → General → Discord; lib/discord.js).
-   - While you dictate (Chorus Voice): Discord mutes you and the music pauses, and both come back afterwards, but only what this
+   - While you dictate (Kite Voice): Discord mutes you and the music pauses, and both come back afterwards, but only what this
      changed (you muted yourself before? you stay muted). Each can be switched off.
    Preferences are kept on this device (localStorage). */
 'use strict';
 (function () {
-const KEY = 'chorusMedia', DEF = { card: true, holdMusic: true, holdDiscord: true };
+const KEY = 'kiteMedia', DEF = { card: true, holdMusic: true, holdDiscord: true };
 let P = DEF; try { P = { ...DEF, ...JSON.parse(localStorage[KEY] || '{}') }; } catch {}
 const save = () => { try { localStorage[KEY] = JSON.stringify(P); } catch {} };
 const SV = p => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + '</svg>';
@@ -64,7 +64,7 @@ function mount() {
   card.querySelector('#mzPrev').onclick = () => cmd('prev');
   card.querySelector('#mzNext').onclick = () => cmd('next');
   card.querySelector('#mzArt').onclick = () => cmd('open');
-  card.querySelector('#mzSrc').onclick = () => { // the next player; after the last one Chorus follows what plays again
+  card.querySelector('#mzSrc').onclick = () => { // the next player; after the last one Kite follows what plays again
     const list = (M && M.sources) || []; if (list.length < 2) return;
     const i = list.findIndex(x => x.id === M.appId), next = M.pinned && i === list.length - 1 ? null : list[(i + 1) % list.length];
     cmd('source', { id: next ? next.id : '' });
@@ -156,7 +156,7 @@ function volSend(v) { // one request at a time, and the last value always gets t
 let volOld = 0; // a server from before the slider (the app was not restarted yet) answers "Unknown command"
 function volErr(e) {
   if (!/unknown command/i.test(e.message)) return toast(e.message, 'bad');
-  if (Date.now() - volOld > 10000) { volOld = Date.now(); toast('The volume slider works after one Chorus restart (tray → Quit, then start Chorus)', 'bad'); }
+  if (Date.now() - volOld > 10000) { volOld = Date.now(); toast('The volume slider works after one Kite restart (tray → Quit, then start Kite)', 'bad'); }
 }
 function volSet(v) {
   v = Math.max(0, Math.min(100, Math.round(v)));

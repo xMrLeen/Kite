@@ -1,21 +1,21 @@
-# Hosting Chorus on a Raspberry Pi
+# Hosting Kite on a Raspberry Pi
 
-Chorus gives whoever signs in a shell on the machine. Treat it like SSH: only expose it with TLS,
+Kite gives whoever signs in a shell on the machine. Treat it like SSH: only expose it with TLS,
 an allow-list of accounts (SETUP-AUTH.md), and ideally a second lock in front (Cloudflare Access or Tailscale).
 
 ## Settings
 
 | Variable | Default | Purpose |
 |---|---|---|
-| `CHORUS_HOST` / `HOST` | `0.0.0.0` | Address to listen on. **Use `127.0.0.1` behind a tunnel or proxy.** |
-| `CHORUS_PORT` / `PORT` | `7777` | Port |
-| `CHORUS_PUBLIC_URL` | (none) | The https address people open. OAuth callbacks, the allowed origin and pairing links come from it. |
-| `CHORUS_TRUST_PROXY` | off | `1` trusts a proxy on this machine (cloudflared, Caddy, nginx). Or give a list of proxy IPs. The client IP and `https` are then read from `CF-Connecting-IP` / `X-Forwarded-For` / `X-Forwarded-Proto`. |
-| `CHORUS_CORS_ORIGINS` | (none) | Other origins that may call the API with cookies. Leave this empty. |
-| `CHORUS_LOCAL_SIGNIN` | on | `0` disables the local key (desktop app, `tools/signin-link.js`). |
-| `CHORUS_SESSION_DAYS` | `30` | Idle lifetime of a session |
-| `CHORUS_HOME` | `~/.chorus` | Data folder (config, encrypted keys, `chorus.env`) |
-| `GITHUB_*`, `GOOGLE_*`, `CHORUS_ALLOWED_USERS` | | See SETUP-AUTH.md |
+| `KITE_HOST` / `HOST` | `0.0.0.0` | Address to listen on. **Use `127.0.0.1` behind a tunnel or proxy.** |
+| `KITE_PORT` / `PORT` | `7777` | Port |
+| `KITE_PUBLIC_URL` | (none) | The https address people open. OAuth callbacks, the allowed origin and pairing links come from it. |
+| `KITE_TRUST_PROXY` | off | `1` trusts a proxy on this machine (cloudflared, Caddy, nginx). Or give a list of proxy IPs. The client IP and `https` are then read from `CF-Connecting-IP` / `X-Forwarded-For` / `X-Forwarded-Proto`. |
+| `KITE_CORS_ORIGINS` | (none) | Other origins that may call the API with cookies. Leave this empty. |
+| `KITE_LOCAL_SIGNIN` | on | `0` disables the local key (desktop app, `tools/signin-link.js`). |
+| `KITE_SESSION_DAYS` | `30` | Idle lifetime of a session |
+| `KITE_HOME` | `~/.kite` | Data folder (config, encrypted keys, `kite.env`) |
+| `GITHUB_*`, `GOOGLE_*`, `KITE_ALLOWED_USERS` | | See SETUP-AUTH.md |
 
 What the server does on its own:
 
@@ -33,7 +33,7 @@ What the server does on its own:
   - Every change needs a JSON body, which forces a CORS preflight.
   - The `Origin` / `Sec-Fetch-Site` check refuses requests from foreign sites.
 - CORS stays closed.
-- WebSockets accept only Chorus's own origin.
+- WebSockets accept only Kite's own origin.
 - `/agent-api` and the local key are refused for anything that came through a proxy.
 
 ## Install on the Pi
@@ -42,24 +42,24 @@ Use Raspberry Pi OS 64-bit and Node 20 or newer.
 
 ```sh
 sudo apt install -y git build-essential python3   # node-pty builds natively
-sudo useradd -m -s /bin/bash chorus
-sudo -iu chorus
-git clone <your repo> ~/chorus && cd ~/chorus && npm install --omit=dev
-mkdir -p ~/.chorus && nano ~/.chorus/chorus.env && chmod 600 ~/.chorus/chorus.env
+sudo useradd -m -s /bin/bash kite
+sudo -iu kite
+git clone <your repo> ~/kite && cd ~/kite && npm install --omit=dev
+mkdir -p ~/.kite && nano ~/.kite/kite.env && chmod 600 ~/.kite/kite.env
 ```
 
-`~/.chorus/chorus.env`:
+`~/.kite/kite.env`:
 
 ```ini
-CHORUS_HOST=127.0.0.1
-CHORUS_PORT=7777
-CHORUS_PUBLIC_URL=https://chorus.example.com
-CHORUS_TRUST_PROXY=1
+KITE_HOST=127.0.0.1
+KITE_PORT=7777
+KITE_PUBLIC_URL=https://kite.example.com
+KITE_TRUST_PROXY=1
 GITHUB_CLIENT_ID=...
 GITHUB_CLIENT_SECRET=...
 GOOGLE_CLIENT_ID=...
 GOOGLE_CLIENT_SECRET=...
-CHORUS_ALLOWED_USERS=you@example.com, github:yourlogin
+KITE_ALLOWED_USERS=you@example.com, github:yourlogin
 ```
 
 The Windows-only parts do nothing on Linux:
@@ -70,17 +70,17 @@ The Windows-only parts do nothing on Linux:
 
 ### systemd service
 
-`/etc/systemd/system/chorus.service`:
+`/etc/systemd/system/kite.service`:
 
 ```ini
 [Unit]
-Description=Chorus
+Description=Kite
 After=network-online.target
 Wants=network-online.target
 
 [Service]
-User=chorus
-WorkingDirectory=/home/chorus/chorus
+User=kite
+WorkingDirectory=/home/kite/kite
 ExecStart=/usr/bin/node server.js
 Restart=on-failure
 RestartSec=3
@@ -94,8 +94,8 @@ WantedBy=multi-user.target
 ```
 
 ```sh
-sudo systemctl daemon-reload && sudo systemctl enable --now chorus
-journalctl -u chorus -f        # shows the sign-in line and the callback URL
+sudo systemctl daemon-reload && sudo systemctl enable --now kite
+journalctl -u kite -f        # shows the sign-in line and the callback URL
 ```
 
 `ProtectSystem=strict` is not used here because the agents in the terminals need to write in the home folder.
@@ -105,17 +105,17 @@ journalctl -u chorus -f        # shows the sign-in line and the callback URL
 ```sh
 # install cloudflared (pkg.cloudflare.com), then:
 cloudflared tunnel login
-cloudflared tunnel create chorus
-cloudflared tunnel route dns chorus chorus.example.com
+cloudflared tunnel create kite
+cloudflared tunnel route dns kite kite.example.com
 ```
 
 `~/.cloudflared/config.yml`:
 
 ```yaml
-tunnel: chorus
-credentials-file: /home/chorus/.cloudflared/<tunnel-id>.json
+tunnel: kite
+credentials-file: /home/kite/.cloudflared/<tunnel-id>.json
 ingress:
-  - hostname: chorus.example.com
+  - hostname: kite.example.com
     service: http://127.0.0.1:7777
   - service: http_status:404
 ```
@@ -127,7 +127,7 @@ sudo cloudflared service install
 WebSockets work through the tunnel without extra settings. Cloudflare terminates TLS. In the Cloudflare dashboard:
 
 - SSL/TLS → set **Always Use HTTPS** and **Minimum TLS 1.2**.
-- Zero Trust → Access → add an application for `chorus.example.com` with a policy that allows only your email. Login methods are GitHub and Google.
+- Zero Trust → Access → add an application for `kite.example.com` with a policy that allows only your email. Login methods are GitHub and Google.
 
 ## Option B: Tailscale (private, only your devices)
 
@@ -136,9 +136,9 @@ curl -fsSL https://tailscale.com/install.sh | sh && sudo tailscale up
 sudo tailscale serve --bg 7777          # https://<pi>.<tailnet>.ts.net with a real certificate
 ```
 
-- Set `CHORUS_PUBLIC_URL=https://<pi>.<tailnet>.ts.net` and `CHORUS_TRUST_PROXY=1`.
+- Set `KITE_PUBLIC_URL=https://<pi>.<tailnet>.ts.net` and `KITE_TRUST_PROXY=1`.
 - Register that callback URL at GitHub and Google.
-- Only devices in your tailnet can reach Chorus at all.
+- Only devices in your tailnet can reach Kite at all.
 
 ## Option C: your own domain with Caddy (port 443 open)
 
@@ -147,7 +147,7 @@ Caddy gets and renews the certificate itself, and sends `X-Forwarded-For` / `-Pr
 `/etc/caddy/Caddyfile`:
 
 ```
-chorus.example.com {
+kite.example.com {
     encode gzip
     reverse_proxy 127.0.0.1:7777
 }
@@ -172,12 +172,12 @@ Open only ports 80 and 443, for example `sudo ufw allow 80,443/tcp && sudo ufw e
 
 ## Checklist
 
-- [ ] `CHORUS_HOST=127.0.0.1`. Chorus is not reachable on the LAN or the internet except through the proxy or tunnel.
-- [ ] `CHORUS_PUBLIC_URL` is `https://…` and `CHORUS_TRUST_PROXY=1`.
-- [ ] `CHORUS_ALLOWED_USERS` lists only you. The Google consent screen is in Testing with only you as test user.
-- [ ] `chmod 600 ~/.chorus/chorus.env ~/.chorus/config.json ~/.chorus/master.key`.
+- [ ] `KITE_HOST=127.0.0.1`. Kite is not reachable on the LAN or the internet except through the proxy or tunnel.
+- [ ] `KITE_PUBLIC_URL` is `https://…` and `KITE_TRUST_PROXY=1`.
+- [ ] `KITE_ALLOWED_USERS` lists only you. The Google consent screen is in Testing with only you as test user.
+- [ ] `chmod 600 ~/.kite/kite.env ~/.kite/config.json ~/.kite/master.key`.
 - [ ] A test sign-in from a foreign account is refused. The log says `refused sign-in`.
 - [ ] Optional second lock: Cloudflare Access or Tailscale.
-- [ ] `sudo apt upgrade` regularly. Update Chorus with `git pull && npm install --omit=dev && sudo systemctl restart chorus`.
+- [ ] `sudo apt upgrade` regularly. Update Kite with `git pull && npm install --omit=dev && sudo systemctl restart kite`.
 
 You can still sign in without OAuth: SSH into the Pi, run `node tools/signin-link.js`, and open the link it prints. It lasts 5 minutes and works once.

@@ -1,4 +1,4 @@
-/* Chorus v4: chat rename, voice overlay, tasks board, command palette */
+/* Kite v4: chat rename, voice overlay, tasks board, command palette */
 .chat-name{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:#8E8E93;font:inherit;font-size:13px;padding:2px 6px;margin-left:-6px;border-radius:7px;cursor:pointer;max-width:340px}
 .chat-name span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chat-name i{width:13px;height:13px;opacity:0;transition:opacity .15s}.chat-name i svg{width:13px;height:13px}

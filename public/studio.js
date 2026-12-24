@@ -1,4 +1,4 @@
-/* Studio look (public/studio.css): Chorus in the manner of NeuralAgent's desktop app, in Chorus's warm colours.
+/* Studio look (public/studio.css): Kite in the manner of NeuralAgent's desktop app, in Kite's warm colours.
    It is the one appearance, always on (html.sx, set by the inline script in index.html; no switch, no wallpaper). This file
    makes the warm ground behind the app, adds to the rail a search row, the workspaces and a pin that keeps it open, slides a
    thumb under the chosen tab / segment / page, gives the Helper its orb, lights cards where the pointer is, and adds the pin's
@@ -52,7 +52,7 @@
       nav.after(w);
     }
     const ear = $('.cl-ear', side);
-    if (ear && !$('.sx-lbl', ear)) { const l = document.createElement('span'); l.className = 'sx-lbl'; l.textContent = '“Hey Chorus”'; ear.appendChild(l); }
+    if (ear && !$('.sx-lbl', ear)) { const l = document.createElement('span'); l.className = 'sx-lbl'; l.textContent = '“Hey Kite”'; ear.appendChild(l); }
     if (nav && !$('.sx-ind', nav)) { const i = document.createElement('i'); i.className = 'sx-ind'; i.setAttribute('aria-hidden', 'true'); nav.prepend(i); nav.classList.add('sx-ind-on'); }
     wsList(); indices(); counts();
   }
@@ -126,7 +126,7 @@
   function helperHead() {
     const title = $('#view-helper>.topbar .title'); if (!title) return;
     let h = $('.sx-hhead', title);
-    if (!h) { h = document.createElement('div'); h.className = 'sx-hhead'; h.style.cssText = 'display:flex;align-items:center;gap:11px;margin-right:8px'; h.innerHTML = '<span class="sx-orb" aria-hidden="true"></span><div class="sx-hname"><b>Chorus</b><small></small></div>'; title.prepend(h); }
+    if (!h) { h = document.createElement('div'); h.className = 'sx-hhead'; h.style.cssText = 'display:flex;align-items:center;gap:11px;margin-right:8px'; h.innerHTML = '<span class="sx-orb" aria-hidden="true"></span><div class="sx-hname"><b>Kite</b><small></small></div>'; title.prepend(h); }
     const n = +(($('#termCount') || {}).textContent || 0) || 0;
     const s = n ? `Watching ${n} ${n === 1 ? 'terminal' : 'terminals'}` : 'Ready'; // English like the rest of the Helper page
     const sm = $('small', h); if (sm.textContent !== s) sm.textContent = s;
@@ -309,10 +309,10 @@
   /* ── start ── */
   doc.classList.add('sx'); doc.classList.remove('glass'); // no glass since 2026-12-14: public/flat.css is the look
   if (ls('sxPin') !== '0') doc.classList.add('sx-pin'); // open by default, like NeuralHub's sidebar; '0' = the user folded it
-  // what the removed appearance switches, wallpaper and the old start animation kept on this device (chorusBoot is the new start
+  // what the removed appearance switches, wallpaper and the old start animation kept on this device (kiteBoot is the new start
   // animation's on/off, public/intro.js)
-  for (const k of ['chorusStudio', 'sxWall', 'chorusGlass', 'chorusBootSound', 'chorusBootBuild']) { try { localStorage.removeItem(k); } catch {} }
-  try { sessionStorage.removeItem('chorusBootSeen'); } catch {}
+  for (const k of ['kiteStudio', 'sxWall', 'kiteGlass', 'kiteBootSound', 'kiteBootBuild']) { try { localStorage.removeItem(k); } catch {} }
+  try { sessionStorage.removeItem('kiteBootSeen'); } catch {}
   agentsView(); // now, before app.js boots: it opens the page the address names (#sxagents) only if it exists
   function start() {
     apply(); settings();

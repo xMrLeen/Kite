@@ -165,7 +165,7 @@ html.sx.light:not(#z):not(#y){
   #view-terminals .empty-art span::after{background:rgba(var(--l-w),.26);box-shadow:0 9px 0 0 rgba(var(--l-w),.13)}
 }
 
-/* ── the logo: the new mark (public/brand/mark.svg), painted in the chosen colour ── */
+/* ── the logo in one colour (public/brand/mark.svg), painted in the chosen colour ── */
 html :is(.logo,.brand .logo),html.glass :is(.logo,.brand .logo),html.sx:not(#z):not(#y) #app>.sidebar .brand .logo{
   background:linear-gradient(135deg,var(--logo2),var(--honey))!important;
   -webkit-mask:url(/brand/mark.svg) center/contain no-repeat;mask:url(/brand/mark.svg) center/contain no-repeat;

@@ -1,7 +1,7 @@
 {
-  "name": "chorus-desktop",
-  "version": "2.3.0",
-  "description": "Chorus as a local desktop app",
+  "name": "kite-desktop",
+  "version": "3.0.0",
+  "description": "Kite as a local desktop app",
   "license": "AGPL-3.0-only",
   "author": {
     "name": "Mr. Leen (xMrLeen)"
@@ -14,11 +14,11 @@
   },
   "devDependencies": {
     "electron": "^33.0.0",
-    "electron-builder": "^25.1.8"
+    "electron-builder": "^26.18.0"
   },
   "build": {
-    "appId": "app.chorus.desktop",
-    "productName": "Chorus",
+    "appId": "app.kite.desktop",
+    "productName": "Kite",
     "icon": "../public/brand/app-1024.png",
     "mac": {
       "icon": "../public/brand/app.icns"
@@ -30,7 +30,7 @@
     "extraResources": [
       {
         "from": "..",
-        "to": "chorus",
+        "to": "kite",
         "filter": [
           "server.js",
           "pty-bridge.py",
@@ -61,7 +61,7 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "include": "installer/installer.nsh",
-      "artifactName": "Chorus-Setup.exe"
+      "artifactName": "Kite-Setup.exe"
     }
   }
 }

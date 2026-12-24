@@ -2,7 +2,8 @@
 // Insights tests: Claude 5-hour window from local logs, plan budgets, Codex rate limits, today totals.
 const http = require('http'), os = require('os'), fs = require('fs'), path = require('path'), assert = require('assert');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-ins-'));
-process.env.CHORUS_HOME = HOME;
+process.env.KITE_HOME = HOME;
+process.env.KITE_MCP = '0'; // leave the MCP settings of your own Claude Code and Codex alone
 const { server } = require('../server.js');
 const blocks = require('../lib/insights.js')({ accountsView: () => ({}), usageReport: () => ({}), terms: new Map() })._blocks;
 let passed = 0; const ok = n => { passed++; console.log('  \x1b[32m✓\x1b[0m ' + n); };
@@ -26,7 +27,7 @@ const line = (ts, inp, out, model = 'claude-sonnet-4-5-20250929', id) => JSON.st
 
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const P = server.address().port;
-  let r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.CHORUS_HOME, 'local-signin.key'), 'utf8').trim() });
+  let r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.KITE_HOME, 'local-signin.key'), 'utf8').trim() });
   const cookie = ((r.headers['set-cookie'] || [])[0] || '').split(';')[0];
   r = await req(P, 'GET', '/api/insights'); assert.equal(r.status, 401); ok('insights require login');
   r = await req(P, 'POST', '/api/accounts/claude', { label: 'Work', activate: true }, cookie);

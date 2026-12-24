@@ -1,5 +1,5 @@
 'use strict';
-/* Chorus dashboard browser: the "Browser" tab in the dashboard next to the terminals.
+/* Kite dashboard browser: the "Browser" tab in the dashboard next to the terminals.
  * In the desktop app it is a real browser (Electron <webview>s with their own cookies, sound and fullscreen video; see desktop/main.js).
  * Several pages can be open at once: each has a tab, and "side by side" shows all of them, one under the other.
  * A normal browser tab or the phone cannot embed other sites, so there the shortcuts open a new tab instead. */
@@ -17,7 +17,7 @@ const IC = {
 const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fr = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content; };
 
-const PARTITION = 'persist:chorus-web'; // the same name as in desktop/main.js
+const PARTITION = 'persist:kite-web'; // the same name as in desktop/main.js
 const DESKTOP = /\bElectron\//.test(navigator.userAgent);
 let CAN = false; // a real browser is there: set in mount(), because Electron only defines <webview> once the page has been parsed
 const WIDTH = 520, MIN_WIDTH = 360, ROOM = 340; // ROOM: what the terminals always keep
@@ -62,7 +62,7 @@ function mount() {
         <div class="web-hero"><span class="web-orb">${IC.globe}</span><b>Browser</b><span>${CAN ? 'Look something up, check your usage or put a video on. You stay signed in between starts.' : 'Look something up or check your usage.'}</span></div>
         <button class="web-last" id="webLast" hidden></button>
         <div class="web-tiles">${START.map(s => `<button data-url="${E(s.url)}"><i class="wglyph" style="background:${s.bg};color:#fff">${E(s.glyph)}</i><span><b>${E(s.name)}</b><small>${E(s.sub)}</small></span></button>`).join('')}</div>
-        <p class="web-note">${CAN ? '' : DESKTOP ? 'Restart Chorus once to switch on the built-in browser. Until then, pages open in your default browser.' : 'Pages open in a new tab here. The built-in browser is part of the Chorus desktop app.'}</p>
+        <p class="web-note">${CAN ? '' : DESKTOP ? 'Restart Kite once to switch on the built-in browser. Until then, pages open in your default browser.' : 'Pages open in a new tab here. The built-in browser is part of the Kite desktop app.'}</p>
       </div>
     </div>
   </div>`));

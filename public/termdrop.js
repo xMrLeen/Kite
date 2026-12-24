@@ -1,5 +1,5 @@
 /* Drag and drop files onto a terminal, or paste a copied picture into it with Ctrl+V (lib/termdrop.js): each file is copied into that terminal's temp folder
-   (%TEMP%\chorus-drops\<terminal id>) and its path is pasted at the cursor, quoted when it has spaces, without Enter.
+   (%TEMP%\kite-drops\<terminal id>) and its path is pasted at the cursor, quoted when it has spaces, without Enter.
    Claude Code, Codex and the shells take it from there (a picture path becomes an image for Claude Code).
    The folder is deleted when the terminal is closed. */
 (function () {

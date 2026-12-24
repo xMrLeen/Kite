@@ -7,9 +7,9 @@
      destructiveCommand(cmd)   why a shell command is destructive, or null (no prose rules: `echo no; rm -rf x` counts).
      safeCommand(cmd)          true for commands that only check, read or build: fine to run without asking.
      safePermission(tool, in)  a permission prompt that may be answered "yes": read-only tools or a safe shell command.
-     verdict(prompt)           for a Chorus prompt (public/status-core.js parsePrompt): { tool, command, safe, destructive }.
+     verdict(prompt)           for a Kite prompt (public/status-core.js parsePrompt): { tool, command, safe, destructive }.
 
-   Chorus additions to the original: Windows/PowerShell forms (Remove-Item -Recurse, del /s, rd /s, Format-Volume, reg delete)
+   Kite additions to the original: Windows/PowerShell forms (Remove-Item -Recurse, del /s, rd /s, Format-Volume, reg delete)
    and read-only Windows commands (dir, type, Get-ChildItem, Get-Content, Select-String …). */
 (function (root, make) { if (typeof module === 'object' && module.exports) module.exports = make(); else root.NAGuard = make(); })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
@@ -152,7 +152,7 @@
     return false;
   }
 
-  /** the tool a Chorus prompt is about, from its title ("Bash command", "Edit file", "Read file", "Fetch", "Web search" …) */
+  /** the tool a Kite prompt is about, from its title ("Bash command", "Edit file", "Read file", "Fetch", "Web search" …) */
   function toolOf(title) {
     const t = String(title || '').trim().toLowerCase();
     if (/^(bash|shell)? ?command|^run\b|^execute\b|^allow (this )?(command|execution)/.test(t)) return 'Bash'; // Codex: "Allow command?"

@@ -1,5 +1,5 @@
 /* Sub-agents (lib/subagents.js, lib/agents-mcp.js):
-   - In "New terminal": one switch that gives Claude Code and Codex the chorus-agents tools, how many helpers a lead may have working at once,
+   - In "New terminal": one switch that gives Claude Code and Codex the kite-agents tools, how many helpers a lead may have working at once,
      which model the helpers run on, and which model a Claude Code / Codex opened here runs on (the lead only plans and hands out work,
      so it can be a cheaper model than its helpers).
    - In the workspace: the helpers are real terminals like any other, in their lead's workspace. The lead is on top and keeps most of the
@@ -53,7 +53,7 @@ function leadField() {
   leadWrap.hidden = !(tool === 'claude' || tool === 'codex') || !SA.set;
   if (leadWrap.hidden) return;
   leadWrap.querySelector('.sa-leadsel').replaceChildren(modelSelect(tool, SA.set.lead[tool], m => saveSet({ lead: { [tool]: m } })));
-  leadWrap.title = 'The model ' + TOOL[tool] + ' runs on when you open it in Chorus. Remembered.';
+  leadWrap.title = 'The model ' + TOOL[tool] + ' runs on when you open it in Kite. Remembered.';
 }
 const _rp = renderPresets;
 renderPresets = function () { const r = _rp.apply(this, arguments); leadField(); planLine(); return r; };
@@ -160,7 +160,7 @@ function paint() {
       tip = 'A sub-agent of “' + l.meta.name + '”. Runs on ' + (m || 'the default model of its CLI') + (a && a.task ? '.\n\nIts task: ' + a.task : '') + (a && a.result ? '\n\nResult: ' + a.result.split('\n').filter(s => s.trim() && !/^\s*#/.test(s)).slice(0, 4).join(' ') : '');
     } else if (mine.length) {
       const known = mine.filter(x => st.has(x.meta.id)), done = known.filter(x => st.get(x.meta.id).state === 'done').length;
-      t = 'lead · ' + label(m) + ' · ' + (!known.length ? mine.length + ' sub-agent' + (mine.length === 1 ? '' : 's') : done === mine.length ? 'all ' + done + ' done' : done + '/' + mine.length + ' done'); // after a restart Chorus no longer knows how far they got
+      t = 'lead · ' + label(m) + ' · ' + (!known.length ? mine.length + ' sub-agent' + (mine.length === 1 ? '' : 's') : done === mine.length ? 'all ' + done + ' done' : done + '/' + mine.length + ' done'); // after a restart Kite no longer knows how far they got
       tip = 'Plans and hands out work to its ' + mine.length + ' sub-agent' + (mine.length === 1 ? '' : 's') + ' below. Runs on ' + (m || 'the default model of its CLI');
     } else if (m) { t = label(m); tip = 'Runs on ' + m; }
     let c = p.saTag;

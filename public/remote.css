@@ -1,4 +1,4 @@
-/* Chorus phone remote, status pills, sheets and dictation (public/remote.js, status.js, dictate.js).
+/* Kite phone remote, status pills, sheets and dictation (public/remote.js, status.js, dictate.js).
    Dark first; the new surfaces follow the system's light mode too. Only transform and opacity move. Tap targets ≥ 44 px. */
 :root{
   --rm-needs:#EE8A4C;--rm-working:var(--honey,#E6B460);--rm-done:#7DC495;--rm-error:#E0695E;

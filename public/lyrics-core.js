@@ -1,22 +1,22 @@
-/* Lyrics for what plays on this computer, line by line in time with the song. Shared by the overlay in Chorus (public/lyrics.js) and
+/* Lyrics for what plays on this computer, line by line in time with the song. Shared by the overlay in Kite (public/lyrics.js) and
    the strip on the desktop (public/lyrics-float.html, lib/desktop-lyrics.js); each runs an engine of its own.
    - What plays: GET /api/media (lib/media.js, Windows' media controls); the position is carried forward between polls.
    - The words: LRCLIB (lrclib.net), a free, open lyrics database with a time stamp per line; no account, no key. Only the song's
-     title and artist go there. Answers are kept in localStorage (chorusLyricsCache), so a song is looked up once.
+     title and artist go there. Answers are kept in localStorage (kiteLyricsCache), so a song is looked up once.
    - A video's "Artist - Song (Official Video)" is taken apart; the length picks the right version among several.
    - Each line comes a little before its time stamp (prefs.lead, ½ s by default): the player's position is exact (Spotify's,
      measured: its reports are 1 ms apart from carrying the last one forward), but a line that only starts fading in when it is
-     sung reads as late. The words can also be nudged earlier/later per song (localStorage.chorusLyrics.offsets).
+     sung reads as late. The words can also be nudged earlier/later per song (localStorage.kiteLyrics.offsets).
    - The next line change is timed to the millisecond (a timer to it), not caught by a coarse tick.
    - Shown: only the line being sung, in white (2026-11-19, "one at a time, always white, what is sung right now"). The thing is a
      free object: drag it anywhere, pull its corner to scale it (prefs.fs, the font size in px).
-   window.ChorusLyrics: engine({ onState }) → { start, stop, nudge }, view(el, { onAct, where }) → { show, el, place, demo },
+   window.KiteLyrics: engine({ onState }) → { start, stop, nudge }, view(el, { onAct, where }) → { show, el, place, demo },
    prefs(), savePrefs(), fsOf(). */
 'use strict';
 (function () {
 const API = 'https://lrclib.net/api';
-const PKEY = 'chorusLyrics', CKEY = 'chorusLyricsCache';
-// lead: every line comes this many ms before its time stamp, so it is there (fade done) when it is sung, not after (Settings → Music → Chorus Lyrics)
+const PKEY = 'kiteLyrics', CKEY = 'kiteLyricsCache';
+// lead: every line comes this many ms before its time stamp, so it is there (fade done) when it is sung, not after (Settings → Music → Kite Lyrics)
 // fs: font size in px, set by pulling the corner or by the slider in Settings (null: from the older size s/m/l)
 const DEF = { on: true, where: 'app', size: 'm', fs: null, plate: true, pos: null, offsets: {}, lead: 500 };
 const leadOf = p => { const v = +p.lead; return Number.isFinite(v) ? Math.max(0, Math.min(3000, v)) : DEF.lead; };
@@ -205,12 +205,12 @@ const IC = {
 };
 function view(host, { onAct, where = 'app' } = {}) {
   host.classList.add('lyr');
-  host.innerHTML = `<div class="lyr-tools" role="toolbar" aria-label="Chorus Lyrics">
+  host.innerHTML = `<div class="lyr-tools" role="toolbar" aria-label="Kite Lyrics">
       <button type="button" class="lyr-b" data-a="earlier" title="Words earlier (¼ s)" aria-label="Words earlier">${IC.earlier}</button>
       <span class="lyr-off" aria-live="polite"></span>
       <button type="button" class="lyr-b" data-a="later" title="Words later (¼ s)" aria-label="Words later">${IC.later}</button>
-      <button type="button" class="lyr-b" data-a="where" title="${where === 'app' ? 'In front of every program (on the desktop)' : 'Back into Chorus'}" aria-label="${where === 'app' ? 'Show in front of every program' : 'Back into Chorus'}">${where === 'app' ? IC.desk : IC.back}</button>
-      <button type="button" class="lyr-b" data-a="off" title="Hide Chorus Lyrics" aria-label="Hide Chorus Lyrics">${IC.x}</button>
+      <button type="button" class="lyr-b" data-a="where" title="${where === 'app' ? 'In front of every program (on the desktop)' : 'Back into Kite'}" aria-label="${where === 'app' ? 'Show in front of every program' : 'Back into Kite'}">${where === 'app' ? IC.desk : IC.back}</button>
+      <button type="button" class="lyr-b" data-a="off" title="Hide Kite Lyrics" aria-label="Hide Kite Lyrics">${IC.x}</button>
     </div><div class="lyr-reel"><div class="lyr-now"></div><div class="lyr-note"></div><span class="lyr-size" title="Pull to make it bigger or smaller">${IC.size}</span></div>`;
   const now = host.querySelector('.lyr-now'), note = host.querySelector('.lyr-note'), offEl = host.querySelector('.lyr-off');
   const reel = host.querySelector('.lyr-reel');
@@ -244,7 +244,7 @@ function view(host, { onAct, where = 'app' } = {}) {
     if (jump) { p.style.transition = 'none'; p.classList.add('in'); void p.offsetWidth; p.style.transition = ''; }
     else { void p.offsetWidth; p.classList.add('in'); } // the reflow first, so it fades in (needs no animation frame)
   }
-  // a sample line, to place and size it while nothing plays (Settings → Chorus Lyrics); it stays while the mouse is on it
+  // a sample line, to place and size it while nothing plays (Settings → Kite Lyrics); it stays while the mouse is on it
   function demo(text, ms = 12000) {
     demoOn = true; clearTimeout(demoT);
     host.classList.add('on', 'demo'); host.classList.remove('paused');
@@ -294,5 +294,5 @@ function view(host, { onAct, where = 'app' } = {}) {
   return { show, el: host, place: () => fit(live()), demo };
 }
 
-window.ChorusLyrics = { engine, view, prefs, savePrefs, fsOf, FS_MIN, FS_MAX, parseLrc, cleanTitle, cleanArtist, queries, pick, keyOf, fold };
+window.KiteLyrics = { engine, view, prefs, savePrefs, fsOf, FS_MIN, FS_MAX, parseLrc, cleanTitle, cleanArtist, queries, pick, keyOf, fold };
 })();

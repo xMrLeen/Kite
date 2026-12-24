@@ -1,4 +1,4 @@
-/* Chorus connection layer (desktop and phone): rules in public/net-core.js.
+/* Kite connection layer (desktop and phone): rules in public/net-core.js.
    - every terminal chunk carries its offset: duplicates dropped, a reconnect continues from where it was (no reset, no flicker)
    - heartbeat every 5 s with the round trip as latency; a dead socket (phone woke up, Wi-Fi changed) is replaced at once
    - reconnect 0.5 → 8 s with jitter, and immediately when the app comes back to the front or the network returns
@@ -13,7 +13,7 @@
   const AGENTS = ['claude', 'codex', 'gemini', 'opencode', 'aider'];
 
   // ── the outbox ──
-  const KEY = 'chorusOutbox';
+  const KEY = 'kiteOutbox';
   const box = N.outbox({ onChange: list => { try { localStorage.setItem(KEY, JSON.stringify(box.toJSON())); } catch {} emit('outbox', list); } });
   try { box.load(JSON.parse(localStorage.getItem(KEY) || '[]')); } catch {}
   const open = () => S.ws && S.ws.readyState === 1;
@@ -22,7 +22,7 @@
     const p = S.panes.get(it.term), agent = p && AGENTS.includes(p.meta.preset);
     const multi = /\n/.test(it.text);
     const d = it.kind === 'keys' ? it.text : agent && multi ? '\x1b[200~' + it.text.replace(/\r?\n/g, '\n') + '\x1b[201~' : it.text.replace(/\r?\n/g, ' ');
-    if (!acks) { // a server from before message ids (Chorus not restarted yet): it would never ack, and a resend would type it twice
+    if (!acks) { // a server from before message ids (Kite not restarted yet): it would never ack, and a resend would type it twice
       const ws = S.ws; ws.send(JSON.stringify({ t: 'input', id: it.term, d }));
       if (it.kind !== 'keys') setTimeout(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ t: 'input', id: it.term, d: '\r' })); }, 150);
       setTimeout(() => box.ack(it.mid), 0); return true;

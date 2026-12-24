@@ -1,4 +1,4 @@
-/* The bomb itself, for the timers in Chorus (public/bomb.js) and on the desktop (public/bomb-float.js): its picture, its time,
+/* The bomb itself, for the timers in Kite (public/bomb.js) and on the desktop (public/bomb-float.js): its picture, its time,
    and the fuse, as long as the time that is left, with the spark at its end. Nothing else: no task list, no server. */
 'use strict';
 window.BombArt = (() => {
@@ -9,7 +9,7 @@ window.BombArt = (() => {
   const IC = {
     pause: SV('<path d="M9 6v12M15 6v12"/>'), play: SV('<path d="M8 5.5l10 6.5-10 6.5z"/>'), x: SV('<path d="M6 6l12 12M18 6L6 18"/>'), check: SV('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
     out: SV('<rect x="3" y="4" width="14" height="11" rx="2"/><path d="M13 20h8v-7M21 20l-6-6"/>'), // onto the desktop
-    in: SV('<rect x="7" y="9" width="14" height="11" rx="2"/><path d="M3 3l7 7M3 9V3h6"/>'), // back into Chorus
+    in: SV('<rect x="7" y="9" width="14" height="11" rx="2"/><path d="M3 3l7 7M3 9V3h6"/>'), // back into Kite
   };
   const left = b => b.state === 'run' ? Math.max(0, b.end - Date.now()) : b.state === 'pause' ? b.left : 0;
   const clock = ms => { const s = Math.ceil(ms / 1000), hh = s / 3600 | 0, mm = (s % 3600) / 60 | 0, ss = s % 60; return (hh ? hh + ':' + String(mm).padStart(2, '0') : mm) + ':' + String(ss).padStart(2, '0'); };

@@ -1,4 +1,4 @@
-/* Chorus Kite (public/pilot.js): the kite in the sidebar, and on the call card a floating kite, sliding Fast/Work and Voice/Text
+/* Kite (public/pilot.js): the kite in the sidebar, and on the call card a floating kite, sliding Fast/Work and Voice/Text
    switches and a round input. Calm motion (html.calm) keeps everything still. */
 .pl-btn svg{width:17px;height:17px;overflow:visible}
 .pl-btn .pl-ico{transform-box:fill-box;transform-origin:50% 40%;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}

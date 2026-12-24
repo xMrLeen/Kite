@@ -16,8 +16,8 @@ const raw = (line, extra = '') => new Promise(res => { // one request by hand: f
 });
 
 test('unreadable requests get an answer and the server lives on', async t => {
-  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'chorus-req-'));
-  const srv = spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', CHORUS_HOME: home, CHORUS_VOICE_PRELOAD: '0' }, stdio: 'ignore' });
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), 'kite-req-'));
+  const srv = spawn(process.execPath, [path.join(ROOT, 'server.js')], { cwd: ROOT, env: { ...process.env, PORT: String(PORT), HOST: '127.0.0.1', KITE_HOME: home, KITE_VOICE_PRELOAD: '0', KITE_MCP: '0' }, stdio: 'ignore' });
   let exited = false; srv.on('exit', () => { exited = true; });
   t.after(() => { try { srv.kill(); } catch {} try { fs.rmSync(home, { recursive: true, force: true }); } catch {} });
   for (let i = 0; i < 60; i++) { try { if ((await fetch('http://127.0.0.1:' + PORT + '/api/state')).ok) break; } catch {} await sleep(250); }

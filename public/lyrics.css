@@ -1,4 +1,4 @@
-/* Chorus Lyrics (public/lyrics-core.js): over Chorus (public/lyrics.js) and on the desktop (public/lyrics-float.html).
+/* Kite Lyrics (public/lyrics-core.js): over Kite (public/lyrics.js) and on the desktop (public/lyrics-float.html).
    One line, the one being sung, in white. It is a free object: with the mouse on it a thin frame shows, you drag it anywhere and
    pull its corner (.lyr-size) to scale it. Only then does it catch the mouse; everywhere else clicks go through. */
 .lyr{--ls:26px;position:fixed;z-index:880;pointer-events:none;color:#fff;text-align:right;font-family:"Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif;visibility:hidden;-webkit-user-select:none;user-select:none}
@@ -6,7 +6,7 @@
 .lyr[data-align="left"]{text-align:left}
 .lyr[data-align="center"]{text-align:center}
 
-/* the box: in Chorus as wide as the size asks for; on the desktop the window sets it (lyrics-float.html). Room for two lines. */
+/* the box: in Kite as wide as the size asks for; on the desktop the window sets it (lyrics-float.html). Room for two lines. */
 .lyr-reel{position:relative;box-sizing:border-box;width:min(calc(var(--ls) * 22),62vw);height:calc(var(--ls) * 3.3);border-radius:14px;font-size:var(--ls);opacity:0;
   transition:opacity .4s ease,background-color .18s,box-shadow .18s}
 .lyr.on .lyr-reel{opacity:1}

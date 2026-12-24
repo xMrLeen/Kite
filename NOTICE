@@ -1,4 +1,4 @@
-Chorus
+Kite
 Copyright (C) 2026 Mr. Leen (xMrLeen)
 
 This program is free software: you can redistribute it and/or modify it under
@@ -10,13 +10,13 @@ SPDX-License-Identifier: AGPL-3.0-only
 
 NeuralAgent
 -----------
-Parts of Chorus are ported from NeuralAgent
+Parts of Kite are ported from NeuralAgent
 https://github.com/LePro10/NeuralAgent
 Copyright (C) Leandro Probst, licensed under the GNU AGPL, version 3 only.
 
 These files were rewritten from Rust to JavaScript and changed in December 2026:
 
-  Chorus file                               NeuralAgent source
+  Kite file                               NeuralAgent source
   public/neuralagent/guard.js               crates/na-daemon/src/neural/guard.rs
   public/neuralagent/observe.js             crates/na-daemon/src/neural/observe.rs
   lib/neuralagent/catalog.js                crates/na-daemon/src/catalog.rs
@@ -29,7 +29,7 @@ Node.js (guard, observe), quoting of prompts for PowerShell (catalog).
 
 public/neuralagent/neuralagent.js follows an idea from NeuralAgent
 (quickAnswer.ts, attention.ts). lib/neuralagent/index.js and
-test/neuralagent-tests.js were written for Chorus. The look in
+test/neuralagent-tests.js were written for Kite. The look in
 public/studio.css and public/studio.js is modelled on NeuralAgent's desktop app.
 
 
@@ -71,6 +71,6 @@ own. Read them before you pass the models on.
 Names
 -----
 Claude, Codex, ChatGPT, Gemini, Discord, Matrix, Element, Spotify and other
-product names belong to their owners. Chorus is not affiliated with them. The
+product names belong to their owners. Kite is not affiliated with them. The
 small letter tiles in public/logos/ were drawn for this repository and are not
 the makers' logos.

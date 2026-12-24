@@ -5,12 +5,14 @@ node_modules/
 .env
 .env.*
 !.env.example
+kite.env
 chorus.env
 *.key
 *.pem
 .claude/
 
 # data
+.kite/
 .chorus/
 .bridgeforge/
 data/

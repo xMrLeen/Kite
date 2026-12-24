@@ -1,4 +1,4 @@
-/* Chorus v4: quiet close, chat rename, push-to-talk voice hotkey, task board, command palette, snippets, agent-done notifications */
+/* Kite v4: quiet close, chat rename, push-to-talk voice hotkey, task board, command palette, snippets, agent-done notifications */
 (() => {
 'use strict';
 const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -30,14 +30,14 @@ function injectSettings() {
   if (vm) vm.append(vb); else p.querySelector('.row.end').before(vb); // voice has its own panel in Settings
   ($('#voicePanel') || p).after(fr(`<div class="panel" id="dcPanel">
       <h3>Discord</h3>
-      <label class="toggle"><input type="checkbox" id="setDc"><span class="track"></span><span><b>Show Chorus in my Discord status</b><br><span class="muted sm">Friends see Chorus on your profile, with the card below.</span></span></label>
+      <label class="toggle"><input type="checkbox" id="setDc"><span class="track"></span><span><b>Show Kite in my Discord status</b><br><span class="muted sm">Friends see Kite on your profile, with the card below.</span></span></label>
       <div class="dcc" id="dcCard">
         <div class="dcc-head"><b>What friends see</b><span class="dcc-live" id="dccLive"></span></div>
         <div class="dcp" aria-live="polite">
           <div class="dcp-k">Playing</div>
           <div class="dcp-row">
             <div class="dcp-img" id="dcpImg"><img src="/brand/app-128.png" alt=""><i class="dcp-dot"></i></div>
-            <div class="dcp-txt"><b>Chorus</b><span id="dcpL1"></span><span id="dcpL2"></span><small id="dcpT"></small></div>
+            <div class="dcp-txt"><b>Kite</b><span id="dcpL1"></span><span id="dcpL2"></span><small id="dcpT"></small></div>
           </div>
           <div class="dcp-hover" id="dcpHover"></div>
         </div>
@@ -45,20 +45,20 @@ function injectSettings() {
           <button type="button" role="radio" data-st="minimal"><i><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></i><b>Minimal</b><small>just the vibe</small></button>
           <button type="button" role="radio" data-st="stats"><i><svg viewBox="0 0 24 24"><path d="M6 19V11M12 19V5M18 19v-5"/></svg></i><b>Stats</b><small>agents + tokens</small></button>
           <button type="button" role="radio" data-st="detailed"><i><svg viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h9"/></svg></i><b>Detailed</b><small>agents + tools</small></button>
-          <button type="button" role="radio" data-st="name"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></i><b>Just Chorus</b><small>only the name</small></button>
+          <button type="button" role="radio" data-st="name"><i><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/></svg></i><b>Just Kite</b><small>only the name</small></button>
           <button type="button" role="radio" data-st="custom"><i><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/></svg></i><b>Custom</b><small>pick each line</small></button>
         </div>
         <div class="dcc-pick">
           <label><span>Line 1</span><select data-k="line1"></select></label>
           <label><span>Line 2</span><select data-k="line2"></select></label>
           <label><span>On hover</span><select data-k="hover"></select></label>
-          <label><span>Timer</span><select data-k="timer"><option value="app">Since Chorus started</option><option value="agents">Since the first agent started</option><option value="off">No timer</option></select></label>
+          <label><span>Timer</span><select data-k="timer"><option value="app">Since Kite started</option><option value="agents">Since the first agent started</option><option value="off">No timer</option></select></label>
           <label class="dcc-party"><input type="checkbox" data-k="party"><span>Show “(1 of 58)” after line 2 while agents work</span></label>
         </div>
         <p class="muted sm">Changes save on their own; Discord updates within about 15 seconds. Folder names, prompts and output are never sent.</p>
       </div>
       <label class="field"><span>Discord Application ID</span><input id="setDcId" inputmode="numeric" placeholder="e.g. 1234567890123456789" spellcheck="false" autocomplete="off"></label>
-      <p class="muted sm" id="dcHelp">One-time setup: open <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers/applications</a>, click <b>New Application</b>, name it <b>Chorus</b>, and paste its <b>Application ID</b> here. Optional: under Rich Presence → Art Assets, upload the icon with the name <b>chorus</b>.</p>
+      <p class="muted sm" id="dcHelp">One-time setup: open <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">discord.com/developers/applications</a>, click <b>New Application</b>, name it <b>Kite</b>, and paste its <b>Application ID</b> here. Optional: under Rich Presence → Art Assets, upload the icon with the name <b>kite</b>.</p>
       <div class="row end"><span class="muted sm" id="dcState"></span><button class="btn primary sm" id="saveDc">Save</button></div>
     </div>`));
   $('#saveDc').onclick = async () => {
@@ -91,7 +91,7 @@ function fillSettings() {
   if ($('#setDc')) { $('#setDc').checked = s.discordPresence !== false; $('#setDcId').value = s.discordClientId || ''; dcState(); dcCardFill(s.discordCard); }
 }
 /* The Discord card editor: a style (or your own pick per line), a Discord-like preview drawn from /api/discord/preview, saved as you go. */
-const DCC_STATS = [['activity', 'What you’re doing'], ['agents', 'Agents · working'], ['working', 'Only who’s working'], ['tools', 'Which tools (Claude Code + Codex)'], ['tokens', 'Tokens today'], ['cost', 'Token value today ($)'], ['messages', 'Messages today'], ['version', 'Chorus version'], ['none', 'Nothing']];
+const DCC_STATS = [['activity', 'What you’re doing'], ['agents', 'Agents · working'], ['working', 'Only who’s working'], ['tools', 'Which tools (Claude Code + Codex)'], ['tokens', 'Tokens today'], ['cost', 'Token value today ($)'], ['messages', 'Messages today'], ['version', 'Kite version'], ['none', 'Nothing']];
 const DCC = { card: null, t: 0, poll: 0, act: null, at: 0 };
 function dcCardWire() {
   const box = $('#dcCard'); if (!box || box.dataset.wired) return; box.dataset.wired = '1';
@@ -136,7 +136,7 @@ function dcTimer() {
 }
 async function dcState() {
   const el = $('#dcState'); if (!el) return;
-  let d; try { d = await api('/api/discord'); } catch { el.textContent = 'Restart Chorus once to switch this on.'; return; }
+  let d; try { d = await api('/api/discord'); } catch { el.textContent = 'Restart Kite once to switch this on.'; return; }
   el.textContent = !d.enabled ? 'Off' : !d.hasId ? 'Waiting for an Application ID' : d.connected ? 'Connected' + (d.user ? ' as ' + d.user : '') + ' · ' + d.activity.details : (d.error || 'Connecting to Discord…');
   el.style.color = d.connected ? 'var(--green)' : '';
 }
@@ -231,10 +231,10 @@ function recordHK() {
   window.addEventListener('keydown', kd, true); window.addEventListener('mousedown', md, true);
 }
 function injectVoice() {
-  // Chorus Voice: a quiet panel. The wave follows the real microphone level (--mic, set by v2.js), the words appear once you stop.
+  // Kite Voice: a quiet panel. The wave follows the real microphone level (--mic, set by v2.js), the words appear once you stop.
   const wave = Array.from({ length: 36 }, (_, i) => `<i style="--k:${(0.35 + 0.65 * Math.sin(Math.PI * (i + 0.5) / 36) * (0.7 + 0.3 * Math.sin(i * 2.3))).toFixed(2)};--d:${(i * 73 % 360) / 360}"></i>`).join('');
   document.body.append(fr(`<div class="v4-voice cv" id="v4Voice" hidden>
-    <div class="cv-head"><span class="cv-brand">Chorus Voice</span><span class="cv-time" id="cvTime">0:00</span></div>
+    <div class="cv-head"><span class="cv-brand">Kite Voice</span><span class="cv-time" id="cvTime">0:00</span></div>
     <div class="cv-to"><span class="v4-vtitle" id="v4VTitle">Listening…</span><span class="v7-to" id="v4VTo"></span></div>
     <div class="cv-main"><button type="button" class="v4-orb" id="v4Orb" title="Stop and insert" aria-label="Stop and insert"><span class="cv-stop"></span><span class="v4-ring"></span></button><div class="cv-wave" aria-hidden="true">${wave}</div><span class="cv-busy">Writing it down…</span></div>
     <textarea id="v4VText" rows="2" placeholder="Speak now" readonly></textarea>
@@ -243,7 +243,7 @@ function injectVoice() {
   const cm = $('#cmdline'); if (cm) cm.setAttribute('data-hk', '');
   // the always-visible mic: sidebar card on desktop, floating button on phones
   const foot = $('.side-foot');
-  if (foot) foot.before(fr(`<button class="v6-talk" id="v6Talk" type="button"><span class="v6-talk-orb">${IC.mic}</span><span class="v6-talk-t"><b id="v6TalkT">Chorus Voice</b><small id="v6TalkS">to the active agent</small></span><kbd class="v4-hk">Ctrl+Space</kbd></button>`));
+  if (foot) foot.before(fr(`<button class="v6-talk" id="v6Talk" type="button"><span class="v6-talk-orb">${IC.mic}</span><span class="v6-talk-t"><b id="v6TalkT">Kite Voice</b><small id="v6TalkS">to the active agent</small></span><kbd class="v4-hk">Ctrl+Space</kbd></button>`));
   document.body.append(fr(`<button class="v6-fab" id="v6Fab" type="button" aria-label="Speak a prompt">${IC.mic}</button>`));
   for (const b of [$('#v6Talk'), $('#v6Fab')]) if (b) { b.onmousedown = e => e.preventDefault(); b.onclick = () => toggleVoice(); } // keep focus where it is, so dictation lands there
   setInterval(talkCard, 800);
@@ -290,7 +290,7 @@ function talkCard() {
   const c = $('#v6Talk'); if (!c) return;
   const st = V2().V && V2().V.st, getting = st && st.state === 'downloading';
   c.classList.toggle('rec', VK.active); $('#v6Fab').classList.toggle('rec', VK.active);
-  $('#v6TalkT').textContent = VK.active ? 'Listening…' : getting ? 'Setting up Chorus Voice' : 'Chorus Voice';
+  $('#v6TalkT').textContent = VK.active ? 'Listening…' : getting ? 'Setting up Kite Voice' : 'Kite Voice';
   const s = VK.active ? 'click to finish' : getting ? Math.round(st.progress * 100) + '% of the speech model' : targetLabel(pickTarget());
   $('#v6TalkS').textContent = s; c.title = VK.active || getting ? '' : 'Your voice goes ' + s;
 }
@@ -479,7 +479,7 @@ setInterval(() => {
     toast(name + ' is waiting for you (' + secs + ' s of work)', 'ok');
     p.el && p.el.classList.add('v4-attn'); setTimeout(() => p.el && p.el.classList.remove('v4-attn'), 6000);
     if (window.Notification && Notification.permission === 'granted' && (document.hidden || !document.hasFocus())) {
-      try { const n = new Notification('Chorus · ' + name, { body: 'Finished working or waiting for input (' + secs + ' s).', tag: 'bf-' + id, icon: '/brand/app-192.png', badge: '/brand/badge-96.png' }); n.onclick = () => { window.focus(); go('terminals'); setActive(id); n.close(); }; } catch {}
+      try { const n = new Notification('Kite · ' + name, { body: 'Finished working or waiting for input (' + secs + ' s).', tag: 'bf-' + id, icon: '/brand/app-192.png', badge: '/brand/badge-96.png' }); n.onclick = () => { window.focus(); go('terminals'); setActive(id); n.close(); }; } catch {}
     }
   }
 }, 2000);

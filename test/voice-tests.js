@@ -3,7 +3,8 @@
 const http = require('http'), os = require('os'), fs = require('fs'), path = require('path'), assert = require('assert'), crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-voice-'));
-process.env.CHORUS_HOME = HOME;
+process.env.KITE_HOME = HOME;
+process.env.KITE_MCP = '0'; // leave the MCP settings of your own Claude Code and Codex alone
 const { server } = require('../server.js');
 const voice = require('../lib/voice');
 let passed = 0; const ok = n => { passed++; console.log('  \x1b[32m✓\x1b[0m ' + n); };
@@ -29,8 +30,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   await new Promise(r => server.listen(0, '127.0.0.1', r));
   const P = server.address().port;
-  console.log('\nChorus voice tests\n');
-  let r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.CHORUS_HOME, 'local-signin.key'), 'utf8').trim() });
+  console.log('\nKite voice tests\n');
+  let r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.KITE_HOME, 'local-signin.key'), 'utf8').trim() });
   const cookie = ((r.headers['set-cookie'] || [])[0] || '').split(';')[0]; assert.ok(cookie);
 
   r = await req(P, 'GET', '/voice-worklet.js'); assert.equal(r.status, 200); ok('microphone worklet served');
@@ -42,7 +43,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   assert.equal(r.status, 400); assert.ok(r.json.error); ok('empty audio is refused');
 
   // a 16 kHz mono 16-bit WAV of a sentence with the words "unit test" and "login page"; no recording ships with the repository
-  const WAV = process.env.CHORUS_TEST_WAV || path.join(__dirname, 'fixtures', 'voice-en.wav');
+  const WAV = process.env.KITE_TEST_WAV || path.join(__dirname, 'fixtures', 'voice-en.wav');
   const speech = fs.existsSync(WAV) ? wavPcm(WAV) : null;
   if (r = await req(P, 'GET', '/api/voice', undefined, cookie), speech && r.json.state === 'ready') {
     r = await req(P, 'POST', '/api/voice/warm', {}, cookie); assert.equal(r.json.state, 'ready');
@@ -73,7 +74,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(400);
     assert.match((await v.transcribe(speech)).text, /unit test/i); assert.notEqual(v.pid, pid);
     v.stop(); ok('the speech engine restarts by itself after a crash');
-  } else skip(speech ? 'transcription tests skipped: the voice model is not downloaded (run “npm run voice:model”)' : 'transcription tests skipped: no recording (set CHORUS_TEST_WAV)');
+  } else skip(speech ? 'transcription tests skipped: the voice model is not downloaded (run “npm run voice:model”)' : 'transcription tests skipped: no recording (set KITE_TEST_WAV)');
 
   // the one-time download, against a small stand-in model
   const files = { 'tokens.txt': crypto.randomBytes(900), 'encoder.int8.onnx': crypto.randomBytes(300000) };

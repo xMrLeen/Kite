@@ -1,4 +1,4 @@
-/* Chorus: plain look. Loaded after every other stylesheet; takes out the glow, gradients and glass. */
+/* Kite: plain look. Loaded after every other stylesheet; takes out the glow, gradients and glass. */
 :root{
   --accent:#3B82F6;--accent2:#3B82F6;
   --grad:#3B82F6;--grad2:#3B82F6;

@@ -1,9 +1,9 @@
 # The helper behind lib/media.js: whatever plays on this computer, through Windows' own media controls (the panel the media keys use):
 # Spotify, a YouTube tab in Chrome/Edge/Firefox, VLC, any player that shows up there.
 # Which one: the one you chose (source <id>), else the one shown last while it still plays, else the one that plays, else the last one.
-# So a paused Spotify gives way to a video you start, and comes back when that tab is closed. Chorus' own sounds never count.
+# So a paused Spotify gives way to a video you start, and comes back when that tab is closed. Kite' own sounds never count.
 # Prints one JSON line whenever what plays changes ({t:'state'}), the cover once per song ({t:'art'}); reads one command per line on stdin.
-# Ends when stdin closes or the Chorus server ($parent) is gone.
+# Ends when stdin closes or the Kite server ($parent) is gone.
 param([int]$parent = 0)
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -25,7 +25,7 @@ $pending = $in.ReadLineAsync()
 $last = ''; $artKey = ''; $wantPlay = [DateTime]::MinValue; $running = $false; $runAt = [DateTime]::MinValue; $parentAt = [DateTime]::Now
 
 $pin = ''; $cur = '' # the source you chose; the source shown last
-function Sessions { @($mgr.GetSessions() | Where-Object { $_.SourceAppUserModelId -notmatch 'chorus' }) }
+function Sessions { @($mgr.GetSessions() | Where-Object { $_.SourceAppUserModelId -notmatch 'kite' }) }
 function Playing($s) { try { [string]$s.GetPlaybackInfo().PlaybackStatus -eq 'Playing' } catch { $false } }
 function AppName($id) {
   $i = [string]$id
@@ -87,7 +87,7 @@ function ProcNames($id) {
 function AppVol($s, [float]$level = -1, [int]$mute = -1) {
   if ($null -eq $script:volOk) { try { Add-Type -Path (Join-Path $PSScriptRoot 'appvol.cs'); $script:volOk = $true } catch { $script:volOk = $false; Say @{ t = 'error'; msg = 'Volume: ' + $_.Exception.Message } } }
   if (-not $script:volOk -or -not $s) { return $null }
-  $r = [ChorusAudio.AppVolume]::Apply([string[]](ProcNames $s.SourceAppUserModelId), $level, $mute)
+  $r = [KiteAudio.AppVolume]::Apply([string[]](ProcNames $s.SourceAppUserModelId), $level, $mute)
   if ($r[2] -lt 1) { return $null }
   @{ v = [int][Math]::Round($r[0] * 100); m = ($r[1] -gt 0) }
 }

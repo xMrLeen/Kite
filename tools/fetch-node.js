@@ -16,7 +16,7 @@ const get = async f => { const r = await fetch(BASE + f); if (!r.ok) throw new E
   execFileSync(path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe'), ['-xf', 'node.zip'], { cwd: vendor });
   fs.renameSync(path.join(vendor, m[2]), tools);
   fs.rmSync(path.join(vendor, 'node.zip'));
-  // agents installed with this npm go to the user's own folder, so a Chorus update does not remove them
+  // agents installed with this npm go to the user's own folder, so a Kite update does not remove them
   fs.writeFileSync(path.join(tools, 'node_modules', 'npm', 'npmrc'), 'prefix=${APPDATA}\\npm\n');
   console.log(m[2]);
 })().catch(e => { console.error(e.message); process.exit(1); });

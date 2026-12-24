@@ -1,5 +1,5 @@
-/* Flat: the one design system Chorus is drawn with since 2026-12-14. Loaded last (index.html), it sits over every older layer
-   (app, v2..v6, premium, plain, chorus, studio, theme, hub, mobile) and replaces their glass and studio appearance:
+/* Flat: the one design system Kite is drawn with since 2026-12-14. Loaded last (index.html), it sits over every older layer
+   (app, v2..v6, premium, plain, kite, studio, theme, hub, mobile) and replaces their glass and studio appearance:
    opaque solid surfaces, 1px borders, small radii, restrained shadows, one accent colour (the chosen one, --honey), no blur,
    no frosted translucency, no glows, no gradients, no aurora ground. Layout and behaviour stay as the older layers make them.
    index.html no longer sets html.glass, so glass.css and the liquid-glass rim of animations/fluid.js are off as well.
@@ -27,7 +27,7 @@ html.sx:not(#z):not(#y):not(#x):not(#w){
   --f-s1:4px;--f-s2:8px;--f-s3:12px;--f-s4:16px;--f-s5:20px;--f-s6:24px;
   --f-shadow:0 1px 2px rgba(0,0,0,.35);
   --f-shadow-pop:0 10px 28px -6px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.3);
-  --f-font:"DM Sans Chorus","DM Sans","Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  --f-font:"DM Sans Kite","DM Sans","Segoe UI Variable Text","Segoe UI",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
 
   /* the older layers' tokens, pointed at the flat ones, so whatever still uses them comes out solid */
   --sx-ground:var(--f-bg);
@@ -166,7 +166,7 @@ html.sx:not(#z):not(#y):not(#x):not(#w){
   &.rm #mbHome.scrolled .mb-hbar{background:var(--f-bg);box-shadow:0 1px 0 var(--f-border)}
   &.rm .mb-orb{width:60px;height:60px;border-radius:16px;background:var(--f-accent-soft);border:1px solid color-mix(in srgb,var(--f-accent) 30%,var(--f-border));box-shadow:none;animation:none}
   &.rm .mb-orb i{display:none}
-  &.rm .mb-orb::before{content:"";width:28px;height:28px;background:var(--f-accent);-webkit-mask:url(/brand/c.svg) center/contain no-repeat;mask:url(/brand/c.svg) center/contain no-repeat}
+  &.rm .mb-orb::before{content:"";width:30px;height:30px;background:var(--f-accent);-webkit-mask:url(/brand/mark.svg) center/contain no-repeat;mask:url(/brand/mark.svg) center/contain no-repeat}
   &.rm .cl-panel{background:var(--f-bg)}
   &.rm .cl-panel .cl-b{background:var(--f-hover)}
 
@@ -174,10 +174,10 @@ html.sx:not(#z):not(#y):not(#x):not(#w){
   :is(.sidebar,.main,.view,.topbar,.composer,.composer-box,.panel,.card,.modal-card,.popover,.toast,.insights){background-image:none}
 }
 
-/* ── the logo: the Chorus C with its prompt ">|", as vectors (public/brand/c.svg,
-   c-gt.svg, c-bar.svg; colour master chorus-c.svg). Every .logo (sidebar, sign-in, empty chats) is drawn by two layers:
-   ::before is the C in the text colour (white in dark, near-black in light), ::after the prompt in the chosen colour; in Orange
-   (dark and light) that is the logo's own orange. While an agent works (html.ag-working, status.js) only the cursor "|" blinks, like a terminal's.
+/* ── the logo: the kite, as vectors (public/brand/kite-sail.svg,
+   kite-wing.svg, kite-tail.svg; colour master kite.svg). Every .logo (sidebar, sign-in, empty chats) is drawn by two layers:
+   ::before is the sail in the text colour (white in dark, near-black in light), ::after wing and tail in the chosen colour; in Orange
+   (dark and light) that is the logo's own orange. While an agent works (html.ag-working, status.js) only the tail blinks, like a terminal's cursor.
    No gradient, glow, tilt or swell: the older rules for those (theme.css, brand.css, studio.css, breathe.css) are switched off
    here. One id more than the 3-id sidebar rule of theme.css, so these win. */
 html.sx:not(#z):not(#y):not(#x):not(#w){--f-logo:var(--f-accent)}
@@ -191,11 +191,11 @@ html.sx:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::after{
   width:auto!important;height:auto!important;margin:0!important;border-radius:0!important;box-shadow:none!important;opacity:1!important;
   transform:none!important;animation:none!important}
 html.sx:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::before{
-  background:var(--f-text)!important;-webkit-mask:url(/brand/c.svg) center/contain no-repeat;mask:url(/brand/c.svg) center/contain no-repeat}
+  background:var(--f-text)!important;-webkit-mask:url(/brand/kite-sail.svg) center/contain no-repeat;mask:url(/brand/kite-sail.svg) center/contain no-repeat}
 html.sx:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::after{
   background:var(--f-logo)!important;
-  -webkit-mask:url(/brand/c-gt.svg) center/contain no-repeat,url(/brand/c-bar.svg) center/contain no-repeat;
-  mask:url(/brand/c-gt.svg) center/contain no-repeat,url(/brand/c-bar.svg) center/contain no-repeat}
+  -webkit-mask:url(/brand/kite-wing.svg) center/contain no-repeat,url(/brand/kite-tail.svg) center/contain no-repeat;
+  mask:url(/brand/kite-wing.svg) center/contain no-repeat,url(/brand/kite-tail.svg) center/contain no-repeat}
 html.sx.ag-working:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::after{animation:fLogoCaret 1.06s steps(1,end) infinite!important}
 @keyframes fLogoCaret{50%{-webkit-mask-size:contain,0 0;mask-size:contain,0 0}}
 @media (prefers-reduced-motion:reduce){html.sx.ag-working:not(#z):not(#y):not(#x):not(#w) :is(.logo,.brand .logo)::after{animation:none!important}}

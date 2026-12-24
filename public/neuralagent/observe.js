@@ -1,5 +1,5 @@
 /* NeuralAgent observations, ported from LePro10/NeuralAgent crates/na-daemon/src/neural/observe.rs (AGPL-3.0-only; rewritten in JavaScript and changed in December 2026, see NOTICE).
-   What Chorus noticed about its agents, kept apart from any chat: a short log that folds repeats together, one-line
+   What Kite noticed about its agents, kept apart from any chat: a short log that folds repeats together, one-line
    descriptions of what a waiting agent asks, and "stuck" detection (working for 15 minutes without visible progress).
    Pure (test/unit/neuralagent-observe.test.js); browser: window.NAObserve, Node: require.
 

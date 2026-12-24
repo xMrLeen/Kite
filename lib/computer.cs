@@ -1,10 +1,10 @@
-// Claude controls the PC (lib/computer-mcp.js, the "chorus-computer" MCP server).
+// Claude controls the PC (lib/computer-mcp.js, the "kite-computer" MCP server).
 // One host for the whole Windows session: computer-mcp.js builds this file once into <DATA_DIR>\computer\host-<hash>.exe
-// (lib/computer.ps1 -Build) and starts it detached, so the control outlives each Claude turn (the Chorus Helper starts a new
+// (lib/computer.ps1 -Build) and starts it detached, so the control outlives each Claude turn (the Kite Helper starts a new
 // Claude process for every message). Claude sessions talk to it over a named pipe, one JSON object per line:
 // { id, op, key, ... } in, { id, ok, ... } or { ev: 'stop', why } out. Started by lib/computer.ps1 without arguments it serves
 // stdin/stdout instead (Claude sessions that still run the older computer-mcp.js).
-// - It asks first, in a window in Chorus' look: only a real click on "Ja, darf er" counts, never one sent by a program. The yes
+// - It asks first, in a window in Kite' look: only a real click on "Ja, darf er" counts, never one sent by a program. The yes
 //   belongs to that Claude session (its key) and stays until you press Esc: no time limit, and using the mouse yourself does
 //   not end it.
 // - It uses the real mouse pointer and moves it like a hand: a slight curve, speeding up and slowing down, real button presses,
@@ -29,7 +29,7 @@ using System.Web.Script.Serialization;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-namespace ChorusComputer {
+namespace KiteComputer {
   static class W {
     [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
     [DllImport("user32.dll")] public static extern bool SetProcessDpiAwarenessContext(IntPtr v);
@@ -66,7 +66,7 @@ namespace ChorusComputer {
     [StructLayout(LayoutKind.Sequential)] public struct INPUT { public uint Type; public UNION U; }
   }
 
-  // Chorus' colours. public/theme.js sends them (POST /api/subagents/computer/look -> <DATA_DIR>\computer-look.json) and
+  // Kite' colours. public/theme.js sends them (POST /api/subagents/computer/look -> <DATA_DIR>\computer-look.json) and
   // computer-mcp.js passes them along: { mode: dark|light|system, dark: { a, hi, on, two, n, s }, light: { ... } }
   // (a accent, hi its lighter step, on text on it, two the logo's second colour, n the tint of fills and lines, s the surface).
   // Without them: Orange, the standard, dark like the app.
@@ -158,15 +158,13 @@ namespace ChorusComputer {
         g.InterpolationMode = im;
       }
     }
-    // the app's mark (public/brand/mark.svg): a ring with a gap, one dot in orbit in the gap, a core; in the accent's gradient
+    // the app's logo (tools/mark-icons.js): a kite with a sail, a wing and a tail; the sail in the accent's lighter colour
     public static void Mark(Graphics g, float x, float y, float size, Color a, Color b) {
       float k = size / 64f;
-      using (LinearGradientBrush br = new LinearGradientBrush(new RectangleF(x, y, size, size), b, a, 45f))
-      using (Pen pen = new Pen(br, 8 * k)) {
-        pen.StartCap = LineCap.Round; pen.EndCap = LineCap.Round;
-        g.DrawArc(pen, x + 12 * k, y + 12 * k, 40 * k, 40 * k, -80f, -280f);
-        g.FillEllipse(br, x + (47.3f - 4.6f) * k, y + (19.1f - 4.6f) * k, 9.2f * k, 9.2f * k);
-        g.FillEllipse(br, x + (32 - 5.5f) * k, y + (32 - 5.5f) * k, 11 * k, 11 * k);
+      using (Brush sail = new SolidBrush(b)) using (Brush wing = new SolidBrush(a)) {
+        g.FillPolygon(sail, new[] { new PointF(x + 48.47f * k, y + 1.28f * k), new PointF(x + 15.49f * k, y + 48.37f * k), new PointF(x + 16.86f * k, y + 5.93f * k) });
+        g.FillPolygon(wing, new[] { new PointF(x + 51.32f * k, y + 3.28f * k), new PointF(x + 57.76f * k, y + 34.57f * k), new PointF(x + 18.34f * k, y + 50.37f * k) });
+        g.FillPolygon(wing, new[] { new PointF(x + 11.88f * k, y + 51.02f * k), new PointF(x + 17.09f * k, y + 54.66f * k), new PointF(x + 11.45f * k, y + 62.72f * k), new PointF(x + 6.24f * k, y + 59.08f * k) });
       }
     }
     public static readonly StringFormat Wrap = MakeWrap();
@@ -207,7 +205,7 @@ namespace ChorusComputer {
     }
   }
 
-  // "Claude moechte deinen PC steuern": Nein / Ja, darf er. Drawn like a Chorus card. Only a real click of yours counts (and only
+  // "Claude moechte deinen PC steuern": Nein / Ja, darf er. Drawn like a Kite card. Only a real click of yours counts (and only
   // from half a second after it appeared, so a click that was already on its way does not answer it); Esc = Nein.
   class Ask : Form {
     public bool? Answer;
@@ -578,7 +576,7 @@ namespace ChorusComputer {
     public void PlaceDoing(string t) { doing = t ?? ""; doingEnd = -1; }
   }
 
-  // Chorus Kite (lib/pilot.js): while you talk to Kite it sits at the top in the middle as the island (see Island): a small black
+  // Kite (lib/pilot.js): while you talk to Kite it sits at the top in the middle as the island (see Island): a small black
   // pill with the kite (it flutters while Kite works), "Kite is controlling your PC  Esc to cancel" and what it is doing at the right
   // end. Like the iPhone's Dynamic Island it opens up for a moment when there is news (what you said; the mode after Ctrl+Alt+M/V;
   // the keys when Kite starts) and closes again. What Kite answers goes in the bubble at its pointer (KiteCursor).
@@ -795,7 +793,7 @@ namespace ChorusComputer {
     static readonly Random rnd = new Random();
     static float phase; static bool wasBusy;
     static Mutex single;
-    // Chorus Kite: fast = no hand-like pauses (games, quick work); the card; its hotkeys (Ctrl + left Alt + Space / M / V, not AltGr)
+    // Kite: fast = no hand-like pauses (games, quick work); the card; its hotkeys (Ctrl + left Alt + Space / M / V, not AltGr)
     static volatile bool fast, hotkeys, ghost; // ghost: Kite's own pointer does the moving (KiteCursor), the real one only jumps in to click
     static KiteCursor kc;
     static PilotCard pilot; static bool pilotOn; static Look pilotLook = Look.From(null);

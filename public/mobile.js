@@ -1,4 +1,4 @@
-/* Chorus on the iPhone (public/mobile.css): the phone layout as an app of its own, on top of the phone remote (public/remote.js).
+/* Kite on the iPhone (public/mobile.css): the phone layout as an app of its own, on top of the phone remote (public/remote.js).
    - a tab bar: Agents · Helper · Call · Chat · More (Code, sessions, catch-up, notifications, connection, look, language, settings)
    - Agents is the home: every agent, grouped by workspace; workspace chips switch (hold one to rename or close it); what needs you first
    - an agent opens full screen with a back button (or a swipe from the left edge) to the overview; its composer stays at the bottom
@@ -20,38 +20,38 @@
 
   CI18N.add({
     en: {
-      'mb.agents': 'Agents', 'mb.helper': 'Helper', 'mb.call': 'Call Chorus', 'mb.chat': 'Chat', 'mb.more': 'More', 'mb.all': 'All', 'mb.newWs': 'New workspace', 'mb.back': 'Agents',
+      'mb.agents': 'Agents', 'mb.helper': 'Helper', 'mb.call': 'Call Kite', 'mb.chat': 'Chat', 'mb.more': 'More', 'mb.all': 'All', 'mb.newWs': 'New workspace', 'mb.back': 'Agents',
       'mb.needs': 'Need you', 'mb.working': 'Working', 'mb.done': 'Done', 'mb.ready': 'Ready', 'mb.error': 'Error',
       'mb.empty.t': 'No agents yet', 'mb.empty.b': 'Start Claude Code, Codex or a shell. Every agent shows up here with what it is doing, and you can answer it from here.',
       'mb.emptyWs.t': 'Nothing in {name} yet', 'mb.emptyWs.b': 'Start an agent in this workspace, or pick another one above.', 'mb.start': 'Start an agent',
       'mb.ws.open': 'Show this workspace', 'mb.ws.rename': 'Rename', 'mb.ws.new': 'New agent here', 'mb.ws.close': 'Close workspace', 'mb.ws.sure': 'Tap again: closes {n} agents', 'mb.ws.name': 'Name', 'mb.save': 'Save',
       'mb.ws.sub': 'Sub-agents', 'mb.ws.hold': 'Hold a workspace to rename or close it',
-      'mb.install.t': 'Put Chorus on your Home Screen', 'mb.install.b': 'Tap {share} below, then “Add to Home Screen”. Chorus then opens full screen like an app and can send you notifications.',
+      'mb.install.t': 'Put Kite on your Home Screen', 'mb.install.b': 'Tap {share} below, then “Add to Home Screen”. Kite then opens full screen like an app and can send you notifications.',
       'mb.catch': 'What happened while you were away?',
       'mb.m.tools': 'Tools', 'mb.m.code': 'Code', 'mb.m.sessions': 'Earlier sessions', 'mb.m.catch': 'Catch me up', 'mb.m.desk': 'Workspace grid',
       'mb.m.device': 'This iPhone', 'mb.m.device2': 'This device', 'mb.m.notify': 'Notifications', 'mb.m.conn': 'Connection', 'mb.m.look': 'Appearance', 'mb.m.lang': 'Language', 'mb.m.settings': 'All settings', 'mb.m.out': 'Sign out',
       'mb.look.dark': 'Dark', 'mb.look.light': 'Light', 'mb.look.system': 'Auto',
-      'mb.call.t': 'Talk with Chorus', 'mb.call.https': 'The iPhone only lets a page use the microphone over a secure (HTTPS) address. This one is {addr}.',
-      'mb.call.how': 'Open Chorus through its HTTPS address (for example Tailscale: run “tailscale serve 7777” on the computer, then open the https://….ts.net address here).',
-      'mb.call.ring': 'Ring my phone instead', 'mb.call.ringVia': 'Chorus rings you {where} and you talk there.', 'mb.call.ringing': 'Ringing your phone…', 'mb.call.none': 'Or set up Element or Discord in Settings → Calls: then Chorus can ring this phone like a real call.',
+      'mb.call.t': 'Talk with Kite', 'mb.call.https': 'The iPhone only lets a page use the microphone over a secure (HTTPS) address. This one is {addr}.',
+      'mb.call.how': 'Open Kite through its HTTPS address (for example Tailscale: run “tailscale serve 7777” on the computer, then open the https://….ts.net address here).',
+      'mb.call.ring': 'Ring my phone instead', 'mb.call.ringVia': 'Kite rings you {where} and you talk there.', 'mb.call.ringing': 'Ringing your phone…', 'mb.call.none': 'Or set up Element or Discord in Settings → Calls: then Kite can ring this phone like a real call.',
       'mb.move': 'Move to workspace', 'mb.moved': 'Moved to {name}', 'mb.folders': 'Recent folders', 'mb.minimize': 'Minimise', 'mb.mute': 'Mute', 'mb.unmute': 'Unmute', 'mb.openChat': 'Chat', 'mb.hang': 'End',
       'mb.offline': 'Your computer is not reachable', 'mb.retry': 'Try again',
     },
     de: {
-      'mb.agents': 'Agenten', 'mb.helper': 'Helper', 'mb.call': 'Chorus anrufen', 'mb.chat': 'Chat', 'mb.more': 'Mehr', 'mb.all': 'Alle', 'mb.newWs': 'Neuer Workspace', 'mb.back': 'Agenten',
+      'mb.agents': 'Agenten', 'mb.helper': 'Helper', 'mb.call': 'Kite anrufen', 'mb.chat': 'Chat', 'mb.more': 'Mehr', 'mb.all': 'Alle', 'mb.newWs': 'Neuer Workspace', 'mb.back': 'Agenten',
       'mb.needs': 'Brauchen dich', 'mb.working': 'Arbeiten', 'mb.done': 'Fertig', 'mb.ready': 'Bereit', 'mb.error': 'Fehler',
       'mb.empty.t': 'Noch keine Agenten', 'mb.empty.b': 'Starte Claude Code, Codex oder eine Shell. Jeder Agent erscheint hier mit dem, was er gerade tut, und du kannst ihm von hier antworten.',
       'mb.emptyWs.t': 'In {name} ist noch nichts', 'mb.emptyWs.b': 'Starte einen Agenten in diesem Workspace oder wähle oben einen anderen.', 'mb.start': 'Agent starten',
       'mb.ws.open': 'Diesen Workspace zeigen', 'mb.ws.rename': 'Umbenennen', 'mb.ws.new': 'Neuer Agent hier', 'mb.ws.close': 'Workspace schließen', 'mb.ws.sure': 'Nochmal tippen: schließt {n} Agenten', 'mb.ws.name': 'Name', 'mb.save': 'Sichern',
       'mb.ws.sub': 'Sub-Agenten', 'mb.ws.hold': 'Halte einen Workspace gedrückt, um ihn umzubenennen oder zu schließen',
-      'mb.install.t': 'Chorus auf den Home-Bildschirm', 'mb.install.b': 'Tippe unten auf {share} und dann „Zum Home-Bildschirm“. Chorus öffnet sich dann im Vollbild wie eine App und kann dir Mitteilungen schicken.',
+      'mb.install.t': 'Kite auf den Home-Bildschirm', 'mb.install.b': 'Tippe unten auf {share} und dann „Zum Home-Bildschirm“. Kite öffnet sich dann im Vollbild wie eine App und kann dir Mitteilungen schicken.',
       'mb.catch': 'Was ist passiert, während du weg warst?',
       'mb.m.tools': 'Werkzeuge', 'mb.m.code': 'Code', 'mb.m.sessions': 'Frühere Sitzungen', 'mb.m.catch': 'Catch me up', 'mb.m.desk': 'Workspace-Raster',
       'mb.m.device': 'Dieses iPhone', 'mb.m.device2': 'Dieses Gerät', 'mb.m.notify': 'Mitteilungen', 'mb.m.conn': 'Verbindung', 'mb.m.look': 'Darstellung', 'mb.m.lang': 'Sprache', 'mb.m.settings': 'Alle Einstellungen', 'mb.m.out': 'Abmelden',
       'mb.look.dark': 'Dunkel', 'mb.look.light': 'Hell', 'mb.look.system': 'Auto',
-      'mb.call.t': 'Mit Chorus sprechen', 'mb.call.https': 'Das iPhone gibt das Mikrofon nur über eine sichere Adresse (HTTPS) frei. Diese hier ist {addr}.',
-      'mb.call.how': 'Öffne Chorus über seine HTTPS-Adresse (zum Beispiel Tailscale: „tailscale serve 7777“ auf dem Rechner, dann hier die https://….ts.net-Adresse öffnen).',
-      'mb.call.ring': 'Stattdessen mein Handy anrufen', 'mb.call.ringVia': 'Chorus ruft dich {where} an und ihr sprecht dort.', 'mb.call.ringing': 'Dein Handy klingelt…', 'mb.call.none': 'Oder richte Element oder Discord ein (Einstellungen → Calls): dann kann Chorus dieses Handy wie bei einem echten Anruf klingeln lassen.',
+      'mb.call.t': 'Mit Kite sprechen', 'mb.call.https': 'Das iPhone gibt das Mikrofon nur über eine sichere Adresse (HTTPS) frei. Diese hier ist {addr}.',
+      'mb.call.how': 'Öffne Kite über seine HTTPS-Adresse (zum Beispiel Tailscale: „tailscale serve 7777“ auf dem Rechner, dann hier die https://….ts.net-Adresse öffnen).',
+      'mb.call.ring': 'Stattdessen mein Handy anrufen', 'mb.call.ringVia': 'Kite ruft dich {where} an und ihr sprecht dort.', 'mb.call.ringing': 'Dein Handy klingelt…', 'mb.call.none': 'Oder richte Element oder Discord ein (Einstellungen → Calls): dann kann Kite dieses Handy wie bei einem echten Anruf klingeln lassen.',
       'mb.move': 'In Workspace verschieben', 'mb.moved': 'Verschoben nach {name}', 'mb.folders': 'Letzte Ordner', 'mb.minimize': 'Verkleinern', 'mb.mute': 'Stumm', 'mb.unmute': 'Ton an', 'mb.openChat': 'Chat', 'mb.hang': 'Auflegen',
       'mb.offline': 'Dein Rechner ist nicht erreichbar', 'mb.retry': 'Nochmal',
     },
@@ -105,7 +105,7 @@
   function build() {
     if (M.built) return; M.built = true;
     const app = $('#app');
-    tabsEl = document.createElement('nav'); tabsEl.id = 'mbTabs'; tabsEl.setAttribute('aria-label', 'Chorus');
+    tabsEl = document.createElement('nav'); tabsEl.id = 'mbTabs'; tabsEl.setAttribute('aria-label', 'Kite');
     tabsEl.innerHTML = [['agents', 'agents'], ['helper', 'helper'], ['call', 'call'], ['chat', 'chat'], ['more', 'more']].map(([k, i]) =>
       `<button type="button" class="mb-tab${k === 'call' ? ' mb-calltab' : ''}" data-mb="${k}"><span class="mb-ti">${ic(i, k === 'call' ? 2 : 1.9)}</span><span class="mb-tl" data-l="${k}"></span><b class="mb-badge" hidden></b></button>`).join('');
     app.appendChild(tabsEl);
@@ -468,7 +468,7 @@
       if (a === 'conn') BFRemote.openConn();
       if (a === 'out') { const o = $('#logout'); if (o) o.click(); }
     });
-    api('/api/remote/info').then(i => { const v = $('#mbVer', body); if (v) v.textContent = [i.host, 'Chorus ' + (i.version || ''), location.host].filter(Boolean).join(' · '); }).catch(() => {});
+    api('/api/remote/info').then(i => { const v = $('#mbVer', body); if (v) v.textContent = [i.host, 'Kite ' + (i.version || ''), location.host].filter(Boolean).join(' · '); }).catch(() => {});
   }
 
   /* ───────── calls on the phone ───────── */
@@ -477,7 +477,7 @@
     const go_ = $('#clGo');
     if (cs.call || cs.remote) { const p = $('#clPanel'); if (p) p.classList.remove('cl-min'); if (go_) go_.click(); return; }
     if (window.isSecureContext && navigator.mediaDevices) { if (go_) go_.click(); else BFCall.start(); return; }
-    // http on a phone: no microphone. Chorus can still ring this phone (Element or Discord) and talk there.
+    // http on a phone: no microphone. Kite can still ring this phone (Element or Discord) and talk there.
     let info = cs.info; try { info = await api('/api/call'); } catch {}
     const via = info && info.rings, where = via === 'element' ? 'Element' : via === 'discord' ? 'Discord' : '';
     const body = document.createElement('div');
@@ -568,7 +568,7 @@
   CI18N.on(() => labels());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible' || !M.built) return;
-    const away = Number(ls('chorusAwayAt')) || 0;
+    const away = Number(ls('kiteAwayAt')) || 0;
     if (away && Date.now() - away > 3 * 60e3 && agentsAll().length) $('#mbCatch').hidden = false;
     fit(); render();
   });

@@ -1,7 +1,7 @@
-/* Chorus Browser: the agents' own browser, in a panel next to the chat. You see what the agents do, and you can click, scroll and type yourself
+/* Kite Browser: the agents' own browser, in a panel next to the chat. You see what the agents do, and you can click, scroll and type yourself
    (sign in to their Gmail, for example). In the desktop app it is a real browser built in: <webview>s with a session of their own, which
-   lib/appbrowser.js (Electron main process) hands to Playwright MCP, so Claude Code, Codex and the chat drive these very tabs (window.ChorusAgentTabs).
-   Chorus opened in a normal browser (a phone) shows the same tabs as live pictures over /ws/browser (lib/agentbrowser.js). Setup: /api/agent-browser. */
+   lib/appbrowser.js (Electron main process) hands to Playwright MCP, so Claude Code, Codex and the chat drive these very tabs (window.KiteAgentTabs).
+   Kite opened in a normal browser (a phone) shows the same tabs as live pictures over /ws/browser (lib/agentbrowser.js). Setup: /api/agent-browser. */
 'use strict';
 (function () {
 ICONS.globe = '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3Z"/>';
@@ -16,10 +16,10 @@ const TRY = ['Open Gmail and tell me what my newest five emails are about.',
   'Take a screenshot of … and email it to … with a short note.',
   'Write an email to … about … and attach the picture I added.',
   'Look up … on the web and summarise the three best sources.'];
-const PARTITION = 'persist:chorus-agent'; // lib/appbrowser.js
+const PARTITION = 'persist:kite-agent'; // lib/appbrowser.js
 const DESKTOP = /\bElectron\//.test(navigator.userAgent);
 const DESKTOP_HOST = DESKTOP || /^(localhost|127\.0\.0\.1)$/.test(location.hostname); // Chrome's window can only be shown to someone at this computer
-// The built-in kind is only used when the server says so (CHORUS_BROWSER=app); normally the agents' browser is a real Chrome out of
+// The built-in kind is only used when the server says so (KITE_BROWSER=app); normally the agents' browser is a real Chrome out of
 // sight, and this panel shows it as live pictures. Electron defines <webview> only once the page has been parsed, so it is asked in start().
 let EMB = false;
 const emb = () => EMB;
@@ -133,7 +133,7 @@ function restore() {
   for (const u of s.urls.slice(0, 12)) if (/^https?:/.test(u)) openTab(u, true);
   if (W.tabs[s.cur]) select(W.tabs[s.cur]);
 }
-window.ChorusAgentTabs = { // lib/appbrowser.js calls these when an agent opens, closes or picks a tab
+window.KiteAgentTabs = { // lib/appbrowser.js calls these when an agent opens, closes or picks a tab
   open: u => emb() ? openTab(u || 'about:blank', false) : 'no-ui',
   close: id => (closeTab(id), true),
   select: id => (select(id), true),
@@ -155,7 +155,7 @@ function placeHost() {
   }
 }
 
-/* ── the live pictures (Chorus in a normal browser) ── */
+/* ── the live pictures (Kite in a normal browser) ── */
 function tx(m) { if (B.ws && B.ws.readyState === 1) B.ws.send(JSON.stringify(m)); }
 function connect() {
   if (B.ws) return;
@@ -253,8 +253,8 @@ async function layout() {
   off.append(h('div', { class: 'ab-hero' },
     h('div', { class: 'ab-mark', html: svg('globe') }),
     h('h3', {}, 'A browser for your agents'),
-    h('p', { class: 'muted' }, appMissing ? 'The browser is built into the Chorus desktop app. Open the app on your computer to use it.'
-      : s && s.mode === 'app' ? 'Built into Chorus, with its own sign-ins. Sign in once (a Gmail just for the agents, for example); then the chat and your terminal agents can use it. You watch here and can take over any time.'
+    h('p', { class: 'muted' }, appMissing ? 'The browser is built into the Kite desktop app. Open the app on your computer to use it.'
+      : s && s.mode === 'app' ? 'Built into Kite, with its own sign-ins. Sign in once (a Gmail just for the agents, for example); then the chat and your terminal agents can use it. You watch here and can take over any time.'
       : 'Its own Chrome, running out of sight, with its own sign-ins. You watch it here and can click and type yourself; the chat and your terminal agents can use it.'),
     s && s.mode !== 'app' && s.browser === null ? h('p', { class: 'err' }, 'No Chrome or Edge was found on this computer.') : null,
     h('div', { class: 'ab-cta' },
@@ -303,7 +303,7 @@ window.chatSteps = steps => {
   for (const s of steps) { const [verb, what] = (STEP[s.name] || (() => [s.name.replace(/^browser_/, '').replace(/_/g, ' ')]))(s.input || {}); list.append(h('li', {}, h('b', {}, verb), what ? h('span', {}, ' ' + what) : null)); }
   return h('details', { class: 'cb-done', open: true }, h('summary', {}, h('i', { class: 'ico s', html: svg('globe') }), 'Browser · ' + steps.length + (steps.length === 1 ? ' step' : ' steps')), list);
 };
-window.ChorusBrowser = {
+window.KiteBrowser = {
   chatCan,
   onTool() { if (S.view === 'chat' && !B.chatOpen) chatPanel(true); }, // the chat started browsing: show it
 };

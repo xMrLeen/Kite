@@ -1,4 +1,4 @@
-/* Fluid effects for Chorus (styles: fluid.css, arithmetic: fluid-core.js).
+/* Fluid effects for Kite (styles: fluid.css, arithmetic: fluid-core.js).
    1. Goo segments: the thumb under the chosen segment flows like a drop on two springs (the Studio .sx-thumb, or our own
       .fx-goo-thumb where the look has none).
    2. Springs as CSS easings (--fx-spring, --fx-spring-soft on :root) for anyone who wants them.
@@ -13,7 +13,7 @@
   'use strict';
   const C = window.BFFluidCore; if (!C) return;
   const doc = document.documentElement, NS = 'http://www.w3.org/2000/svg';
-  const de = /^de\b/i.test((() => { try { return localStorage.chorusLang || navigator.language || ''; } catch { return navigator.language || ''; } })());
+  const de = /^de\b/i.test((() => { try { return localStorage.kiteLang || navigator.language || ''; } catch { return navigator.language || ''; } })());
   const t = (d, e) => de ? d : e;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
   const ua = navigator.userAgent || '';

@@ -1,5 +1,5 @@
-/* Chorus voice: hands the microphone audio to the page in small blocks. It runs on the audio thread, so a busy page never drops a word. */
-class ChorusMic extends AudioWorkletProcessor {
+/* Kite voice: hands the microphone audio to the page in small blocks. It runs on the audio thread, so a busy page never drops a word. */
+class KiteMic extends AudioWorkletProcessor {
   constructor() { super(); this.buf = new Float32Array(1024); this.n = 0; }
   process(inputs) {
     const ch = inputs[0] && inputs[0][0];
@@ -10,4 +10,4 @@ class ChorusMic extends AudioWorkletProcessor {
     return true;
   }
 }
-registerProcessor('chorus-mic', ChorusMic);
+registerProcessor('kite-mic', KiteMic);

@@ -1,5 +1,5 @@
 'use strict';
-/* Chorus client */
+/* Kite client */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const h = (tag, attrs = {}, ...kids) => {
@@ -132,7 +132,7 @@ const S = {
 /* auth */
 // no passwords: GitHub / Google (OAuth on the server, lib/auth.js); the buttons are plain links to /auth/<provider>
 const AUTH_ERRORS = {
-  not_allowed: 'This account is not allowed to use this Chorus.', no_allow_list: 'The server has no allowed accounts yet (CHORUS_ALLOWED_USERS).',
+  not_allowed: 'This account is not allowed to use this Kite.', no_allow_list: 'The server has no allowed accounts yet (KITE_ALLOWED_USERS).',
   state: 'The sign-in expired or came from somewhere else. Please try again.', provider: 'The sign-in provider did not answer as expected. Please try again.',
   cancelled: 'Sign-in was cancelled.', not_configured: 'That sign-in provider is not set up on the server.', busy: 'Too many sign-ins at once. Try again in a minute.',
 };
@@ -634,7 +634,7 @@ $('#composer').addEventListener('submit', async e => {
   $('#sendBtn').textContent = 'Stop'; $('#chatMeta').textContent = 'Streaming…';
   const hist = C.messages.filter(m => !m.error && (m.content || m.files)).slice(-40).map(({ role, content, files }) => ({ role, content: content || '', ...(files ? { files } : {}) }));
   try {
-    const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ provider, model, system: C.system, messages: hist, browser: !!(window.ChorusBrowser && ChorusBrowser.chatCan(provider)) }), signal: C.ctrl.signal });
+    const r = await fetch('/api/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ provider, model, system: C.system, messages: hist, browser: !!(window.KiteBrowser && KiteBrowser.chatCan(provider)) }), signal: C.ctrl.signal });
     if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || r.statusText); }
     const reader = r.body.getReader(); const td = new TextDecoder(); let buf = ''; let raf = 0;
     for (;;) {
@@ -646,7 +646,7 @@ $('#composer').addEventListener('submit', async e => {
         if (!chunk.startsWith('data:')) continue;
         const j = JSON.parse(chunk.slice(5));
         if (j.delta) { am.content += j.delta; if (!raf) raf = requestAnimationFrame(() => { raf = 0; el._text.innerHTML = md(am.content); scroll(); }); }
-        if (j.tool) { (am.steps = am.steps || []).push(j.tool); const s = chatSteps(am.steps); if (el._steps) el._steps.replaceWith(s); else el._text.before(s); el._steps = s; ChorusBrowser.onTool(j.tool); scroll(); }
+        if (j.tool) { (am.steps = am.steps || []).push(j.tool); const s = chatSteps(am.steps); if (el._steps) el._steps.replaceWith(s); else el._text.before(s); el._steps = s; KiteBrowser.onTool(j.tool); scroll(); }
         if (j.error) throw new Error(j.error);
         if (j.done) { am.ms = j.ms; if (j.model) am.model = j.model; $('#chatMeta').textContent = j.usage && j.usage.output ? j.usage.output + ' tokens · ' + (j.ms / 1000).toFixed(1) + 's' : (j.ms / 1000).toFixed(1) + 's'; }
       }
@@ -668,7 +668,7 @@ async function loadRemote() {
   $('#portHint').textContent = r.port;
   const best = r.urls[0];
   const qr = $('#qr'); qr.innerHTML = '';
-  if (!r.remoteEnabled) qr.textContent = 'Remote is off. Start Chorus with HOST=0.0.0.0 to allow phones.';
+  if (!r.remoteEnabled) qr.textContent = 'Remote is off. Start Kite with HOST=0.0.0.0 to allow phones.';
   else if (!best) qr.textContent = 'No network found. Connect this computer to Wi-Fi or LAN.';
   else if (window.qrcode) { const q = window.qrcode(0, 'M'); q.addData(best.pair); q.make(); qr.innerHTML = q.createSvgTag({ cellSize: 6, margin: 0, scalable: true }); }
   else qr.textContent = 'Open this link on your phone:\n' + best.pair;
@@ -733,5 +733,5 @@ async function start() {
   try {
     const st = await fetch('/api/state').then(r => r.json());
     if (!st.authed) showAuth(st); else start();
-  } catch { document.body.innerHTML = '<p style="padding:24px">Chorus server is not reachable.</p>'; }
+  } catch { document.body.innerHTML = '<p style="padding:24px">Kite server is not reachable.</p>'; }
 })();

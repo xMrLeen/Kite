@@ -1,7 +1,7 @@
-/* The Chorus logo (public/brand/*) in place of the tile the older styles draw with
-   .logo / ::before / ::after (app.css, chorus.css, glass.css, plain.css, premium.css, v6.css). Loaded last, so it wins.
-   Two layers: the C and the prompt ">" as the background, the cursor "|" as ::after. While an agent works (html.ag-working,
-   set by public/status.js) the cursor blinks slowly, like a terminal's. Only opacity, and not at all with reduced motion. */
+/* The Kite logo (public/brand/*) in place of the tile the older styles draw with
+   .logo / ::before / ::after (app.css, kite.css, glass.css, plain.css, premium.css, v6.css). Loaded last, so it wins.
+   Two layers: sail and wing as the background, the tail, which is also a cursor, as ::after. While an agent works (html.ag-working,
+   set by public/status.js) the tail blinks slowly, like a terminal's. Only opacity, and not at all with reduced motion. */
 html .logo,html .brand .logo,html.glass :is(.logo,.brand .logo){
   background:url(/brand/logo-part-left-256.png) center/contain no-repeat,url(/brand/logo-part-neutral-256.png) center/contain no-repeat!important;
   box-shadow:none!important;border-radius:0!important}

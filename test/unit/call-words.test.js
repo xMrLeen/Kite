@@ -1,5 +1,5 @@
 'use strict';
-/* What Chorus takes for "say that again", for a greeting and for goodbye when an agent phones you (lib/call.js, relay calls).
+/* What Kite takes for "say that again", for a greeting and for goodbye when an agent phones you (lib/call.js, relay calls).
    Fixed here because the spoken tests depend on how a synthetic voice is transcribed that day ("Wie bitte?" came back as
    "We bitte.", "Be bitter." and "We better."). */
 const test = require('node:test'), assert = require('node:assert');

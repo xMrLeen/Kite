@@ -9,8 +9,9 @@ const path = require('path');
 const assert = require('assert');
 const WebSocket = require('ws');
 
-process.env.CHORUS_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-td-test-'));
-process.env.CHORUS_VOICE_PRELOAD = '0'; process.env.CHORUS_VOICE_DOWNLOAD = '0';
+process.env.KITE_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'bf-td-test-'));
+process.env.KITE_MCP = '0'; // leave the MCP settings of your own Claude Code and Codex alone
+process.env.KITE_VOICE_PRELOAD = '0'; process.env.KITE_VOICE_DOWNLOAD = '0';
 const { server } = require('../server.js');
 
 const ok = name => console.log('  \x1b[32m✓\x1b[0m ' + name);
@@ -30,7 +31,7 @@ const until = async (f, ms = 8000) => { const t = Date.now(); for (;;) { const v
   const P = server.address().port;
   console.log('\nTerminal drag and drop\n');
   let r = await req(P, 'POST', '/api/term-drop', { term: 'abcd1234', name: 'x', size: 1, data: 'eA==' }); assert.equal(r.status, 401); ok('needs a session');
-  r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.CHORUS_HOME, 'local-signin.key'), 'utf8').trim() });
+  r = await req(P, 'POST', '/auth/local', { key: require('fs').readFileSync(require('path').join(process.env.KITE_HOME, 'local-signin.key'), 'utf8').trim() });
   const cookie = ((r.headers['set-cookie'] || [])[0] || '').split(';')[0];
 
   const msgs = [], ws = new WebSocket('ws://127.0.0.1:' + P + '/ws', { headers: { cookie } });
@@ -52,8 +53,8 @@ const until = async (f, ms = 8000) => { const t = Date.now(); for (;;) { const v
   const file = r.json.path;
   assert.equal(path.basename(file), 'my shot_.png');
   assert.equal(path.basename(path.dirname(file)), id);
-  assert.ok(file.startsWith(path.join(os.tmpdir(), 'chorus-drops')));
-  assert.equal(fs.readFileSync(file, 'utf8'), 'hello world'); ok('file arrives in parts in %TEMP%\\chorus-drops\\<terminal>: ' + file);
+  assert.ok(file.startsWith(path.join(os.tmpdir(), 'kite-drops')));
+  assert.equal(fs.readFileSync(file, 'utf8'), 'hello world'); ok('file arrives in parts in %TEMP%\\kite-drops\\<terminal>: ' + file);
   r = await req(P, 'POST', '/api/term-drop', { up, data: 'eA==' }, cookie); assert.equal(r.status, 404); ok('a finished upload takes no more data');
 
   r = await req(P, 'POST', '/api/term-drop', { term: id, name: 'my shot?.png', size: 2, data: Buffer.from('hi').toString('base64') }, cookie);

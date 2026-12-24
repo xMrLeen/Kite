@@ -1,14 +1,14 @@
-/* Calls and "Hey Chorus" (public/call.css, lib/call.js).
-   - "Hey Chorus": on this computer the microphone stays open and a small local model waits for the two words; nothing is recorded or
+/* Calls and "Hey Kite" (public/call.css, lib/call.js).
+   - "Hey Kite": on this computer the microphone stays open and a small local model waits for the two words; nothing is recorded or
      sent anywhere until it hears them. Then a call starts, and what you said right after the name is already part of it.
-   - Call Chorus: the button in the sidebar (and in the Helper). You talk, the Chorus Helper answers aloud, you can talk over it.
+   - Call Kite: the button in the sidebar (and in the Helper). You talk, the Kite Helper answers aloud, you can talk over it.
    - The call is a Helper conversation: everything said is there afterwards, and the Helper can start agents while you talk.
    - Settings → General → Calls: voice, speed, language, who answers, the models, your own pronunciation of the wake word, Discord.
    One connection (/ws/call) carries the microphone (16 kHz, 16-bit) up and the spoken answers down. */
 'use strict';
 (function () {
-const KEY = 'chorusCall';
-const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname); // "always listening" is for the computer Chorus runs on; a phone has to ask for it
+const KEY = 'kiteCall';
+const LOCAL = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname); // "always listening" is for the computer Kite runs on; a phone has to ask for it
 let P = { ear: LOCAL, sounds: true }; try { P = { ...P, ...JSON.parse(localStorage[KEY] || '{}') }; } catch {}
 const save = () => { try { localStorage[KEY] = JSON.stringify(P); } catch {} };
 const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -69,7 +69,7 @@ function connect() {
   };
   ws.onclose = () => {
     if (C.ws !== ws) return; C.ws = null; C.earOn = false;
-    if (C.call) ended({ reason: 'error', text: 'Lost the connection to Chorus.' });
+    if (C.call) ended({ reason: 'error', text: 'Lost the connection to Kite.' });
     mic(); paint();
     setTimeout(connect, C.delay); C.delay = Math.min(C.delay * 2, 8000);
   };
@@ -80,12 +80,12 @@ function on(m) {
   if (m.t === 'hello') { C.info = m; paintSettings(); }
   else if (m.t === 'ear') { C.earOn = !!m.on; C.earOther = !m.on && m.wanted && m.enabled && m.ready && !m.busy; C.earReady = m.ready; mic(); }
   else if (m.t === 'wake') { begin(true); }
-  else if (m.t === 'pilot') { if (!C.call) start(true); } // Kite on by its hotkey (lib/pilot.js): this page listens for it
+  else if (m.t === 'pilot') { if (!C.call) start(true); } // PC control on by its hotkey (lib/pilot.js): this page listens for it
   else if (m.t === 'state') { if (!C.call) begin(!!m.wake, true); C.call.state = m.state; if (m.state === 'listening' && !C.call.t0) { C.call.t0 = Date.now(); } }
   else if (m.t === 'chat') { if (C.call) { C.call.chat = m.chat; C.call.pilot = !!m.pilot; } }
   else if (m.t === 'hearing') { if (C.call) C.call.hearing = m.on; }
   else if (m.t === 'heard') { if (C.call) line('you', m.text, m.part); }
-  else if (m.t === 'say') { if (C.call && !m.filler) line('chorus', m.text); }
+  else if (m.t === 'say') { if (C.call && !m.filler) line('kite', m.text); }
   else if (m.t === 'step') { if (C.call) C.call.step = m.label; }
   else if (m.t === 'note') { note(m.text); }
   else if (m.t === 'stop') { hush(); }
@@ -95,7 +95,7 @@ function on(m) {
 function line(who, text, part) {
   const L = C.call.lines, last = L[L.length - 1];
   if (who === 'you' && last && last.who === 'you' && last.part) { last.text = text; last.part = !!part; }
-  else if (who === 'chorus' && last && last.who === 'chorus' && Date.now() - last.at < 15000) { last.text += ' ' + text; last.at = Date.now(); }
+  else if (who === 'kite' && last && last.who === 'kite' && Date.now() - last.at < 15000) { last.text += ' ' + text; last.at = Date.now(); }
   else L.push({ who, text, part: !!part, at: Date.now() });
   while (L.length > 40) L.shift();
   C.call.step = '';
@@ -117,8 +117,8 @@ async function mic() {
     if (C.ws.bufferedAmount < 65536) C.ws.send(b.buffer); // a stuck line drops audio instead of delivering it late
   }, { ctx: takeCtx(), say: (t, k) => { if (C.call) toast(t, k); } }).then(close => { C.micOpening = null; C.mic = close; mic(); }, e => {
     C.micOpening = null;
-    const why = e && e.name === 'NotFoundError' ? 'No microphone found on this device.' : 'The microphone is blocked. Allow it for Chorus, then try again.';
-    if (C.call) { toast(why, 'bad'); hangup(); } else if (P.ear) { P.ear = false; save(); send({ t: 'ear', on: false }); toast('“Hey Chorus” is off: ' + why, 'bad'); paint(); }
+    const why = e && e.name === 'NotFoundError' ? 'No microphone found on this device.' : 'The microphone is blocked. Allow it for Kite, then try again.';
+    if (C.call) { toast(why, 'bad'); hangup(); } else if (P.ear) { P.ear = false; save(); send({ t: 'ear', on: false }); toast('“Hey Kite” is off: ' + why, 'bad'); paint(); }
   });
 }
 
@@ -135,13 +135,13 @@ function begin(wake, quiet) {
   if (!wake) chime(true); // not after the wake word: you are still talking, and the echo filter would take your next word away with the sound
   hold(true); mic(); paint();
 }
-function start(pilot) { // pilot === true: Chorus Kite (public/pilot.js), Claude works the PC while you talk
+function start(pilot) { // pilot === true: PC control (public/pilot.js), Claude works the PC while you talk
   pilot = pilot === true;
   if (C.call) return showPanel();
-  if (C.remote) return toast(C.remote.via === 'element' ? 'Chorus is on a call with your phone. Hang up there first.' : 'Chorus is on a Discord call. Hang up there first.', 'bad');
+  if (C.remote) return toast(C.remote.via === 'element' ? 'Kite is on a call with your phone. Hang up there first.' : 'Kite is on a Discord call. Hang up there first.', 'bad');
   if (!window.isSecureContext || !navigator.mediaDevices) return toast('Calls need a secure connection: use http://localhost on this computer, or the HTTPS address on your phone.', 'bad');
   if (C.old) return toast(RESTART, 'bad');
-  if (!C.ws || C.ws.readyState !== 1) return toast('Chorus is not reachable right now.', 'bad');
+  if (!C.ws || C.ws.readyState !== 1) return toast('Kite is not reachable right now.', 'bad');
   const miss = C.info && (C.info.models || []).filter(m => !m.installed && m.id !== 'wake');
   if (miss && miss.length) { toast('Calls need the voice models first (Settings → General → Calls).', 'bad'); return go('settings'); }
   actx(); C.micCtx = micCtx(); audioSession(true); begin(false);
@@ -161,10 +161,10 @@ function ended(m) {
   if (c.chat && window.BFHelper && S.view === 'helper' && BFHelper.HP && BFHelper.HP.chat && BFHelper.HP.chat.id === c.chat) BFHelper.open(c.chat).catch(() => {});
   paint();
 }
-// while you talk with Chorus: the music pauses and Discord mutes you, like while dictating (same switches, Settings → Music / Discord)
+// while you talk with Kite: the music pauses and Discord mutes you, like while dictating (same switches, Settings → Music / Discord)
 function hold(on) {
   if (on === C.held) return; C.held = on;
-  let M = {}; try { M = JSON.parse(localStorage.chorusMedia || '{}'); } catch {}
+  let M = {}; try { M = JSON.parse(localStorage.kiteMedia || '{}'); } catch {}
   const what = on ? 'hold' : 'release';
   if (M.holdMusic !== false) post('/api/media', { cmd: what }).catch(() => {});
   if (M.holdDiscord !== false) api('/api/discord').then(d => { if (d.voice && d.voice.setup) return post('/api/discord/mute', { auto: what }); }).catch(() => {});
@@ -176,13 +176,13 @@ function mount() {
   if (C.side) return true;
   const nav = document.getElementById('nav'); if (!nav) return false;
   C.side = h('div', { class: 'cl-side', html: `
-    <button type="button" class="cl-go" id="clGo" title="Talk with Chorus">${IC.call}<span>Call Chorus</span></button>
+    <button type="button" class="cl-go" id="clGo" title="Talk with Kite">${IC.call}<span>Call Kite</span></button>
     <button type="button" class="cl-ear" id="clEar" aria-pressed="false">${IC.ear}</button>` });
   nav.after(C.side);
   C.side.querySelector('#clGo').onclick = () => C.call || C.remote ? showPanel() : start();
   C.side.querySelector('#clEar').onclick = () => setEar(!P.ear);
-  C.panel = h('div', { class: 'cl-panel', id: 'clPanel', hidden: true, role: 'dialog', 'aria-label': 'Call with Chorus', html: `
-    <div class="cl-head"><div class="cl-orb" id="clOrb"><i></i></div><div class="cl-who"><b>Chorus</b><small id="clState"></small></div><span class="cl-time" id="clTime"></span></div>
+  C.panel = h('div', { class: 'cl-panel', id: 'clPanel', hidden: true, role: 'dialog', 'aria-label': 'Call with Kite', html: `
+    <div class="cl-head"><div class="cl-orb" id="clOrb"><i></i></div><div class="cl-who"><b>Kite</b><small id="clState"></small></div><span class="cl-time" id="clTime"></span></div>
     <div class="cl-log" id="clLog"></div>
     <div class="cl-note" id="clNote" hidden></div>
     <div class="cl-row">
@@ -195,16 +195,16 @@ function mount() {
   C.panel.querySelector('#clMute').onclick = () => { C.muted = !C.muted; send({ t: 'mute', on: C.muted }); paint(); };
   C.panel.querySelector('#clOpen').onclick = () => { const id = (C.call && C.call.chat) || (C.remote && C.remote.chat); if (id && window.BFHelper) { go('helper'); BFHelper.open(id).catch(() => {}); } };
   const hpBar = document.querySelector('#view-helper .topbar .actions');
-  if (hpBar) hpBar.prepend(h('button', { class: 'btn ghost sm cl-hp', type: 'button', title: 'Talk with Chorus about this conversation', html: '<i>' + IC.call + '</i><span>Call</span>', onclick: start }));
+  if (hpBar) hpBar.prepend(h('button', { class: 'btn ghost sm cl-hp', type: 'button', title: 'Talk with Kite about this conversation', html: '<i>' + IC.call + '</i><span>Call</span>', onclick: start }));
   setInterval(tick, 120);
   return true;
 }
 function showPanel() { if (C.panel) { C.panel.classList.remove('cl-min'); paint(); } }
 function setEar(v) {
-  if (v && (!window.isSecureContext || !navigator.mediaDevices)) return toast('“Hey Chorus” needs a secure connection (http://localhost, or HTTPS).', 'bad');
+  if (v && (!window.isSecureContext || !navigator.mediaDevices)) return toast('“Hey Kite” needs a secure connection (http://localhost, or HTTPS).', 'bad');
   if (v && C.info && !(C.info.models.find(m => m.id === 'wake') || {}).installed) { toast('Get the wake word model first (Settings → General → Calls).', 'bad'); return go('settings'); }
   P.ear = !!v; save(); send({ t: 'ear', on: wantEar() }); paint(); paintSettings();
-  toast(v ? 'Chorus listens for “Hey Chorus” on this device' : '“Hey Chorus” is off on this device', 'ok');
+  toast(v ? 'Kite listens for “Hey Kite” on this device' : '“Hey Kite” is off on this device', 'ok');
 }
 function paint() {
   if (!C.side) return;
@@ -212,19 +212,19 @@ function paint() {
   const ear = C.side.querySelector('#clEar'), go_ = C.side.querySelector('#clGo');
   ear.classList.toggle('on', C.earOn && !c); ear.classList.toggle('want', !!P.ear && !C.earOn);
   ear.setAttribute('aria-pressed', P.ear ? 'true' : 'false');
-  ear.title = !P.ear ? 'Listen for “Hey Chorus” on this device' : C.earOn ? 'Listening for “Hey Chorus” · click to stop' : C.earOther ? '“Hey Chorus”: another Chorus window is listening' : C.earReady === false ? '“Hey Chorus”: the wake word model is missing (Settings → Calls)' : '“Hey Chorus”: starting…';
+  ear.title = !P.ear ? 'Listen for “Hey Kite” on this device' : C.earOn ? 'Listening for “Hey Kite” · click to stop' : C.earOther ? '“Hey Kite”: another Kite window is listening' : C.earReady === false ? '“Hey Kite”: the wake word model is missing (Settings → Calls)' : '“Hey Kite”: starting…';
   go_.classList.toggle('live', !!c);
   const onPhone = !!(C.remote && C.remote.via === 'element');
-  go_.querySelector('span').textContent = c ? (c.remote ? (onPhone ? 'On your phone' : 'On Discord') : 'On a call') : 'Call Chorus';
-  go_.title = c ? 'Show the call' : C.earOn ? 'Talk with Chorus · or just say “Hey Chorus”' : 'Talk with Chorus';
+  go_.querySelector('span').textContent = c ? (c.remote ? (onPhone ? 'On your phone' : 'On Discord') : 'On a call') : 'Call Kite';
+  go_.title = c ? 'Show the call' : C.earOn ? 'Talk with Kite · or just say “Hey Kite”' : 'Talk with Kite';
   C.panel.hidden = !c;
   if (!c) return;
   C.panel.dataset.state = c.state; C.panel.classList.toggle('cl-remote', !!c.remote); C.panel.classList.toggle('cl-pilot', !!c.pilot);
-  C.panel.querySelector('.cl-who b').textContent = c.pilot ? 'Kite' : 'Chorus';
+  C.panel.querySelector('.cl-who b').textContent = c.pilot ? 'Kite · PC control' : 'Kite';
   C.panel.querySelector('#clState').textContent = c.remote ? (onPhone ? 'On your phone · ' : 'On a Discord call · ') + (STATE[c.state] || c.state).toLowerCase() : C.muted ? 'You are muted' : c.step && c.state === 'thinking' ? c.step : c.hearing && c.state === 'listening' ? 'Hearing you…' : STATE[c.state] || c.state;
   const m = C.panel.querySelector('#clMute'); m.hidden = !!c.remote; m.classList.toggle('on', C.muted); m.innerHTML = C.muted ? IC.micOff : IC.mic; m.setAttribute('aria-pressed', C.muted ? 'true' : 'false');
   C.panel.querySelector('#clOpen').hidden = !c.chat && !(C.remote && C.remote.chat);
-  const log = C.panel.querySelector('#clLog'), html = (c.lines || []).slice(-6).map(l => `<p class="cl-${l.who}${l.part ? ' part' : ''}">${E(l.text)}</p>`).join('') || `<p class="cl-hint">${c.remote ? (onPhone ? 'Chorus is talking with you on your phone (Element).' : 'Chorus is talking with you in Discord.') : c.state === 'connecting' ? 'One moment…' : c.pilot ? 'Say what to do on your PC. You can talk over it at any time.' : c.wake ? 'Yes? Go ahead.' : 'Just talk. You can interrupt at any time.'}</p>`;
+  const log = C.panel.querySelector('#clLog'), html = (c.lines || []).slice(-6).map(l => `<p class="cl-${l.who}${l.part ? ' part' : ''}">${E(l.text)}</p>`).join('') || `<p class="cl-hint">${c.remote ? (onPhone ? 'Kite is talking with you on your phone (Element).' : 'Kite is talking with you in Discord.') : c.state === 'connecting' ? 'One moment…' : c.pilot ? 'Say what to do on your PC. You can talk over it at any time.' : c.wake ? 'Yes? Go ahead.' : 'Just talk. You can interrupt at any time.'}</p>`;
   if (log.dataset.h !== html) { log.dataset.h = html; log.innerHTML = html; log.scrollTop = log.scrollHeight; }
   const n = C.panel.querySelector('#clNote'); n.hidden = !c.note; n.textContent = c.note || '';
   tick();
@@ -242,9 +242,9 @@ function settings() {
   const wrap = document.querySelector('#view-settings .wrap');
   if (!wrap) return false; if (document.getElementById('clSet')) return true;
   const tg = (id, title, sub) => `<label class="toggle"><input type="checkbox" id="${id}"><span class="track"></span><span><b>${title}</b><br><span class="muted sm">${sub}</span></span></label>`;
-  const el = h('div', { class: 'panel', id: 'clSet', html: `<h3>Calls and “Hey Chorus”</h3>
-    <p class="muted sm">Talk with Chorus like on the phone: say <b>Hey Chorus</b>, or press <b>Call Chorus</b> in the sidebar. The Helper answers aloud and can start agents while you talk; you can interrupt it at any time. Hearing the wake word, understanding you and speaking all run on this computer.</p>
-    ${tg('clSetEar', 'Listen for “Hey Chorus” on this device', 'The microphone stays open and a small local model waits for the two words. Nothing is recorded or sent until it hears them.')}
+  const el = h('div', { class: 'panel', id: 'clSet', html: `<h3>Calls and “Hey Kite”</h3>
+    <p class="muted sm">Talk with Kite like on the phone: say <b>Hey Kite</b>, or press <b>Call Kite</b> in the sidebar. The Helper answers aloud and can start agents while you talk; you can interrupt it at any time. Hearing the wake word, understanding you and speaking all run on this computer.</p>
+    ${tg('clSetEar', 'Listen for “Hey Kite” on this device', 'The microphone stays open and a small local model waits for the two words. Nothing is recorded or sent until it hears them.')}
     <div class="cl-st" id="clSetEarState"></div>
     ${tg('clSetSounds', 'Play a sound when a call starts and ends', '')}
     <div class="cl-models" id="clModels"></div>
@@ -255,17 +255,17 @@ function settings() {
       <label class="field"><span>Who answers</span><select id="clBrain"></select></label>
       <label class="field"><span>Wake word sensitivity</span><select id="clSens"><option value="low">Low: fewer false starts</option><option value="normal">Normal</option><option value="high">High: hears it more easily</option></select></label>
     </div>
-    <div class="row end"><span class="muted sm" id="clTeachState"></span><button class="btn ghost sm" id="clForget" hidden>Forget my pronunciation</button><button class="btn ghost sm" id="clTeach" title="Say “Hey Chorus” once after pressing; Chorus then also wakes on the way you say it">Teach my “Hey Chorus”</button><button class="btn ghost sm" id="clSample">Play the voice</button></div>
+    <div class="row end"><span class="muted sm" id="clTeachState"></span><button class="btn ghost sm" id="clForget" hidden>Forget my pronunciation</button><button class="btn ghost sm" id="clTeach" title="Say “Hey Kite” once after pressing; Kite then also wakes on the way you say it">Teach my “Hey Kite”</button><button class="btn ghost sm" id="clSample">Play the voice</button></div>
     <div class="cl-dc" id="clMx">
-      <h4>Chorus calls your phone</h4>
-      <p class="muted sm">Your phone rings like a real call, <b>“Chorus · incoming audio call”</b>, also on the lock screen. It works through <b>Element</b>, a free chat app for Android and iPhone on the open Matrix network: no phone number, nothing to pay. You can also write <b>call</b> to Chorus in that chat.</p>
+      <h4>Kite calls your phone</h4>
+      <p class="muted sm">Your phone rings like a real call, <b>“Kite · incoming audio call”</b>, also on the lock screen. It works through <b>Element</b>, a free chat app for Android and iPhone on the open Matrix network: no phone number, nothing to pay. You can also write <b>call</b> to Kite in that chat.</p>
       <ol class="muted sm cl-steps">
         <li>Install <b>Element</b> on your phone and create an account on matrix.org. Allow its notifications (on Android also “full-screen notifications”, so the call shows on the lock screen).</li>
-        <li>Chorus needs a Matrix account of its own: create a second one at <a href="https://account.matrix.org/register" target="_blank" rel="noopener">account.matrix.org</a> and enter it here. Chorus keeps an encrypted login, never the password.</li>
-        <li>Enter your own account below. Chorus invites you to a chat: accept it in Element. Then press <b>Call my phone now</b>.</li>
+        <li>Kite needs a Matrix account of its own: create a second one at <a href="https://account.matrix.org/register" target="_blank" rel="noopener">account.matrix.org</a> and enter it here. Kite keeps an encrypted login, never the password.</li>
+        <li>Enter your own account below. Kite invites you to a chat: accept it in Element. Then press <b>Call my phone now</b>.</li>
       </ol>
       <div class="cl-grid" id="clMxLogin">
-        <label class="field"><span>Chorus’s Matrix account</span><input id="clMxBot" placeholder="@chorus-calls:matrix.org" spellcheck="false" autocomplete="off"></label>
+        <label class="field"><span>Kite’s Matrix account</span><input id="clMxBot" placeholder="@kite-calls:matrix.org" spellcheck="false" autocomplete="off"></label>
         <label class="field"><span>Its password</span><input id="clMxPass" type="password" placeholder="used once to log in" spellcheck="false" autocomplete="new-password"></label>
       </div>
       <div class="row end"><span class="muted sm" id="clMxState"></span><button class="btn ghost sm" id="clMxOff" hidden>Disconnect</button><button class="btn primary sm" id="clMxGo">Connect</button></div>
@@ -276,8 +276,8 @@ function settings() {
       </div>
     </div>
     <div class="cl-dc">
-      <h4>Chorus calls you on Discord</h4>
-      <p class="muted sm">With a bot of your own, Chorus can come into a Discord voice channel and talk with you there, for example when your agents are done and you are not at the computer. Discord does not let bots ring a person directly: the bot joins the voice channel you are in, or joins its channel and sends you a message with the link. You can also write <b>call</b> to the bot.</p>
+      <h4>Kite calls you on Discord</h4>
+      <p class="muted sm">With a bot of your own, Kite can come into a Discord voice channel and talk with you there, for example when your agents are done and you are not at the computer. Discord does not let bots ring a person directly: the bot joins the voice channel you are in, or joins its channel and sends you a message with the link. You can also write <b>call</b> to the bot.</p>
       <ol class="muted sm cl-steps">
         <li>Open the <a href="https://discord.com/developers/applications" target="_blank" rel="noopener">Discord Developer Portal</a>, press <b>New Application</b> (or take the one you use for the Discord status).</li>
         <li>Open <b>Bot</b> on the left, press <b>Reset Token</b>, copy the token and paste it here. Anyone with this token can act as the bot, so keep it to yourself.</li>
@@ -296,10 +296,10 @@ function settings() {
       </div>
     </div>
     <div class="cl-dc" id="clPh" hidden>
-      <h4>When Chorus calls you</h4>
+      <h4>When Kite calls you</h4>
       <div class="cl-grid"><label class="field"><span>Ring me</span><select id="clPhone"><option value="auto">Automatic: on my phone (Element) when it is set up, else Discord</option><option value="element">On my phone (Element)</option><option value="discord">On Discord</option></select></label></div>
       ${tg('clDcFinish', 'Call me when my agents are done', 'The Helper reads you its report. If you do not pick up within 90 seconds, it sends the report as a message instead.')}
-      ${tg('clDcAgents', 'Agents may call me', 'Claude Code and Codex in Chorus can ring you when you ask them to (“call me when you are done”, “call me if you need me”): Chorus says their question and gives them your spoken answer. At most one call per agent every 2 minutes.')}
+      ${tg('clDcAgents', 'Agents may call me', 'Claude Code and Codex in Kite can ring you when you ask them to (“call me when you are done”, “call me if you need me”): Kite says their question and gives them your spoken answer. At most one call per agent every 2 minutes.')}
     </div>` });
   const before = document.getElementById('dcPanel'); if (before) before.before(el); else wrap.append(el);
   const $s = id => document.getElementById(id);
@@ -341,9 +341,9 @@ function settings() {
   // your phone (Element / Matrix)
   $s('clMxGo').onclick = async () => {
     const user = $s('clMxBot').value.trim(), password = $s('clMxPass').value;
-    if (!password) return toast(C.info && C.info.matrix && C.info.matrix.hasLogin ? 'Enter the password again to log in anew' : 'Enter Chorus’s Matrix account and its password', 'bad');
+    if (!password) return toast(C.info && C.info.matrix && C.info.matrix.hasLogin ? 'Enter the password again to log in anew' : 'Enter Kite’s Matrix account and its password', 'bad');
     if (MXbusy) return; MXbusy = true; $s('clMxGo').disabled = true; $s('clMxState').textContent = 'Logging in…';
-    try { C.info = { ...C.info, ...(await post('/api/call/matrix', { user, password })) }; $s('clMxPass').value = ''; toast('Chorus is logged in to Matrix', 'ok'); }
+    try { C.info = { ...C.info, ...(await post('/api/call/matrix', { user, password })) }; $s('clMxPass').value = ''; toast('Kite is logged in to Matrix', 'ok'); }
     catch (e) { toast(e.message, 'bad'); }
     MXbusy = false; $s('clMxGo').disabled = false; await load();
   };
@@ -352,7 +352,7 @@ function settings() {
     const v = e.target.value.trim();
     if (v && !/^@[^:\s]+:[^\s]+$/.test(v)) return toast('A Matrix account looks like @name:matrix.org (Element → tap your picture → it is under your name)', 'bad');
     $s('clMxChat').textContent = v ? 'Inviting you…' : '';
-    try { C.info = { ...C.info, ...(await post('/api/call/matrix/user', { user: v }, 'PUT')) }; if (v) toast('Chorus invited you. Accept the chat in Element.', 'ok'); }
+    try { C.info = { ...C.info, ...(await post('/api/call/matrix/user', { user: v }, 'PUT')) }; if (v) toast('Kite invited you. Accept the chat in Element.', 'ok'); }
     catch (er) { toast(er.message, 'bad'); }
     paintSettings();
   };
@@ -366,7 +366,7 @@ async function teach() {
   if (b.disabled || !window.BFv2 || !BFv2.openMic) return;
   b.disabled = true; const chunks = []; let close = null;
   try {
-    st.textContent = 'Say “Hey Chorus” now…';
+    st.textContent = 'Say “Hey Kite” now…';
     close = await BFv2.openMic(x => chunks.push(new Float32Array(x)));
     await new Promise(r => setTimeout(r, 3000));
     close(); close = null; st.textContent = 'Listening to it…';
@@ -374,7 +374,7 @@ async function teach() {
     for (const c of chunks) for (let i = 0; i < c.length; i++) pcm[o++] = Math.max(-32768, Math.min(32767, c[i] * 32767));
     let s = ''; const u = new Uint8Array(pcm.buffer); for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
     const r = await post('/api/call/learn', { pcm: btoa(s) });
-    st.textContent = r.heard ? 'Heard “' + r.heard + '”. Chorus wakes on that too now.' : 'Did not hear anything. Try again.';
+    st.textContent = r.heard ? 'Heard “' + r.heard + '”. Kite wakes on that too now.' : 'Did not hear anything. Try again.';
     await load();
   } catch (e) { st.textContent = ''; toast(e.message || 'The microphone is blocked', 'bad'); }
   finally { if (close) close(); b.disabled = false; }
@@ -386,7 +386,7 @@ function paintSettings() {
   const set = I.settings || {};
   $s('clSetEar').checked = !!P.ear; $s('clSetSounds').checked = !!P.sounds;
   const wakeM = (I.models || []).find(m => m.id === 'wake') || {};
-  $s('clSetEarState').textContent = !P.ear ? '' : !wakeM.installed ? 'The wake word model is not on this computer yet. Get it below.' : C.earOn ? 'Listening on this device.' : C.earOther ? 'Another Chorus window on this computer is listening already.' : C.call ? 'Paused during the call.' : 'Starting…';
+  $s('clSetEarState').textContent = !P.ear ? '' : !wakeM.installed ? 'The wake word model is not on this computer yet. Get it below.' : C.earOn ? 'Listening on this device.' : C.earOther ? 'Another Kite window on this computer is listening already.' : C.call ? 'Paused during the call.' : 'Starting…';
   $s('clSetEarState').className = 'cl-st ' + (C.earOn ? 'ok' : '');
   const miss = (I.models || []).filter(m => !m.installed), mb = miss.reduce((a, m) => a + m.mb, 0), busy = miss.some(m => m.progress != null);
   $s('clModels').innerHTML = (I.models || []).map(m => `<div class="cl-m"><b>${E(m.name)}</b><span class="muted sm">${E(m.purpose)} · ${m.mb} MB</span><span class="pill ${m.installed ? 'on' : m.error ? 'bad' : ''}">${m.installed ? 'On this computer' : m.error ? 'Failed' : m.progress != null ? Math.round(m.progress * 100) + '%' : 'Not here yet'}</span></div>${m.error ? '<p class="err sm">' + E(m.error) + '</p>' : ''}`).join('')
@@ -406,7 +406,7 @@ function paintSettings() {
   if (!$s('clTeach').disabled && set.learned && !$s('clTeachState').textContent) $s('clTeachState').textContent = 'Knows ' + set.learned + ' of your own pronunciation' + (set.learned === 1 ? '' : 's') + '.';
   // Discord
   const d = I.discord || {};
-  $s('clDcState').textContent = d.available === false ? 'Not installed in this copy of Chorus' : !d.hasToken ? '' : d.connected ? 'Connected as ' + d.bot + (d.state === 'talking' ? ' · on a call' : d.state === 'ringing' ? ' · ringing' : '') : d.error || 'Connecting…';
+  $s('clDcState').textContent = d.available === false ? 'Not installed in this copy of Kite' : !d.hasToken ? '' : d.connected ? 'Connected as ' + d.bot + (d.state === 'talking' ? ' · on a call' : d.state === 'ringing' ? ' · ringing' : '') : d.error || 'Connecting…';
   $s('clDcState').style.color = d.connected ? 'var(--sage)' : d.error ? 'var(--red)' : '';
   $s('clDcGo').textContent = d.hasToken ? 'Connect again' : 'Connect'; $s('clDcOff').hidden = !d.hasToken; $s('clDcMore').hidden = !d.hasToken;
   if (d.hasToken) {
@@ -421,20 +421,20 @@ function paintSettings() {
   }
   // your phone (Element / Matrix)
   const x = I.matrix || {};
-  $s('clMxState').textContent = x.available === false ? 'Not installed in this copy of Chorus' : !x.hasLogin ? '' : x.error ? x.error : 'Logged in as ' + x.bot + (x.state === 'talking' ? ' · on a call' : x.state === 'ringing' ? ' · ringing' : '');
+  $s('clMxState').textContent = x.available === false ? 'Not installed in this copy of Kite' : !x.hasLogin ? '' : x.error ? x.error : 'Logged in as ' + x.bot + (x.state === 'talking' ? ' · on a call' : x.state === 'ringing' ? ' · ringing' : '');
   $s('clMxState').style.color = x.hasLogin && !x.error ? 'var(--sage)' : x.error ? 'var(--red)' : '';
   $s('clMxGo').textContent = x.hasLogin ? 'Log in again' : 'Connect'; $s('clMxOff').hidden = !x.hasLogin; $s('clMxMore').hidden = !x.hasLogin;
   if (document.activeElement !== $s('clMxBot') && !$s('clMxBot').value) $s('clMxBot').value = x.bot || '';
   if (x.hasLogin) {
     if (document.activeElement !== $s('clMxUser')) $s('clMxUser').value = (set.matrix && set.matrix.user) || '';
-    $s('clMxChat').innerHTML = !x.user ? 'Enter your account: Chorus then invites you to a private chat.'
-      : x.encrypted ? '<b>The chat is end-to-end encrypted</b>, and Chorus cannot take part in encrypted calls. Enter your account again to get a new chat.'
-      : x.inChat === 'join' ? '<span style="color:var(--sage)">Ready.</span> Chorus calls you in your chat with it.'
-      : x.inChat === 'invite' ? '<b>Chorus invited you.</b> Open Element on your phone and accept the chat with Chorus.'
-      : 'You are not in the chat with Chorus yet. Enter your account again to get a new invitation.';
+    $s('clMxChat').innerHTML = !x.user ? 'Enter your account: Kite then invites you to a private chat.'
+      : x.encrypted ? '<b>The chat is end-to-end encrypted</b>, and Kite cannot take part in encrypted calls. Enter your account again to get a new chat.'
+      : x.inChat === 'join' ? '<span style="color:var(--sage)">Ready.</span> Kite calls you in your chat with it.'
+      : x.inChat === 'invite' ? '<b>Kite invited you.</b> Open Element on your phone and accept the chat with Kite.'
+      : 'You are not in the chat with Kite yet. Enter your account again to get a new invitation.';
     $s('clMxRing').disabled = !x.ready || x.state !== 'idle';
   }
-  // when Chorus calls you
+  // when Kite calls you
   const d0 = I.discord || {};
   $s('clPh').hidden = !(x.hasLogin || d0.hasToken);
   $s('clPhone').value = set.phone || 'auto';
@@ -447,15 +447,15 @@ async function load() {
   catch (e) { C.old = /not found/i.test(e.message); } // the server still runs the version from before calls existed
   paintSettings(); paint();
 }
-const RESTART = 'Restart Chorus once to switch on calls (tray icon → Quit, then open Chorus again).';
+const RESTART = 'Restart Kite once to switch on calls (tray icon → Quit, then open Kite again).';
 
 /* ───────────── start ───────────── */
 if (typeof onMsg === 'function') { const prev = onMsg; onMsg = function (m) { prev(m); if (m.t === 'call') { if (m.models && C.info) C.info.models = m.models; if ('active' in m) C.remote = m.active && (m.active.via === 'discord' || m.active.via === 'element') ? m.active : null; paintSettings(); paint(); } }; }
 if (typeof go === 'function') { const prevGo = go; go = function (v) { prevGo(v); if (v === 'settings') load(); }; }
 const prevPal = window.BFPaletteExtra;
 window.BFPaletteExtra = () => [...(typeof prevPal === 'function' ? prevPal() : []),
-  { g: 'Actions', label: C.call ? 'Hang up the call with Chorus' : 'Call Chorus', hint: 'Talk with the Helper', run: () => C.call ? hangup() : start() },
-  { g: 'Actions', label: P.ear ? 'Stop listening for “Hey Chorus”' : 'Listen for “Hey Chorus”', hint: 'Wake word on this device', run: () => setEar(!P.ear) }];
+  { g: 'Actions', label: C.call ? 'Hang up the call with Kite' : 'Call Kite', hint: 'Talk with the Helper', run: () => C.call ? hangup() : start() },
+  { g: 'Actions', label: P.ear ? 'Stop listening for “Hey Kite”' : 'Listen for “Hey Kite”', hint: 'Wake word on this device', run: () => setEar(!P.ear) }];
 document.addEventListener('pointerdown', () => { if (A.ctx && A.ctx.state === 'suspended') A.ctx.resume().catch(() => {}); if (C.call && C.call.note === TAP_SOUND) { C.call.note = ''; paint(); } }, true);
 let tries = 0, up = false;
 const boot = setInterval(() => {

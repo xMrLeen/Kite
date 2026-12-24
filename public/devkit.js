@@ -46,7 +46,7 @@ function look(p, d) {
   s.tail = (s.tail + t).slice(-2000);
   let m, changed = false; URL_RE.lastIndex = 0;
   while ((m = URL_RE.exec(s.tail))) {
-    if (m[1] === SELF) continue; // Chorus itself
+    if (m[1] === SELF) continue; // Kite itself
     const u = m[0].replace('0.0.0.0', 'localhost').replace('[::1]', 'localhost').replace(/[.,;:]+$/, '');
     if (!s.urls.includes(u)) { s.urls = [u, ...s.urls.filter(x => new URL(x).port !== new URL(u).port)].slice(0, 4); changed = true; }
   }
@@ -145,7 +145,7 @@ function recap() {
   if (!$('#chatProvider').value) { toast('Connect a provider for the chat first', 'bad'); return go('providers'); }
   let budget = 30000;
   const blocks = panes.map(p => { const t = lines(p, 120).join('\n').replace(/\n{3,}/g, '\n\n').slice(-Math.min(3500, Math.max(600, budget / panes.length))); budget -= t.length; return '### ' + p.meta.name + ' (' + presetOf(p.meta.preset).name + ', ' + (p.meta.status === 'running' ? 'running' : 'stopped') + ', folder ' + (p.meta.cwd || '?') + ')\n```\n' + t + '\n```'; });
-  toChat('Here is the end of what each of my terminals in Chorus shows right now. Give me a short stand-up style recap: per terminal what it worked on, what is finished, what is stuck or waiting for me, then the three most useful next steps. Be brief and concrete.\n\n' + blocks.join('\n\n'));
+  toChat('Here is the end of what each of my terminals in Kite shows right now. Give me a short stand-up style recap: per terminal what it worked on, what is finished, what is stuck or waiting for me, then the three most useful next steps. Be brief and concrete.\n\n' + blocks.join('\n\n'));
 }
 
 /* ── buttons and the palette ── */

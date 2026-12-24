@@ -1,4 +1,4 @@
-/* Chorus speech-to-prompt: the state machine and the text rules, without the DOM (public/dictate.js draws; test/unit/dictate-core.test.js).
+/* Kite speech-to-prompt: the state machine and the text rules, without the DOM (public/dictate.js draws; test/unit/dictate-core.test.js).
      idle → permission → recording → finalizing → draft → sent
      cancel (from permission/recording/finalizing) goes back to what was in the field before; error keeps every word heard so far.
    Nothing here ever sends: "sent" is only reached by an explicit SEND from the user. */

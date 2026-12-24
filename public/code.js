@@ -2,7 +2,7 @@
    - Explorer with git colours, tabs, VS Code's own editor (Monaco, loaded only when the view opens), Ctrl+S saves.
    - Files an agent changes on disk update live in the editor, with the changed lines lit for a moment.
    - Go to file (Ctrl+P), search in files (Ctrl+Shift+F), compare with the last commit, hand code to an agent or the chat.
-   - Opening folders: Windows' own folder dialog in the desktop app (lib/desktop-preload.js), a picker inside Chorus elsewhere,
+   - Opening folders: Windows' own folder dialog in the desktop app (lib/desktop-preload.js), a picker inside Kite elsewhere,
      recent folders, dropping a folder from Explorer. The same picker sits next to "Working folder" in New terminal and Settings.
    Server side: lib/codefs.js (/api/fs/*). */
 'use strict';
@@ -117,7 +117,7 @@ function loadMonaco() {
 }
 const FONT = '"JetBrains Mono","Cascadia Code","SF Mono",Menlo,Consolas,monospace';
 function setupMonaco(m) {
-  m.editor.defineTheme('chorus', { base: 'vs-dark', inherit: true, rules: [
+  m.editor.defineTheme('kite', { base: 'vs-dark', inherit: true, rules: [
     { token: 'comment', foreground: '6E6E78', fontStyle: 'italic' }, { token: 'keyword', foreground: 'DA957A' }, { token: 'keyword.json', foreground: 'DA957A' },
     { token: 'string', foreground: '8CC2A3' }, { token: 'string.key.json', foreground: '9DB1C7' }, { token: 'string.value.json', foreground: '8CC2A3' },
     { token: 'number', foreground: 'E6B460' }, { token: 'regexp', foreground: 'D9A3A6' }, { token: 'type', foreground: '9DB1C7' }, { token: 'type.identifier', foreground: '9DB1C7' },
@@ -148,7 +148,7 @@ function setupMonaco(m) {
   return m;
 }
 const opts = () => ({
-  theme: 'chorus', automaticLayout: true, fontFamily: FONT, fontSize: isMobile() ? 12 : 13, lineHeight: 20, fontLigatures: false,
+  theme: 'kite', automaticLayout: true, fontFamily: FONT, fontSize: isMobile() ? 12 : 13, lineHeight: 20, fontLigatures: false,
   minimap: { enabled: !isMobile(), renderCharacters: false, maxColumn: 90, showSlider: 'mouseover' }, smoothScrolling: true, cursorBlinking: 'smooth', cursorSmoothCaretAnimation: 'on',
   scrollBeyondLastLine: false, padding: { top: 8, bottom: 8 }, stickyScroll: { enabled: true }, renderLineHighlight: 'all', roundedSelection: true,
   bracketPairColorization: { enabled: false }, guides: { indentation: true, bracketPairs: false }, fixedOverflowWidgets: true, mouseWheelZoom: true,
@@ -162,11 +162,11 @@ async function editor() {
   ed.onDidChangeCursorPosition(() => status());
   ed.onDidChangeModelContent(() => { clearTimeout(C.dirtyT); C.dirtyT = setTimeout(() => { renderTabs(); }, 120); });
   ed.addCommand(m.KeyMod.CtrlCmd | m.KeyCode.KeyS, () => save());
-  const ctx = (id, label, order, run) => ed.addAction({ id, label, contextMenuGroupId: '0_chorus', contextMenuOrder: order, run });
-  ctx('chorus.agent', 'Ask an agent about this…', 1, () => agentMenu(caretEvent(ed), snippet(ed), parentOf(C.cur.path)));
-  ctx('chorus.explain', 'Explain in Chat', 2, () => toChat('Explain this code briefly and point out anything that looks wrong:\n\n' + snippet(ed)));
-  ctx('chorus.diff', 'Compare with last commit', 3, () => toggleDiff(C.cur));
-  ctx('chorus.reveal', 'Reveal in Explorer', 4, () => reveal(C.cur.path));
+  const ctx = (id, label, order, run) => ed.addAction({ id, label, contextMenuGroupId: '0_kite', contextMenuOrder: order, run });
+  ctx('kite.agent', 'Ask an agent about this…', 1, () => agentMenu(caretEvent(ed), snippet(ed), parentOf(C.cur.path)));
+  ctx('kite.explain', 'Explain in Chat', 2, () => toChat('Explain this code briefly and point out anything that looks wrong:\n\n' + snippet(ed)));
+  ctx('kite.diff', 'Compare with last commit', 3, () => toggleDiff(C.cur));
+  ctx('kite.reveal', 'Reveal in Explorer', 4, () => reveal(C.cur.path));
   return ed;
 }
 // what is selected (or the whole file, if it is short) as a block an agent can read
@@ -204,7 +204,7 @@ const copy = t => navigator.clipboard.writeText(t).then(() => toast('Copied', 'o
 /* ── opening a folder ── */
 async function home() { if (!C.home) C.home = await api('/api/fs/home').catch(() => ({ recent: [], places: [], drives: [], sep: SEP() })); return C.home; }
 async function pickFolder(start, title) {
-  if (window.chorusDesktop && chorusDesktop.pickFolder) { try { return await chorusDesktop.pickFolder(start || '', title || 'Choose a folder'); } catch {} }
+  if (window.kiteDesktop && kiteDesktop.pickFolder) { try { return await kiteDesktop.pickFolder(start || '', title || 'Choose a folder'); } catch {} }
   return inAppPicker(start, title);
 }
 async function chooseRoot() { const d = await pickFolder(C.root || (await home()).defaultCwd, 'Open folder'); if (d) openRoot(d); }
@@ -699,20 +699,20 @@ window.addEventListener('keydown', e => {
 }, true);
 
 /* ── dropping a folder (or a file) from Explorer ── */
-const pathOf = f => window.chorusDesktop && chorusDesktop.pathFor ? chorusDesktop.pathFor(f) : '';
+const pathOf = f => window.kiteDesktop && kiteDesktop.pathFor ? kiteDesktop.pathFor(f) : '';
 view.addEventListener('dragover', e => { if ([...(e.dataTransfer.types || [])].includes('Files')) { e.preventDefault(); view.classList.add('cx-over'); } });
 view.addEventListener('dragleave', e => { if (!view.contains(e.relatedTarget)) view.classList.remove('cx-over'); });
 view.addEventListener('drop', async e => {
   view.classList.remove('cx-over');
   const f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
   e.preventDefault();
-  const p = pathOf(f); if (!p) return toast('Dropping folders works in the Chorus desktop app. Use “Open folder” here.', 'bad');
+  const p = pathOf(f); if (!p) return toast('Dropping folders works in the Kite desktop app. Use “Open folder” here.', 'bad');
   const isDir = await api('/api/fs/list?path=' + q(p) + '&files=0').then(() => true, () => false);
   if (isDir) openRoot(p);
   else { if (!C.root || !inside(p, C.root)) await openRoot(parentOf(p)); openFile(p); }
 });
 
-/* ── the folder picker inside Chorus (when Windows' own dialog is not there: phone, browser, before a restart) ── */
+/* ── the folder picker inside Kite (when Windows' own dialog is not there: phone, browser, before a restart) ── */
 let pk = null;
 function inAppPicker(start, title) {
   return new Promise(async resolve => {

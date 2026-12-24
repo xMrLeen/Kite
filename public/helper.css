@@ -1,4 +1,4 @@
-/* Chorus Helper (public/helper.js): the main chat. Reuses the chat's layout (.chat-scroll, .msg, .composer); the agent cards,
+/* Kite Helper (public/helper.js): the main chat. Reuses the chat's layout (.chat-scroll, .msg, .composer); the agent cards,
    steps and choices are its own. Colours from the palette only (honey accent, sage/clay/rose/slate; orange = needs you). */
 :is(.nav,.bottomnav) button[data-view="helper"] i{color:var(--clay)}
 .nav button[data-view="helper"].hp-busy i{animation:hpBreath 2.4s ease-in-out infinite}

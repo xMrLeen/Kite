@@ -1,4 +1,4 @@
-/* Code view (public/code.js): explorer, tabs, VS Code's editor (Monaco), search, the folder picker. Warm tokens from chorus.css. */
+/* Code view (public/code.js): explorer, tabs, VS Code's editor (Monaco), search, the folder picker. Warm tokens from kite.css. */
 :is(.nav,.bottomnav) button[data-view="code"] i{color:var(--clay)}
 #view-code{min-height:0;position:relative}
 #view-code .topbar{gap:12px;min-height:58px;padding-top:10px;padding-bottom:10px}
@@ -172,7 +172,7 @@
 .cx-recents button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 dialog#launcher.cx-over .modal-card{box-shadow:0 0 0 2px rgba(218,149,122,.55)}
 
-/* the folder picker inside Chorus (phones, browsers; the desktop app uses Windows' own) */
+/* the folder picker inside Kite (phones, browsers; the desktop app uses Windows' own) */
 .cx-pick .modal-card{width:min(620px,calc(100vw - 24px))}
 .cx-pk-bar{display:flex;gap:6px;align-items:center;margin-bottom:10px}
 .cx-pk-bar input{flex:1;min-width:0;font:12.5px var(--mono)}
@@ -184,7 +184,7 @@ dialog#launcher.cx-over .modal-card{box-shadow:0 0 0 2px rgba(218,149,122,.55)}
 .cx-pk-list .note{padding:12px;color:var(--muted);font-size:12.5px}
 .cx-pick .modal-foot .sp{flex:1}
 
-/* Monaco's own pieces in the Chorus colours */
+/* Monaco's own pieces in the Kite colours */
 #view-code .monaco-editor .suggest-widget,#view-code .monaco-editor .monaco-hover{border-radius:8px}
 #view-code .monaco-editor .find-widget{border-radius:0 0 8px 8px}
 

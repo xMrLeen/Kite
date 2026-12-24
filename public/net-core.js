@@ -1,4 +1,4 @@
-/* Chorus remote: the connection rules without the DOM (public/remote.js uses them, test/unit/net-core.test.js checks them).
+/* Kite remote: the connection rules without the DOM (public/remote.js uses them, test/unit/net-core.test.js checks them).
    - backoff: 0.5 s → 8 s, doubling, ±30 % jitter, never above the cap.
    - Stream: terminal output carries its byte offset; a chunk seen before is dropped, an overlap is cut, a gap asks for a full replay.
    - Outbox: every message has an id (mid). It waits while offline, is sent once online, is sent again with the SAME id until the

@@ -1,8 +1,8 @@
 /* Bomb timers for todos (public/bomb.js, bomb-art.js, and on the desktop bomb-float.html): only the bomb and its time,
    the buttons show on hover; the fuse and its spark, the bang, the picker on a task card.
-   In front of everything in Chorus, the task board and the full-screen browser (9990) too. */
+   In front of everything in Kite, the task board and the full-screen browser (9990) too. */
 .bm{position:fixed;z-index:9995;width:150px;display:flex;flex-direction:column;align-items:center;color:var(--text);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;animation:bmIn .3s cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.bm-face,.bm-tools{pointer-events:auto} /* only what you see catches the mouse: the hidden buttons hang over Chorus Voice */
+.bm-face,.bm-tools{pointer-events:auto} /* only what you see catches the mouse: the hidden buttons hang over Kite Voice */
 .bm[hidden]{display:none}
 .bm.drag{cursor:grabbing}
 .bm.out{opacity:0;transform:scale(.9);transition:opacity .25s,transform .25s}

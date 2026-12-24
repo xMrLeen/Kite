@@ -1,9 +1,10 @@
 'use strict';
 /*
- * Chorus — your local AI command center.
+ * Kite — your local AI command center.
  * Multi-provider AI chat, multi-terminal agent workspace (Claude Code, Codex, Gemini CLI …)
  * and secure remote control from your phone.
  */
+const LEGACY = require('./lib/legacy'); // first: it fills in KITE_* from the variables of before the rename
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
@@ -12,12 +13,12 @@ const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { WebSocketServer } = require('ws');
 
-const VERSION = '2.0.0';
-// data folder: ~/.chorus, or the folder from before the rename (~/.bridgeforge) if that is the one that exists
-const DATA_DIR = process.env.CHORUS_HOME || process.env.BRIDGEFORGE_HOME || ['.chorus', '.bridgeforge'].map(d => path.join(os.homedir(), d)).find(d => fs.existsSync(d)) || path.join(os.homedir(), '.chorus');
-require('./lib/auth').loadEnvFile(DATA_DIR); // <data dir>/chorus.env: sign-in and hosting settings (SETUP-AUTH.md, DEPLOY.md); the real environment wins
-const PORT = Number(process.env.CHORUS_PORT || process.env.PORT) || 7777;
-const HOST = process.env.CHORUS_HOST || process.env.HOST || '0.0.0.0';
+const VERSION = '3.0.0';
+// data folder: ~/.kite, or the folder from before the renames (~/.chorus, ~/.bridgeforge) if that is the one that exists
+const DATA_DIR = LEGACY.dataDir();
+require('./lib/auth').loadEnvFile(DATA_DIR); // <data dir>/kite.env: sign-in and hosting settings (SETUP-AUTH.md, DEPLOY.md); the real environment wins
+const PORT = Number(process.env.KITE_PORT || process.env.PORT) || 7777;
+const HOST = process.env.KITE_HOST || process.env.HOST || '0.0.0.0';
 const ROOT = __dirname;
 const PUB = path.join(ROOT, 'public');
 const SCROLLBACK = 256 * 1024;
@@ -68,7 +69,7 @@ let saveTimer = null;
 function saveSoon() { clearTimeout(saveTimer); saveTimer = setTimeout(save, 2000); }
 
 // ───────────── auth ─────────────
-// No passwords: sign-in with GitHub or Google for the accounts in CHORUS_ALLOWED_USERS, the local key for this computer,
+// No passwords: sign-in with GitHub or Google for the accounts in KITE_ALLOWED_USERS, the local key for this computer,
 // QR pairing from a signed-in device (lib/auth.js, SETUP-AUTH.md). A password from an older version is dropped.
 const AUTH = require('./lib/auth')({ PORT, DATA_DIR, createSession: (req, kind, extra) => createSession(req, kind, extra) });
 const SESSION_TTL = AUTH.SESSION_TTL;
@@ -81,7 +82,7 @@ function parseCookies(str = '') {
   }
   return out;
 }
-function clientIp(req) { return AUTH.clientIp(req); } // behind a trusted proxy (CHORUS_TRUST_PROXY) the address it reports
+function clientIp(req) { return AUTH.clientIp(req); } // behind a trusted proxy (KITE_TRUST_PROXY) the address it reports
 function deviceName(ua = '') {
   const osName = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android'
     : /Windows/.test(ua) ? 'Windows' : /Mac OS X/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : 'Device';
@@ -167,7 +168,7 @@ function authHeaders(id) {
   if (def.kind === 'anthropic') return { 'x-api-key': key, 'anthropic-version': '2023-06-01' };
   if (def.kind === 'gemini') return { 'x-goog-api-key': key };
   const h = key ? { authorization: 'Bearer ' + key } : {};
-  if (id === 'openrouter') { h['HTTP-Referer'] = 'http://localhost'; h['X-Title'] = 'Chorus'; }
+  if (id === 'openrouter') { h['HTTP-Referer'] = 'http://localhost'; h['X-Title'] = 'Kite'; }
   return h;
 }
 async function upstreamError(r) {
@@ -218,7 +219,7 @@ async function chat(req, res, body) {
       return { role: m.role, content: m.content, ...(files.length ? { files } : {}) };
     });
   const system = typeof body.system === 'string' ? body.system.trim() : '';
-  // "call me (over Discord)" in the Chat view: Chorus rings at once instead of a model answering; the call talks in a "Call · …" Helper
+  // "call me (over Discord)" in the Chat view: Kite rings at once instead of a model answering; the call talks in a "Call · …" Helper
   // conversation (lib/callme.js, lib/call.js callMe). Only for the page itself: the Helper (req null) catches it in lib/helper.js say()
   const lastMsg = messages[messages.length - 1], ask = req && lastMsg && lastMsg.role === 'user' && !lastMsg.files && require('./lib/callme').wantsCall(lastMsg.content);
   if (ask) {
@@ -307,7 +308,7 @@ const BROWSER = require('./lib/agentbrowser').server({ X, SUB, DATA_DIR });
 const CODEFS = require('./lib/codefs')({ dataDir: DATA_DIR, defaultCwd: () => config.settings.defaultCwd }); // the code view (public/code.js)
 const SUBA = require('./lib/subagents')({ DATA_DIR, PORT, IS_WIN, X, terms: () => terms, makeTerm: o => makeTerm(o), closeTerm: t => closeTerm(t), broadcast: m => broadcast(m), registrar: BROWSER.registrar,
   callUser: o => CALL().agentCall(o) }); // call_user: an agent phones you in Element or on Discord (lib/call.js)
-// the Chorus Helper: the chat that rewrites what you want into tasks, starts agents and reports back (lib/helper.js, public/helper.js)
+// the Kite Helper: the chat that rewrites what you want into tasks, starts agents and reports back (lib/helper.js, public/helper.js)
 const HELPER = require('./lib/helper')({ DATA_DIR, IS_WIN, X, SUB, SUBA, broadcast: m => broadcast(m), defaultCwd: () => fs.existsSync(config.settings.defaultCwd || '') ? config.settings.defaultCwd : os.homedir(),
   chat: (body, res) => chat(null, res, body), filePath: id => BROWSER.filePath(id), callMe: o => CALL().callMe(o), kite: o => PILOT().start(o) }); // Chat mode answers through the same chat() as the Chat view; "call me" rings (lib/call.js)
 
@@ -330,10 +331,10 @@ let _vc; const VC = () => _vc || (_vc = require('./lib/voice')({ DATA_DIR, ROOT,
 let _md; const MEDIA = () => _md || (_md = require('./lib/media')({ IS_WIN })); // Spotify in the sidebar (public/media.js)
 let _na; const NA = () => _na || (_na = require('./lib/neuralagent')()); // ported from NeuralAgent: agent CLI catalog, guard rules (NOTICE)
 const TDROP = require('./lib/termdrop')({ terms: () => terms }); // files dropped on a terminal: a temp folder per terminal, gone when it closes (public/termdrop.js)
-// calls and "Hey Chorus" (lib/call.js, public/call.js): the Helper, spoken; also over Discord with a bot of your own
+// calls and "Hey Kite" (lib/call.js, public/call.js): the Helper, spoken; also over Discord with a bot of your own
 let _call; const CALL = () => _call || (_call = require('./lib/call')({ DATA_DIR, ROOT, config, save, encrypt, decrypt, VC, HELPER, PILOT: () => PILOT(), broadcast, log: m => console.error(m),
   providers: () => Object.keys(PROVIDERS).filter(id => providerConfigured(id)).map(id => ({ id, name: PROVIDERS[id].name, model: providerView(id).model || '' })) }));
-// Chorus Kite (lib/pilot.js, public/pilot.js): talk, and Claude works the PC live (fast or work mode, spoken or as text on a card)
+// PC control by voice (lib/pilot.js, public/pilot.js): talk, and Claude works the PC live (fast or work mode, spoken or as text on a card)
 let _pilot; const PILOT = () => _pilot || (_pilot = require('./lib/pilot')({ DATA_DIR, IS_WIN, X, SUB, broadcast: m => broadcast(m), call: () => CALL(), log: m => console.error(m) }));
 // the phone remote's server half (lib/remote.js, public/remote.js): message ids + acks, activity for "Catch me up", restart, prompt rewrite
 const REMOTE = require('./lib/remote')({ ROOT, VERSION, terms: () => terms, broadcast: m => broadcast(m), shutdown: () => shutdown(), chat: (body, res) => chat(null, res, body),
@@ -367,7 +368,7 @@ class Term {
     this.created = Date.now(); this.status = 'running'; this.exitCode = null; this.buf = restore && restore.buf ? restore.buf : '';
     this.off = this.buf.length; // every character this terminal ever produced: a reconnecting phone continues from its last one (lib/remote.js)
 
-    const env = { ...process.env, TERM: 'xterm-256color', COLORTERM: 'truecolor', CHORUS: '1', CHORUS_HOME: DATA_DIR, ...SUBA.env(this.id) }; // which terminal an agent's tools run in (lib/subagents.js)
+    const env = { ...process.env, TERM: 'xterm-256color', COLORTERM: 'truecolor', KITE: '1', KITE_HOME: DATA_DIR, ...SUBA.env(this.id) }; // which terminal an agent's tools run in (lib/subagents.js)
     if (injectKeys ?? config.settings.injectKeys) {
       for (const [id, def] of Object.entries(PROVIDERS)) { const k = def.env && providerKey(id); if (k) env[def.env] = k; }
       if (env.GEMINI_API_KEY) env.GOOGLE_API_KEY = env.GOOGLE_API_KEY || env.GEMINI_API_KEY;
@@ -389,7 +390,7 @@ class Term {
       this.proc.stderr.on('data', d => this.out(d.toString('utf8')));
       this.proc.on('exit', code => this.exited(code));
       this.proc.on('error', e => { this.out('\r\n\x1b[31m' + e.message + '\x1b[0m\r\n'); this.exited(-1); });
-      if (!HAS_PY) this.out('\x1b[33m[Chorus] Basic pipe mode — run `npm install` to enable full terminals (node-pty).\x1b[0m\r\n');
+      if (!HAS_PY) this.out('\x1b[33m[Kite] Basic pipe mode — run `npm install` to enable full terminals (node-pty).\x1b[0m\r\n');
     }
     const runCmd = restore ? restore.run : this.cmd;
     if (restore) this.out('\r\n\x1b[2m── session restored ' + new Date().toLocaleString() + (restore.run ? ' · resuming: ' + restore.run : (this.cmd ? ' · previous command: ' + this.cmd : '')) + ' ──\x1b[0m\r\n');
@@ -540,7 +541,7 @@ function lanUrls() {
 async function api(req, res, u) {
   const p = u.pathname, m = req.method;
   if (m !== 'GET' && !(req.headers['content-type'] || '').includes('application/json')) return json(res, 415, { error: 'JSON body required' });
-  if (!AUTH.csrfOk(req)) return json(res, 403, { error: 'Cross-site request refused' }); // CSRF: only Chorus's own pages may change things
+  if (!AUTH.csrfOk(req)) return json(res, 403, { error: 'Cross-site request refused' }); // CSRF: only Kite's own pages may change things
   const ip = clientIp(req);
   if (!AUTH.limit('api', ip, 1200, 60_000)) return json(res, 429, { error: 'Too many requests' }, { 'retry-after': '60' });
 
@@ -624,7 +625,7 @@ async function api(req, res, u) {
   if (p === '/api/presets' && m === 'GET') return json(res, 200, { presets: allPresets(), ptyMode: PTY_MODE, shell: defaultShell() });
   if (p === '/api/remote' && m === 'GET') {
     const { token, expires } = newPairToken();
-    const lan = (AUTH.PUBLIC_URL ? [{ iface: 'public', url: AUTH.publicOrigin }] : []).concat(lanUrls()); // the public address first (CHORUS_PUBLIC_URL)
+    const lan = (AUTH.PUBLIC_URL ? [{ iface: 'public', url: AUTH.publicOrigin }] : []).concat(lanUrls()); // the public address first (KITE_PUBLIC_URL)
     return json(res, 200, { token, expires, port: PORT, listening: HOST, remoteEnabled: !!AUTH.PUBLIC_URL || (HOST !== '127.0.0.1' && HOST !== 'localhost'), urls: lan.map(l => ({ ...l, pair: l.url + '/pair?t=' + token })) });
   }
   if (p === '/api/devices' && m === 'GET') {
@@ -705,7 +706,7 @@ function pair(req, res, u) {
   const exp = pairTokens.get(k);
   if (!exp || exp < Date.now()) {
     res.writeHead(410, { 'content-type': 'text/html; charset=utf-8' });
-    return res.end('<meta name=viewport content="width=device-width"><body style="font:16px system-ui;background:#0B0C10;color:#fff;display:grid;place-items:center;height:90vh;text-align:center"><div><h2>Pairing link expired</h2><p style="opacity:.65">Generate a new QR code in Chorus → Remote.</p></div>');
+    return res.end('<meta name=viewport content="width=device-width"><body style="font:16px system-ui;background:#0B0C10;color:#fff;display:grid;place-items:center;height:90vh;text-align:center"><div><h2>Pairing link expired</h2><p style="opacity:.65">Generate a new QR code in Kite → Remote.</p></div>');
   }
   pairTokens.delete(k);
   res.writeHead(302, { location: '/', 'cache-control': 'no-store', 'set-cookie': sessionCookie(req, createSession(req, 'paired')) });
@@ -766,7 +767,7 @@ function route(req, res) {
   res.setHeader('referrer-policy', 'no-referrer');
   res.setHeader('x-frame-options', 'DENY');
   AUTH.securityHeaders(req, res); // HSTS over https
-  if (AUTH.cors(req, res)) return; // preflights; closed unless CHORUS_CORS_ORIGINS names the origin
+  if (AUTH.cors(req, res)) return; // preflights; closed unless KITE_CORS_ORIGINS names the origin
   if (u.pathname.startsWith('/auth/')) return AUTH.handle(req, res, u, { pairLink: () => (AUTH.publicOrigin || 'http://localhost:' + PORT) + '/pair?t=' + newPairToken().token })
     .catch(e => { console.error('auth:', e.message); if (!res.headersSent) { res.writeHead(500); res.end(); } });
   if (u.pathname.startsWith('/api/')) return api(req, res, u).catch(e => json(res, 500, { error: e.message }));
@@ -798,9 +799,9 @@ server.on('upgrade', (req, socket, head) => {
   const origin = req.headers.origin;
   const s = sessionFrom(req);
   let originOk = true;
-  originOk = AUTH.originAllowed(req, origin); // the same host, or CHORUS_PUBLIC_URL behind a proxy
+  originOk = AUTH.originAllowed(req, origin); // the same host, or KITE_PUBLIC_URL behind a proxy
   if (u.pathname === '/ws/browser' && s && originOk) return BROWSER.upgrade(req, socket, head); // live view of the agent browser
-  if (u.pathname === '/ws/call' && s && originOk) return CALL().upgrade(req, socket, head); // the microphone of a call and of "Hey Chorus"
+  if (u.pathname === '/ws/call' && s && originOk) return CALL().upgrade(req, socket, head); // the microphone of a call and of "Hey Kite"
   if (u.pathname !== '/ws' || !s || !originOk) { socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n'); return socket.destroy(); }
   wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req, s));
 });
@@ -827,22 +828,23 @@ function shutdown() { try { _pilot && _pilot.shutdown(); } catch {} try { _dc &&
 function listen(port = PORT, host = HOST, cb) {
   restoreSessions();
   // started by a restart from the phone (lib/remote.js): the old server is still letting go of the port
-  if (process.env.CHORUS_WAIT_PORT) { let tries = 0; server.on('error', e => { if (e.code === 'EADDRINUSE' && ++tries < 80) return setTimeout(() => server.listen(port, host), 250); console.error(e.message); process.exit(1); }); }
+  if (process.env.KITE_WAIT_PORT) { let tries = 0; server.on('error', e => { if (e.code === 'EADDRINUSE' && ++tries < 80) return setTimeout(() => server.listen(port, host), 250); console.error(e.message); process.exit(1); }); }
   REMOTE.adopt(() => { shutdown(); process.exit(0); });
   return server.listen(port, host, cb);
 }
-server.on('listening', () => { try { DC().start(); } catch (e) { console.error('discord init:', e.message); } try { CALL(); } catch (e) { console.error('call init:', e.message); } if (require.main === module && IS_WIN) try { PILOT(); } catch (e) { console.error('pilot init:', e.message); } }); // Kite's keys work as soon as Chorus runs
+server.on('listening', () => { try { DC().start(); } catch (e) { console.error('discord init:', e.message); } try { CALL(); } catch (e) { console.error('call init:', e.message); } if (require.main === module && IS_WIN) try { PILOT(); } catch (e) { console.error('pilot init:', e.message); } }); // Kite's keys work as soon as Kite runs
 
 if (require.main === module) {
   listen(PORT, HOST, () => {
-    console.log('\n  \x1b[1mChorus ' + VERSION + '\x1b[0m  ·  terminals: ' + PTY_MODE + '\n');
+    console.log('\n  \x1b[1mKite ' + VERSION + '\x1b[0m  ·  terminals: ' + PTY_MODE + '\n');
     console.log('  Local:   \x1b[36mhttp://localhost:' + PORT + '\x1b[0m');
     if (HOST !== '127.0.0.1') for (const l of lanUrls()) console.log('  Network: \x1b[36m' + l.url + '\x1b[0m  (' + l.iface + ')');
     console.log('  Data:    ' + DATA_DIR + '\n');
     AUTH.describe(); console.log('');
+    setTimeout(() => { BROWSER.registrar.fromChorus().catch(e => console.error('MCP names:', e.message)); }, 6000).unref(); // the agents' tools under their new names, once
     // The speech model is fetched if it is not here yet, but loaded only when someone speaks (1.6 s, then it stays a few minutes,
-    // lib/voice.js): held all day it cost up to 1 GB of memory. CHORUS_VOICE_PRELOAD=1 loads it at the start as before.
-    if (process.env.CHORUS_VOICE_PRELOAD === '1') VC().warm(); else if (process.env.CHORUS_VOICE_PRELOAD !== '0') VC().prepare();
+    // lib/voice.js): held all day it cost up to 1 GB of memory. KITE_VOICE_PRELOAD=1 loads it at the start as before.
+    if (process.env.KITE_VOICE_PRELOAD === '1') VC().warm(); else if (process.env.KITE_VOICE_PRELOAD !== '0') VC().prepare();
   });
   const stop = () => { shutdown(); process.exit(0); };
   process.on('SIGINT', stop); process.on('SIGTERM', stop); if (!IS_WIN) process.on('SIGHUP', stop);

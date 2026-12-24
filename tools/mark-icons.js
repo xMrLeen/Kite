@@ -1,33 +1,33 @@
 'use strict';
-/* Makes every icon from the Chorus logo (the C with its prompt ">|", public/brand/chorus-c.svg):
-   favicons, app icons, .ico files, maskable and monochrome. Flat: one dark plate, a white C, the orange prompt; no gradient.
+/* Makes every picture of the Kite logo: the vectors in public/brand (kite.svg, kite-sail.svg, kite-wing.svg, kite-tail.svg, logo.svg,
+   mark.svg), favicons, app icons, .ico and .icns files, maskable and monochrome, and the ones with the name (og-image, launch screens).
+   Flat: one dark plate, a white sail, an orange wing, and an orange tail that is also a terminal's cursor; no gradient.
    Run with Electron (it draws on a canvas): desktop\node_modules\electron\dist\electron.exe tools/mark-icons.js
-   The pictures with the wordmark (og-image, launch screens) are not made here. */
+   The same three paths are in public/intro.js, and as points in lib/computer.cs (Ui.Mark): change them there too. */
 const { app, BrowserWindow } = require('electron');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), BRAND = path.join(ROOT, 'public', 'brand');
-app.setPath('userData', path.join(require('os').tmpdir(), 'chorus-mark-icons'));
+app.setPath('userData', path.join(require('os').tmpdir(), 'kite-mark-icons'));
 
-// the logo in a 1254 px space; the same paths as brand/c.svg, c-gt.svg, c-bar.svg
-const LOGO = {
-  c: 'M538 120H910Q930 120 930 140V258Q930 278 910 278H535A130 132 0 0 0 405 410V530A130 130 0 0 0 535 660H910Q930 660 930 680V788Q930 808 910 808H538A270 270 0 0 1 268 538V390A270 270 0 0 1 538 120Z',
-  gt: 'M498 368Q498 357 508 362L647 451Q661 465 647 479L508 575Q498 581 498 570V525L584 469L498 413Z',
-  bar: 'M733 354Q733 352 735 352H776Q778 352 778 354V585Q778 587 776 587H735Q733 587 733 585Z',
-  cx: 599, cy: 464, size: 688, // centre and the larger side of the C
+const LOGO = { // in a 1000 px space, centred
+  sail: 'M729.2 24.1Q757.3 20 741 43.2L258.3 732.6Q242 755.8 243 727.5L262.5 121Q263.4 92.7 291.5 88.5Z',
+  wing: 'M785.5 74.4Q801.8 51.2 807.5 79L896.7 512.3Q902.5 540.1 876.1 550.7L312.9 776.5Q286.6 787 302.8 763.8Z',
+  tail: 'M178.4 807.6Q185.7 797.2 196.1 804.5L256.6 846.8Q267 854.1 259.7 864.6L186.2 969.5Q178.9 980 168.4 972.7L108 930.4Q97.5 923.1 104.9 912.6Z',
 };
-const PLATE = '#0F0F15', WHITE = '#F7F7F5', ORANGE = '#FA8006', INK = '#16181C';
+const PLATE = '#0F0F15', WHITE = '#F7F7F5', ORANGE = '#FA8006', INK = '#16181C', BOX = 'viewBox="0 0 1000 1000"';
 
-// draws one icon in the page and returns PNG bytes as base64
+// draws one picture in the page and returns PNG bytes as base64
 function drawFn() {
-  return function (o) {
-    const c = document.createElement('canvas'); c.width = c.height = o.size; const x = c.getContext('2d');
-    const s = o.size;
-    if (o.plate) { x.fillStyle = o.plate; x.beginPath(); x.roundRect(0, 0, s, s, o.round ? s * o.round : 0); x.fill(); }
-    const k = s * o.scale / o.logo.size;
-    x.save(); x.translate(s / 2, s / 2); x.scale(k, k); x.translate(-o.logo.cx, -o.logo.cy);
-    x.fillStyle = o.mono || o.c; x.fill(new Path2D(o.logo.c));
-    x.fillStyle = o.mono || o.p; x.fill(new Path2D(o.logo.gt)); x.fill(new Path2D(o.logo.bar));
-    x.restore();
+  return async function (o) {
+    const w = o.w || o.size, h = o.h || o.size, c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    if (o.plate) { x.fillStyle = o.plate; x.beginPath(); x.roundRect(0, 0, w, h, o.round ? w * o.round : 0); x.fill(); }
+    const side = o.side || w * o.scale, cx = o.cx == null ? w / 2 : o.cx, cy = o.cy == null ? h / 2 : o.cy;
+    if (side) {
+      x.save(); x.translate(cx, cy); x.scale(side / 1000, side / 1000); x.translate(-500, -500);
+      for (const [k, col] of [['sail', o.c], ['wing', o.p], ['tail', o.p]]) { if (o.only && !o.only.includes(k)) continue; x.fillStyle = o.mono || col; x.fill(new Path2D(o.logo[k])); }
+      x.restore();
+    }
+    for (const t of o.text || []) { x.font = t.weight + ' ' + t.size + 'px "DM Sans"'; await document.fonts.load(x.font, t.s); x.letterSpacing = (t.track || 0) + 'px'; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillStyle = t.color; x.fillText(t.s, t.x == null ? w / 2 : t.x, t.y); }
     return c.toDataURL('image/png').split(',')[1];
   };
 }
@@ -38,38 +38,72 @@ function ico(pngs) {
   pngs.forEach(([size, buf], i) => { const e = 6 + 16 * i; head[e] = size >= 256 ? 0 : size; head[e + 1] = size >= 256 ? 0 : size; head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6); head.writeUInt32LE(buf.length, e + 8); head.writeUInt32LE(off, e + 12); off += buf.length; });
   return Buffer.concat([head, ...pngs.map(p => p[1])]);
 }
+// .icns (macOS): a header, then one block per size
+function icns(by) {
+  const T = [['icp4', 16], ['icp5', 32], ['ic11', 32], ['ic12', 64], ['ic07', 128], ['ic08', 256], ['ic13', 256], ['ic09', 512], ['ic14', 512], ['ic10', 1024]];
+  const parts = T.map(([t, s]) => { const h = Buffer.alloc(8); h.write(t, 0, 'ascii'); h.writeUInt32BE(by[s].length + 8, 4); return Buffer.concat([h, by[s]]); });
+  const head = Buffer.alloc(8); head.write('icns', 0, 'ascii'); head.writeUInt32BE(8 + parts.reduce((n, b) => n + b.length, 0), 4);
+  return Buffer.concat([head, ...parts]);
+}
 
 process.on('unhandledRejection', e => { console.error(e); app.exit(1); }); // never hang on a failed draw
 app.whenReady().then(async () => {
   const w = new BrowserWindow({ show: false, webPreferences: { offscreen: true } });
   await w.loadURL('about:blank');
+  const font = fs.readFileSync(path.join(ROOT, 'public', 'fonts', 'dm-sans-latin-opsz-normal.woff2')).toString('base64');
+  await w.webContents.executeJavaScript(`(async () => { const f = new FontFace('DM Sans', 'url(data:font/woff2;base64,${font})', { weight: '100 1000' }); await f.load(); document.fonts.add(f); return true; })()`);
   const draw = async o => Buffer.from(await w.webContents.executeJavaScript('(' + drawFn().toString() + ')(' + JSON.stringify({ logo: LOGO, c: WHITE, p: ORANGE, ...o }) + ')'), 'base64');
   const out = (name, buf) => { fs.writeFileSync(name, buf); console.log('wrote', path.relative(ROOT, name), buf.length); };
-  // small sizes get a bigger logo, so the prompt still reads at 16 px
-  const tile = size => draw({ size, plate: PLATE, round: .225, scale: size <= 24 ? .74 : size <= 48 ? .68 : .6 });
+  const brand = (name, buf) => out(path.join(BRAND, name), buf);
+  const extra = async (name, o) => { if (fs.existsSync(path.join(BRAND, name))) brand(name, await draw(o)); }; // pictures only some copies keep
 
+  // the vectors
+  const pth = (k, col) => `<path${col ? ` fill="${col}"` : ''} d="${LOGO[k]}"/>`, svg = (note, body) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" ${BOX}><!-- ${note} -->${body}</svg>\n`);
+  brand('kite.svg', svg('Kite logo, colour master: white sail, orange wing and tail (#FA8006), no background.', pth('sail', WHITE) + pth('wing', ORANGE) + pth('tail', ORANGE)));
+  brand('kite-sail.svg', svg('the sail of the kite. Black: the app paints it through a CSS mask in the text colour (flat.css).', pth('sail')));
+  brand('kite-wing.svg', svg('the wing of the kite; same viewBox as kite-sail.svg. Painted in the chosen colour.', pth('wing')));
+  brand('kite-tail.svg', svg('the tail of the kite, which is also a cursor; same viewBox as kite-sail.svg. Painted in the chosen colour, blinks while an agent works.', pth('tail')));
+  brand('mark.svg', svg('the whole kite in one colour, for a CSS mask.', pth('sail') + pth('wing') + pth('tail')));
+
+  // small sizes get a bigger logo, so it still reads at 16 px
+  const tile = size => draw({ size, plate: PLATE, round: .225, scale: size <= 24 ? .82 : size <= 48 ? .76 : .68 });
   // app icons on the dark plate
   const appPng = {};
-  for (const s of [16, 24, 32, 48, 64, 128, 180, 192, 256, 512, 1024]) { appPng[s] = await tile(s); if (s !== 180) out(path.join(BRAND, `app-${s}.png`), appPng[s]); }
-  out(path.join(BRAND, 'apple-touch-icon.png'), await draw({ size: 180, plate: PLATE, scale: .56 })); // iOS rounds it itself
+  for (const s of [16, 24, 32, 48, 64, 128, 180, 192, 256, 512, 1024]) { appPng[s] = await tile(s); brand(`app-${s}.png`, appPng[s]); }
+  brand('apple-touch-icon.png', await draw({ size: 180, plate: PLATE, scale: .62 })); // iOS rounds it itself
   const appIco = ico([16, 24, 32, 48, 64, 128, 256].map(s => [s, appPng[s]]));
-  out(path.join(BRAND, 'app.ico'), appIco);
+  brand('app.ico', appIco); brand('app.icns', icns(appPng));
   out(path.join(ROOT, 'public', 'icon.ico'), appIco);       // window and taskbar (desktop/main.js)
   out(path.join(ROOT, 'public', 'icon.png'), appPng[512]);  // tray and other platforms
-  // favicons: the logo on its plate, so the white C reads on light and dark tabs alike
+  // favicons: the logo on its plate, so the white sail reads on light and dark tabs alike
   const fav = {};
-  for (const s of [16, 32, 48]) { fav[s] = await tile(s); out(path.join(BRAND, `favicon-${s}.png`), fav[s]); }
-  out(path.join(BRAND, 'favicon.ico'), ico([16, 32, 48].map(s => [s, fav[s]])));
+  for (const s of [16, 32, 48]) { fav[s] = await tile(s); brand(`favicon-${s}.png`, fav[s]); }
+  brand('favicon.ico', ico([16, 32, 48].map(s => [s, fav[s]])));
   // Android: maskable (full bleed, the logo inside the safe circle) and monochrome (white on nothing)
-  for (const s of [192, 512]) out(path.join(BRAND, `maskable-${s}.png`), await draw({ size: s, plate: PLATE, scale: .5 }));
-  out(path.join(BRAND, 'monochrome-512.png'), await draw({ size: 512, scale: .74, mono: '#FFFFFF' }));
-  out(path.join(BRAND, 'badge-96.png'), await draw({ size: 96, scale: .8, mono: '#FFFFFF' }));
-  // the vector app icon: the logo at 60 % on the rounded plate
-  const k = 64 * .6 / LOGO.size;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="${PLATE}"/>`
-    + `<g transform="translate(32 32) scale(${k.toFixed(6)}) translate(${-LOGO.cx} ${-LOGO.cy})"><path fill="${WHITE}" d="${LOGO.c}"/>`
-    + `<path fill="${ORANGE}" d="${LOGO.gt}"/><path fill="${ORANGE}" d="${LOGO.bar}"/></g></svg>`;
-  out(path.join(ROOT, 'public', 'icon.svg'), Buffer.from(svg));
-  out(path.join(BRAND, 'logo.svg'), Buffer.from(svg));
+  for (const s of [192, 512]) brand(`maskable-${s}.png`, await draw({ size: s, plate: PLATE, scale: .54 }));
+  brand('monochrome-512.png', await draw({ size: 512, scale: .8, mono: '#FFFFFF' }));
+  brand('badge-96.png', await draw({ size: 96, scale: .88, mono: '#FFFFFF' }));
+  // the vector app icon: the logo on the rounded plate
+  const k = 64 * .68 / 1000;
+  const tileSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14.4" fill="${PLATE}"/>`
+    + `<g transform="translate(32 32) scale(${k.toFixed(6)}) translate(-500 -500)">${pth('sail', WHITE)}${pth('wing', ORANGE)}${pth('tail', ORANGE)}</g></svg>\n`;
+  out(path.join(ROOT, 'public', 'icon.svg'), Buffer.from(tileSvg)); brand('logo.svg', Buffer.from(tileSvg));
+
+  // with the name: the link preview and the iPhone's launch screens
+  brand('og-image.png', await draw({ w: 1200, h: 630, plate: PLATE, side: 270, cy: 205, text: [{ s: 'Kite', size: 132, weight: 800, track: -1, color: WHITE, y: 468 }, { s: 'Your coding agents, from your phone.', size: 30, weight: 400, color: '#8E9097', y: 535 }] }));
+  for (const [W, H] of [[1290, 2796], [1179, 2556], [1170, 2532], [1242, 2688], [750, 1334]])
+    brand(`launch-${W}x${H}.png`, await draw({ w: W, h: H, plate: PLATE, side: W * .3, cy: H * .44, text: [{ s: 'Kite', size: W * .13, weight: 800, track: -W * .001, color: WHITE, y: H * .44 + W * .3 }] }));
+
+  // the layers behind the older looks (public/brand.css): the sail, and wing and tail in the logo's orange
+  await extra('logo-part-neutral-256.png', { size: 256, scale: .92, only: ['sail'] }); await extra('logo-part-left-256.png', { size: 256, scale: .92, only: ['wing'] }); await extra('logo-part-right-256.png', { size: 256, scale: .92, only: ['tail'] });
+  await extra('logo-part-neutral-512.png', { size: 512, scale: .92, only: ['sail'] }); await extra('logo-part-left-512.png', { size: 512, scale: .92, only: ['wing'] }); await extra('logo-part-right-512.png', { size: 512, scale: .92, only: ['tail'] });
+  // the bare logo in sizes, for dark and for light grounds, and the name on its own
+  for (const s of [128, 256, 512, 1024]) await extra(`logo-${s}.png`, { size: s, scale: .92 });
+  for (const s of [256, 1024]) await extra(`logo-on-light-${s}.png`, { size: s, scale: .92, c: INK });
+  await extra('logo-mono-light-1024.png', { size: 1024, scale: .92, mono: '#FFFFFF' }); await extra('logo-mono-dark-1024.png', { size: 1024, scale: .92, mono: INK });
+  for (const s of [512, 1024]) {
+    await extra(`lockup-${s}.png`, { size: s, side: s * .56, cy: s * .36, text: [{ s: 'Kite', size: s * .27, weight: 800, track: -s * .002, color: WHITE, y: s * .9 }] });
+    await extra(`wordmark-${s}.png`, { w: s, h: Math.round(s * .4), side: 0, scale: 0, text: [{ s: 'Kite', size: s * .4, weight: 800, track: -s * .003, color: WHITE, y: s * .32 }] });
+  }
   app.exit(0);
 });

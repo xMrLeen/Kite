@@ -1,18 +1,18 @@
-/* Chorus Lyrics: the line of what plays that is being sung right now, in white, while agents run or you code
+/* Kite Lyrics: the line of what plays that is being sung right now, in white, while agents run or you code
    (engine and look: public/lyrics-core.js + lyrics.css).
-   - On by default; the lyrics button in the music card (public/media.js) switches them, so do Settings → Music → Chorus Lyrics
+   - On by default; the lyrics button in the music card (public/media.js) switches them, so do Settings → Music → Kite Lyrics
      and the palette.
    - A free object: the mouse goes through it until it is on the words' box; then a thin frame and a row of buttons show (words
-     earlier/later, kept per song; in front of every program / back into Chorus; hide). Grab the box to move it, pull its corner
+     earlier/later, kept per song; in front of every program / back into Kite; hide). Grab the box to move it, pull its corner
      to scale it (prefs.fs, font px).
    - "In front of every program" (the default in the desktop app since 2026-11-19): the same object on the desktop, above every
      window like the bomb timers (lib/desktop-lyrics.js, public/lyrics-float.html). It runs on its own, so it keeps going while
-     Chorus sits in the tray. Inside Chorus otherwise, and in a browser.
-   - Where it sits in Chorus is kept per device (localStorage.chorusLyrics); left, middle or right sets the text alignment. */
+     Kite sits in the tray. Inside Kite otherwise, and in a browser.
+   - Where it sits in Kite is kept per device (localStorage.kiteLyrics); left, middle or right sets the text alignment. */
 'use strict';
 (function () {
-const L = window.ChorusLyrics; if (!L) return;
-const D = window.chorusDesktop || null;
+const L = window.KiteLyrics; if (!L) return;
+const D = window.kiteDesktop || null;
 let P = L.prefs(), el = null, V = null, E = null, running = false, desk = null; // desk: true = the desktop strip shows, false = it cannot
 const signedIn = () => { const a = document.getElementById('app'); return !!a && !a.hidden; };
 const wide = () => window.innerWidth >= 760;
@@ -30,7 +30,7 @@ async function apply() {
   const inApp = P.on && (P.where !== 'desktop' || desk === false) && signedIn() && wide() && !document.hidden;
   if (inApp) {
     mount();
-    el.style.setProperty('--ls', L.fsOf(P) + 'px'); // no plate in here: Chorus is dark, the words float on it (the plate is for the desktop)
+    el.style.setProperty('--ls', L.fsOf(P) + 'px'); // no plate in here: Kite is dark, the words float on it (the plate is for the desktop)
     if (!running) { running = true; E.start(); }
     requestAnimationFrame(spot);
   } else if (running) { running = false; E.stop(); if (el) el.classList.remove('on', 'noted', 'near'); }
@@ -48,11 +48,11 @@ function onAct(a, e) {
   if (a === 'size') return scale(e);
   if (a === 'earlier') return E && E.nudge(250);
   if (a === 'later') return E && E.nudge(-250);
-  if (a === 'off') { save({ on: false }); return say('Chorus Lyrics off · the lyrics button in the music card brings them back'); }
+  if (a === 'off') { save({ on: false }); return say('Kite Lyrics off · the lyrics button in the music card brings them back'); }
   if (a === 'where') {
-    if (!(D && D.lyrics)) return say('In front of every program works in the Chorus desktop app', 'bad');
+    if (!(D && D.lyrics)) return say('In front of every program works in the Kite desktop app', 'bad');
     save({ where: 'desktop' });
-    setTimeout(() => { if (desk === false) say('The desktop part is not loaded yet: restart Chorus once (tray → Quit, then start it)', 'bad'); else say('Chorus Lyrics are on the desktop now, in front of every program'); }, 300);
+    setTimeout(() => { if (desk === false) say('The desktop part is not loaded yet: restart Kite once (tray → Quit, then start it)', 'bad'); else say('Kite Lyrics are on the desktop now, in front of every program'); }, 300);
   }
 }
 
@@ -134,7 +134,7 @@ function mountButton() {
   const row = document.getElementById('mzRow'); if (!row) return false;
   btn = document.createElement('button'); btn.type = 'button'; btn.className = 'mz-b mz-lyr'; btn.id = 'mzLyr'; btn.innerHTML = NOTE_IC;
   btn.onmousedown = e => e.preventDefault();
-  btn.onclick = () => { save({ on: !P.on }); if (P.on) say(P.where === 'desktop' && desk ? 'Chorus Lyrics on, in front of every program' : 'Chorus Lyrics on · they show when the song has timed lyrics'); };
+  btn.onclick = () => { save({ on: !P.on }); if (P.on) say(P.where === 'desktop' && desk ? 'Kite Lyrics on, in front of every program' : 'Kite Lyrics on · they show when the song has timed lyrics'); };
   const dc = document.getElementById('mzDc'); if (dc) row.insertBefore(btn, dc); else row.append(btn);
   paintButton();
   return true;
@@ -145,28 +145,28 @@ function paintButton(st) {
   btn.classList.toggle('on', !!P.on); btn.setAttribute('aria-pressed', P.on ? 'true' : 'false');
   const where = P.where === 'desktop' && desk ? ' (in front of every program)' : '';
   const what = !P.on || !st || !st.song ? '' : st.status === 'lines' ? '' : st.status === 'loading' ? ' · looking…' : st.status === 'none' ? ' · none found for this song' : st.status === 'plain' ? ' · only untimed lyrics for this song' : st.status === 'instrumental' ? ' · instrumental' : '';
-  btn.title = (P.on ? 'Chorus Lyrics on' + where + what + ' · click to hide' : 'Show Chorus Lyrics');
-  btn.setAttribute('aria-label', P.on ? 'Hide Chorus Lyrics' : 'Show Chorus Lyrics');
+  btn.title = (P.on ? 'Kite Lyrics on' + where + what + ' · click to hide' : 'Show Kite Lyrics');
+  btn.setAttribute('aria-label', P.on ? 'Hide Kite Lyrics' : 'Show Kite Lyrics');
 }
 
-/* ── Settings → Music → Chorus Lyrics ── */
+/* ── Settings → Music → Kite Lyrics ── */
 let setEl = null;
 function mountSettings() {
   if (setEl) return true;
   const panel = document.getElementById('mzPanel'); if (!panel) return false;
   const tg = (id, title, sub) => `<label class="toggle"><input type="checkbox" id="${id}"><span class="track"></span><span><b>${title}</b><br><span class="muted sm">${sub}</span></span></label>`;
   setEl = document.createElement('div'); setEl.className = 'lyr-set';
-  setEl.innerHTML = `<h4>Chorus Lyrics</h4>
+  setEl.innerHTML = `<h4>Kite Lyrics</h4>
     ${tg('lyrSetOn', 'Show the words while music plays', 'Only the line being sung right now, in white. Drag it anywhere and pull its corner to make it bigger or smaller; the mouse goes through it everywhere else. The words come from LRCLIB, a free lyrics database: only the song’s title and artist are sent there.')}
-    ${tg('lyrSetDesk', 'In front of every program', 'A free object on the desktop that stays above every window, like the bomb timers, and keeps going while Chorus is in the tray. Off: only inside Chorus.')}
-    ${tg('lyrSetPlate', 'Dark plate behind the words', 'On the desktop: easier to read over light windows. In Chorus the words float without one.')}
-    <div class="row-size"><span>Size</span><input type="range" id="lyrSetFs" min="${L.FS_MIN}" max="${L.FS_MAX}" step="1" aria-label="Chorus Lyrics size"><span class="lyr-fsn" id="lyrSetFsN"></span><button type="button" class="lyr-demo" id="lyrSetDemo" title="Shows a sample line for a few seconds, so you can move and size it while nothing plays">Show it to place it</button></div>
+    ${tg('lyrSetDesk', 'In front of every program', 'A free object on the desktop that stays above every window, like the bomb timers, and keeps going while Kite is in the tray. Off: only inside Kite.')}
+    ${tg('lyrSetPlate', 'Dark plate behind the words', 'On the desktop: easier to read over light windows. In Kite the words float without one.')}
+    <div class="row-size"><span>Size</span><input type="range" id="lyrSetFs" min="${L.FS_MIN}" max="${L.FS_MAX}" step="1" aria-label="Kite Lyrics size"><span class="lyr-fsn" id="lyrSetFsN"></span><button type="button" class="lyr-demo" id="lyrSetDemo" title="Shows a sample line for a few seconds, so you can move and size it while nothing plays">Show it to place it</button></div>
     <div class="row-size"><span>Each line comes early by</span><span class="seg" role="group" aria-label="Each line comes early by"><button type="button" data-l="0">0 s</button><button type="button" data-l="250">¼ s</button><button type="button" data-l="500">½ s</button><button type="button" data-l="750">¾ s</button><button type="button" data-l="1000">1 s</button></span></div>
     <p class="muted sm">Still late or early? This moves every song. For one song alone, use the « » buttons that show above the words.</p>`;
   panel.append(setEl);
   const $ = id => document.getElementById(id);
   $('lyrSetOn').onchange = e => save({ on: e.target.checked });
-  $('lyrSetDesk').onchange = e => { save({ where: e.target.checked ? 'desktop' : 'app' }); if (e.target.checked && !(D && D.lyrics)) say('In front of every program needs the Chorus desktop app', 'bad'); };
+  $('lyrSetDesk').onchange = e => { save({ where: e.target.checked ? 'desktop' : 'app' }); if (e.target.checked && !(D && D.lyrics)) say('In front of every program needs the Kite desktop app', 'bad'); };
   $('lyrSetPlate').onchange = e => save({ plate: e.target.checked });
   $('lyrSetFs').oninput = e => { $('lyrSetFsN').textContent = e.target.value + ' px'; save({ fs: +e.target.value }); };
   $('lyrSetDemo').onclick = () => {
@@ -188,14 +188,14 @@ function paintSettings() {
   for (const b of setEl.querySelectorAll('.seg button[data-l]')) b.setAttribute('aria-pressed', +b.dataset.l === +P.lead ? 'true' : 'false');
 }
 
-/* ── the desktop one says: back into Chorus / hide ── */
-if (D && D.onLyricsAct) D.onLyricsAct(a => { P = L.prefs(); if (a === 'app') save({ where: 'app' }); else if (a === 'off') { save({ on: false }); say('Chorus Lyrics off · the lyrics button in the music card brings them back'); } });
+/* ── the desktop one says: back into Kite / hide ── */
+if (D && D.onLyricsAct) D.onLyricsAct(a => { P = L.prefs(); if (a === 'app') save({ where: 'app' }); else if (a === 'off') { save({ on: false }); say('Kite Lyrics off · the lyrics button in the music card brings them back'); } });
 
 /* ── command palette ── */
 const prevPal = window.BFPaletteExtra;
 window.BFPaletteExtra = () => [...(typeof prevPal === 'function' ? prevPal() : []),
-  { g: 'Actions', label: P.on ? 'Hide Chorus Lyrics' : 'Show Chorus Lyrics', run: () => save({ on: !P.on }) },
-  ...(D && D.lyrics ? [{ g: 'Actions', label: P.where === 'desktop' ? 'Chorus Lyrics back into Chorus' : 'Chorus Lyrics in front of every program', run: () => save({ on: true, where: P.where === 'desktop' ? 'app' : 'desktop' }) }] : [])];
+  { g: 'Actions', label: P.on ? 'Hide Kite Lyrics' : 'Show Kite Lyrics', run: () => save({ on: !P.on }) },
+  ...(D && D.lyrics ? [{ g: 'Actions', label: P.where === 'desktop' ? 'Kite Lyrics back into Kite' : 'Kite Lyrics in front of every program', run: () => save({ on: true, where: P.where === 'desktop' ? 'app' : 'desktop' }) }] : [])];
 
 /* ── once (2026-11-19): in the desktop app they now live in front of every program, and the size became a font size ── */
 function upgrade() {
@@ -211,6 +211,6 @@ const boot = setInterval(() => {
   if ((a && b && started) || ++tries > 2400) clearInterval(boot);
 }, 500);
 document.addEventListener('visibilitychange', () => { if (started) apply(); });
-window.addEventListener('storage', e => { if (e.key === 'chorusLyrics') { const was = P; P = L.prefs(); if (was.on !== P.on || was.where !== P.where || L.fsOf(was) !== L.fsOf(P) || was.plate !== P.plate) apply(); else paintSettings(); } });
+window.addEventListener('storage', e => { if (e.key === 'kiteLyrics') { const was = P; P = L.prefs(); if (was.on !== P.on || was.where !== P.where || L.fsOf(was) !== L.fsOf(P) || was.plate !== P.plate) apply(); else paintSettings(); } });
 window.BFLyrics = { prefs: () => P, set: save, state: () => E && E.state(), apply, demo: () => V && V.demo() };
 })();

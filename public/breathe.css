@@ -18,7 +18,7 @@ html:not(.calm) .sidebar{position:relative;isolation:isolate}
 html:not(.calm) .sidebar::before{content:"";position:absolute;inset:auto 0 0 0;height:55%;z-index:-1;pointer-events:none;background:radial-gradient(120% 70% at 50% 100%,rgba(230,180,96,.07),transparent 70%);animation:brBreathe 11s ease-in-out infinite}
 @keyframes brBreathe{0%,100%{opacity:.35}50%{opacity:1}}
 
-/* the marks: Chorus, the empty chat, the browser */
+/* the marks: Kite, the empty chat, the browser */
 html:not(.calm) .brand .logo,html:not(.calm) .chat-empty .logo,html:not(.calm) .ab-mark,html:not(.calm) .sa-ico{animation:brSwell 7s ease-in-out infinite}
 @keyframes brSwell{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
 

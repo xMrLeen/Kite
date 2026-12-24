@@ -2,7 +2,7 @@
    html.fx-goo   the chosen segment flows like a drop, switches squash, buttons take a soft press drop
    html.fx-glass floating glass (dialogs, palette, menus, notices) bends the backdrop at its rim (set inline by fluid.js)
    Only transform, opacity, width/height of small absolute pieces. Nothing moves for people who asked their system for less
-   motion (fluid.js does not set fx-goo then, and the block below is guarded twice). html.bg (Chorus in the tray) pauses it all. */
+   motion (fluid.js does not set fx-goo then, and the block below is guarded twice). html.bg (Kite in the tray) pauses it all. */
 
 :root{
   /* springs as CSS easings; fluid.js writes the exact curves from fluid-core.js, these are the fallbacks */

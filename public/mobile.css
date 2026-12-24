@@ -1,4 +1,4 @@
-/* Chorus on the iPhone (public/mobile.js): tab bar, the Agents overview, an agent full screen, More, the call as a full screen.
+/* Kite on the iPhone (public/mobile.js): tab bar, the Agents overview, an agent full screen, More, the call as a full screen.
    Only under html.rm (phone widths, set by remote.js). Colours come from the theme (theme.css: --sx-*, --honey …), so dark, light
    and every accent colour work. Only transform and opacity move. Tap targets 44 px and more. Inputs 16 px (iOS zooms below that).
    --sat/--sab are the safe areas (status bar / home indicator); tests set --sat0/--sab by hand because emulators report 0. While a call is shrunk to its pill, --sat grows by the pill (html.mb-pill), so every head moves down like under iOS's in-call bar. */

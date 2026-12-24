@@ -1,6 +1,6 @@
 {
-  "name": "chorus",
-  "version": "2.0.0",
+  "name": "kite",
+  "version": "3.0.0",
   "description": "Local AI command center: multi-provider chat, multi-terminal agents (Claude Code, Codex, Gemini CLI) and phone remote.",
   "license": "AGPL-3.0-only",
   "author": {

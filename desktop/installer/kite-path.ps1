@@ -1,6 +1,6 @@
-# Run by the Chorus installer: puts the bundled tools folder (Node.js, claude, codex, gemini, opencode)
-# on the user's PATH, or takes it off again when Chorus is uninstalled.
-#   chorus-path.ps1 add|remove <folder>
+# Run by the Kite installer: puts the bundled tools folder (Node.js, claude, codex, gemini, opencode)
+# on the user's PATH, or takes it off again when Kite is uninstalled.
+#   kite-path.ps1 add|remove <folder>
 param([string]$Action, [string]$Dir)
 if (-not $Dir) { exit 1 }
 $dir = $Dir.Trim('"').TrimEnd('\')
@@ -13,5 +13,5 @@ if ($Action -eq 'add') { if ($list.Count -and $list[-1] -eq '') { $list[-1] = $d
 $new = $list -join ';'
 if ($new -ne $old) { Set-ItemProperty 'HKCU:\Environment' -Name Path -Value $new -Type $kind }
 # setting a variable this way also tells open programs (Explorer, new terminals) that PATH changed
-if ($Action -eq 'add') { [Environment]::SetEnvironmentVariable('CHORUS_TOOLS', $dir, 'User') }
-else { [Environment]::SetEnvironmentVariable('CHORUS_TOOLS', $null, 'User') }
+if ($Action -eq 'add') { [Environment]::SetEnvironmentVariable('KITE_TOOLS', $dir, 'User') }
+else { [Environment]::SetEnvironmentVariable('KITE_TOOLS', $null, 'User') }

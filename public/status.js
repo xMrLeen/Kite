@@ -1,4 +1,4 @@
-/* Chorus agent status everywhere (rules: public/status-core.js).
+/* Kite agent status everywhere (rules: public/status-core.js).
    One pill per state, the same colour and icon on the desktop pane heads, the phone bar, the agents sheet and the inbox:
      Braucht dich (orange) · Arbeitet (honey, a light runs round the icon) · Fertig (green) · Fehler (red).
    BFStatus.get(id) → { state, prompt, since }, BFStatus.on((id, state, prev) => …) */
@@ -43,7 +43,7 @@
     paint(id); busyLogo();
     for (const f of subs) try { f(id, state, prev, a); } catch {}
   }
-  // the cursor in the Chorus logo blinks while any agent works (public/brand.css)
+  // the cursor in the Kite logo blinks while any agent works (public/brand.css)
   const busyLogo = () => document.documentElement.classList.toggle('ag-working', [...A.values()].some(x => x.state === 'working'));
   let pending = new Set(), raf = 0;
   const soon = id => { pending.add(id); if (!raf) raf = setTimeout(() => { raf = 0; const ids = [...pending]; pending.clear(); ids.forEach(judge); }, 400); };

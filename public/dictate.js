@@ -1,4 +1,4 @@
-/* Chorus speech-to-prompt (rules and states: public/dictate-core.js).
+/* Kite speech-to-prompt (rules and states: public/dictate-core.js).
    Hold the mic to talk, or tap it to lock; while you speak the words appear in the field, dimmed, with a cursor.
    Stop → 220 ms more listening → the text is yours to edit, the keyboard opens. It is NEVER sent by itself.
    Cancel: the X, Esc, or slide up while holding. Screen locked / app switched: what was heard stays, the next take is added.
@@ -16,7 +16,7 @@
       'dc.refining': 'Formuliere um…', 'dc.undo': 'Rückgängig', 'dc.rewritten': 'Umformuliert ({model}). Bearbeiten oder rückgängig machen.', 'dc.refineKept': 'Nicht umformuliert: „{lost}" wäre verändert worden. Original behalten.',
       'dc.refineNoModel': 'Zum Umformulieren ein Modell verbinden (Einstellungen → Providers).', 'dc.lang': 'Diktatsprache',
       'dc.interrupted': 'Aufnahme unterbrochen ({why}). Der Text bleibt – tippe aufs Mikrofon für einen zweiten Teil.', 'dc.why.hidden': 'App gewechselt oder Bildschirm gesperrt', 'dc.why.stalled': 'das Mikrofon liefert nichts mehr', 'dc.why.ended': 'das Mikrofon wurde getrennt',
-      'dc.insecure': 'Das Mikrofon braucht eine sichere Verbindung (HTTPS). Öffne Chorus über die Tailscale-HTTPS-Adresse (tailscale serve 7777) oder auf diesem Rechner über http://localhost.',
+      'dc.insecure': 'Das Mikrofon braucht eine sichere Verbindung (HTTPS). Öffne Kite über die Tailscale-HTTPS-Adresse (tailscale serve 7777) oder auf diesem Rechner über http://localhost.',
       'dc.denied': 'Mikrofon ist blockiert.', 'dc.nomic': 'Kein Mikrofon gefunden.', 'dc.fail': 'Spracherkennung fehlgeschlagen: {msg}', 'dc.notReady': 'Die Spracherkennung auf dem PC ist noch nicht bereit ({state}).',
       'dc.useBrowser': 'Erkennung im Browser erlauben', 'dc.useBrowserTip': 'Nur wenn die Erkennung auf dem PC nicht bereit ist. Der Browser kann das Audio an Google/Apple senden.',
       'dc.where.ios': 'Wieder erlauben: iPhone-Einstellungen → Safari → Mikrofon, oder in Safari aA → Website-Einstellungen → Mikrofon.', 'dc.where.android': 'Wieder erlauben: Schloss-Symbol neben der Adresse → Berechtigungen → Mikrofon.',
@@ -30,7 +30,7 @@
       'dc.refining': 'Rewriting…', 'dc.undo': 'Undo', 'dc.rewritten': 'Rewritten ({model}). Edit it or undo.', 'dc.refineKept': 'Not rewritten: “{lost}” would have changed. Kept the original.',
       'dc.refineNoModel': 'Connect a model to rewrite (Settings → Providers).', 'dc.lang': 'Dictation language',
       'dc.interrupted': 'Recording stopped ({why}). The text stays – tap the mic for a second part.', 'dc.why.hidden': 'app switched or screen locked', 'dc.why.stalled': 'the microphone went silent', 'dc.why.ended': 'the microphone was disconnected',
-      'dc.insecure': 'The microphone needs a secure connection (HTTPS). Open Chorus through the Tailscale HTTPS address (tailscale serve 7777), or on this computer through http://localhost.',
+      'dc.insecure': 'The microphone needs a secure connection (HTTPS). Open Kite through the Tailscale HTTPS address (tailscale serve 7777), or on this computer through http://localhost.',
       'dc.denied': 'The microphone is blocked.', 'dc.nomic': 'No microphone found.', 'dc.fail': 'Speech recognition failed: {msg}', 'dc.notReady': 'Speech recognition on the PC is not ready yet ({state}).',
       'dc.useBrowser': 'Allow recognition in the browser', 'dc.useBrowserTip': 'Only when recognition on the PC is not ready. The browser may send audio to Google/Apple.',
       'dc.where.ios': 'To allow it again: iPhone Settings → Safari → Microphone, or in Safari aA → Website Settings → Microphone.', 'dc.where.android': 'To allow it again: lock icon next to the address → Permissions → Microphone.',
@@ -38,7 +38,7 @@
       'dc.recording': 'Recording', 'dc.live': 'Live transcript', 'dc.retry': 'Again',
     },
   });
-  const PREF_KEY = 'chorusDictate';
+  const PREF_KEY = 'kiteDictate';
   const pref = Object.assign({ mode: 'append', lang: 'de', refine: false, browser: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY) || '{}'); } catch { return {}; } })());
   const savePref = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify(pref)); } catch {} };
   const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
