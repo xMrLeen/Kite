@@ -19,10 +19,8 @@ Until version 3.0 this app was called **Chorus**, see [Coming from Chorus](#comi
 
 ## Download
 
-**The installer is not published yet.** Until it is, the link below does not work; use [Install and start](#install-and-start).
-
-**[Download Kite-Setup.exe](https://github.com/xMrLeen/chorus/releases/latest/download/Kite-Setup.exe)** for 64-bit Windows 10 and 11, open it and
-follow the steps. Node.js is included. Older versions are under [Releases](https://github.com/xMrLeen/chorus/releases).
+**[Download Kite-Setup.exe](https://github.com/xMrLeen/Kite/releases/latest/download/Kite-Setup.exe)** for 64-bit Windows 10 and 11, open it and
+follow the steps. Node.js is included. Older versions are under [Releases](https://github.com/xMrLeen/Kite/releases).
 
 - Windows may warn that it does not know the publisher, because the installer is not signed. Choose *More info*, then *Run anyway*.
 - The agents are not included. Install at least one, see [Requirements](#requirements). `npm` works in the terminals of Kite.
@@ -87,8 +85,8 @@ The interface is in English, with German texts in some parts. The question that 
 This is the way without the installer.
 
 ```
-git clone https://github.com/xMrLeen/chorus
-cd chorus
+git clone https://github.com/xMrLeen/Kite
+cd Kite
 npm install
 npm start
 ```
